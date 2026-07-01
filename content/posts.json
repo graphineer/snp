@@ -1,0 +1,65 @@
+{
+  "_hinweis": "Beiträge für die Sektion 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen. Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk). Fehlt eine Sprache, wird automatisch Deutsch angezeigt. Am einfachsten über admin.html bearbeiten.",
+  "posts": [
+    {
+      "id": "kanzlei-online",
+      "date": "2026-06-20",
+      "image": "assets/court-building.jpg",
+      "title": {
+        "de": "Shalumov & Partner — neue Kanzleipräsenz online",
+        "en": "Shalumov & Partner — new online presence",
+        "ru": "Shalumov & Partner — новый сайт адвокатского бюро"
+      },
+      "excerpt": {
+        "de": "Unsere neue Website bündelt Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht an einem Ort — mehrsprachig und direkt erreichbar.",
+        "en": "Our new website brings together criminal, business-criminal and commercial law in one place — multilingual and easy to reach.",
+        "ru": "Наш новый сайт объединяет уголовное, экономическо-уголовное и хозяйственное право в одном месте — на нескольких языках и с прямой связью."
+      },
+      "body": {
+        "de": "Wir freuen uns, unsere neue Kanzleipräsenz vorzustellen. Im Mittelpunkt stehen klare Information, schnelle Erreichbarkeit und mehrsprachige Beratung in Deutsch, Englisch, Russisch, Ukrainisch, Bulgarisch und Mazedonisch.\n\nMandantinnen und Mandanten finden hier einen Überblick über unsere Rechtsgebiete sowie die direkte Möglichkeit, eine kostenfreie Ersteinschätzung zu vereinbaren. In dringenden strafrechtlichen Fällen erreichen Sie uns rund um die Uhr.",
+        "en": "We are pleased to present our new online presence. The focus is on clear information, fast access and multilingual advice in German, English, Russian, Ukrainian, Bulgarian and Macedonian.\n\nClients will find an overview of our practice areas here, along with a direct option to arrange a free initial assessment. In urgent criminal matters we are available around the clock.",
+        "ru": "Мы рады представить новый сайт нашего адвокатского бюро. В центре внимания — ясная информация, быстрая связь и консультации на немецком, английском, русском, украинском, болгарском и македонском языках.\n\nЗдесь доверители найдут обзор наших областей права и смогут напрямую договориться о бесплатной первичной оценке. По срочным уголовным делам мы доступны круглосуточно."
+      }
+    },
+    {
+      "id": "hausdurchsuchung-rechte",
+      "date": "2026-05-12",
+      "image": "",
+      "title": {
+        "de": "Hausdurchsuchung: Ihre wichtigsten Rechte",
+        "en": "House search: your most important rights",
+        "ru": "Обыск в жилище: ваши главные права"
+      },
+      "excerpt": {
+        "de": "Was tun, wenn morgens die Polizei vor der Tür steht? Ruhe bewahren, nichts unterschreiben — und früh einen Verteidiger einschalten.",
+        "en": "What to do when the police are at your door in the morning? Stay calm, sign nothing — and involve a defence lawyer early.",
+        "ru": "Что делать, если утром у двери полиция? Сохранять спокойствие, ничего не подписывать — и как можно раньше привлечь защитника."
+      },
+      "body": {
+        "de": "Eine Durchsuchung trifft die meisten Menschen unvorbereitet. Wichtig ist: Bewahren Sie Ruhe, leisten Sie keinen Widerstand und machen Sie von Ihrem Schweigerecht Gebrauch. Sie sind nicht verpflichtet, zur Sache auszusagen.\n\nLassen Sie sich den Durchsuchungsbeschluss zeigen und notieren Sie, welche Gegenstände sichergestellt werden. Unterschreiben Sie keine Erklärungen, deren Tragweite Sie nicht überblicken. Kontaktieren Sie so früh wie möglich einen Strafverteidiger — je früher die Verteidigung beginnt, desto größer ist der Handlungsspielraum.\n\nDieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "A search catches most people unprepared. The key points: stay calm, do not resist, and make use of your right to remain silent. You are not obliged to make a statement on the matter.\n\nAsk to see the search warrant and note which items are seized. Do not sign declarations whose consequences you cannot assess. Contact a criminal defence lawyer as early as possible — the earlier the defence begins, the greater the room to act.\n\nThis article does not replace individual legal advice.",
+        "ru": "Обыск застаёт большинство людей врасплох. Главное: сохраняйте спокойствие, не оказывайте сопротивления и воспользуйтесь правом хранить молчание. Вы не обязаны давать показания по существу.\n\nПопросите предъявить постановление об обыске и фиксируйте, какие предметы изымаются. Не подписывайте заявления, последствия которых вам неясны. Как можно раньше свяжитесь с адвокатом по уголовным делам — чем раньше начинается защита, тем больше возможностей для действий.\n\nЭтот материал не заменяет индивидуальную юридическую консультацию."
+      }
+    },
+    {
+      "id": "wirtschaftsstrafrecht-praevention",
+      "date": "2026-04-03",
+      "image": "",
+      "title": {
+        "de": "Wirtschaftsstrafrecht: Risiken früh erkennen",
+        "en": "Business criminal law: spotting risks early",
+        "ru": "Экономическо-уголовное право: распознать риски заранее"
+      },
+      "excerpt": {
+        "de": "Compliance ist günstiger als Verteidigung. Wer wirtschaftsstrafrechtliche Risiken früh adressiert, vermeidet teure Verfahren.",
+        "en": "Compliance is cheaper than defence. Addressing business-criminal risks early avoids costly proceedings.",
+        "ru": "Комплаенс дешевле защиты. Кто заранее устраняет риски, избегает дорогих разбирательств."
+      },
+      "body": {
+        "de": "Ermittlungsverfahren im Wirtschaftsstrafrecht entstehen selten aus dem Nichts. Häufig liegen die Ursachen in unklaren Zuständigkeiten, unzureichender Dokumentation oder fehlenden internen Kontrollen.\n\nEine vorausschauende Beratung setzt dort an, wo Risiken entstehen: bei Verträgen, Zahlungsflüssen und der Rolle von Geschäftsführung und Führungskräften. Eine frühzeitige, wirtschaftlich durchdachte Strategie schützt nicht nur vor strafrechtlichen Folgen, sondern auch vor wirtschaftlichem Schaden.\n\nSprechen Sie uns an, bevor aus einer Unklarheit ein Verfahren wird.",
+        "en": "Investigations in business criminal law rarely arise from nowhere. The causes often lie in unclear responsibilities, insufficient documentation or missing internal controls.\n\nForward-looking advice starts where risks arise: in contracts, payment flows and the role of management and executives. An early, commercially sound strategy protects not only against criminal consequences but also against economic damage.\n\nTalk to us before an ambiguity turns into proceedings.",
+        "ru": "Расследования в сфере экономическо-уголовного права редко возникают на пустом месте. Причины часто кроются в нечётком распределении обязанностей, недостаточной документации или отсутствии внутреннего контроля.\n\nДальновидное консультирование начинается там, где возникают риски: в договорах, денежных потоках и роли руководства и менеджмента. Ранняя, экономически продуманная стратегия защищает не только от уголовных последствий, но и от экономического ущерба.\n\nОбратитесь к нам, прежде чем неясность превратится в разбирательство."
+      }
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Redaktion · Shalumov &amp; Partner</title>
+    <link rel="icon" type="image/png" href="assets/Dash_Logo.png" />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <style>
+      :root {
+        --bg: #f4f1ea; --paper: #fff; --ink: #16151a; --muted: #5c5a63;
+        --line: rgba(22,21,21,.16); --line-strong: rgba(22,21,21,.28);
+        --accent: #e33a3e; --accent-deep: #b82a2e; --accent-soft: #fbe4e4;
+        --serif: "Fraunces", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", monospace;
+      }
+      *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+      a { color: var(--accent-deep); }
+      header.bar { background: var(--ink); color: #fff; padding: 1rem clamp(1rem,4vw,2.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+      header.bar img { height: 1.7rem; filter: brightness(0) invert(1); }
+      header.bar .sub { font-family: var(--mono); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: clamp(1.2rem,4vw,2.5rem); }
+      h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem,3vw,2.4rem); margin: 0 0 .4rem; }
+      h2 { font-family: var(--serif); font-weight: 500; font-size: 1.4rem; margin: 2rem 0 1rem; }
+      .lead { color: var(--muted); max-width: 70ch; margin: 0 0 1.5rem; }
+      .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line-strong); margin: 1.5rem 0 2rem; }
+      .tab { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; padding: .9rem 1.3rem; background: transparent; border: 0; border-bottom: 2px solid transparent; cursor: pointer; color: var(--muted); }
+      .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+      .panel { display: none; } .panel.active { display: block; }
+      label { font-family: var(--mono); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-deep); display: block; margin: 0 0 .4rem; }
+      select, input[type="text"], input[type="date"], textarea { width: 100%; font-family: var(--sans); font-size: .95rem; padding: .65rem .8rem; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); }
+      textarea { resize: vertical; min-height: 3rem; line-height: 1.5; }
+      .toolbar { display: flex; gap: .7rem; flex-wrap: wrap; align-items: end; margin-bottom: 1.5rem; }
+      .toolbar .grow { flex: 1 1 180px; }
+      .btn { font-family: var(--sans); font-weight: 600; font-size: .82rem; padding: .7rem 1.2rem; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+      .btn:hover { background: var(--accent); border-color: var(--accent); }
+      .btn.ghost { background: transparent; color: var(--ink); }
+      .btn.ghost:hover { color: #fff; }
+      .btn.danger { border-color: var(--accent-deep); background: transparent; color: var(--accent-deep); }
+      .btn.danger:hover { background: var(--accent-deep); color: #fff; }
+      table { width: 100%; border-collapse: collapse; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
+      .row .src { color: var(--muted); font-size: .9rem; }
+      .row .key { font-family: var(--mono); font-size: .6rem; letter-spacing: .08em; color: var(--accent-deep); text-transform: uppercase; margin-bottom: .3rem; }
+      .post { border: 1px solid var(--line-strong); padding: 1.2rem; margin-bottom: 1.2rem; background: var(--paper); }
+      .post .grid3 { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1rem; margin-bottom: 1rem; }
+      .field { margin-bottom: 1rem; }
+      .note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: .9rem 1.1rem; font-size: .9rem; margin: 1rem 0 2rem; }
+      .out { width: 100%; min-height: 8rem; font-family: var(--mono); font-size: .78rem; margin-top: 1rem; }
+      .muted { color: var(--muted); font-size: .85rem; }
+      @media (max-width: 720px) { .row, .post .grid3 { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <img src="assets/Dash_Logo.png" alt="Shalumov und Partner" />
+      <span class="sub">Redaktion / Editor</span>
+      <a href="index.html" style="color:#fff;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;">→ Zur Website</a>
+    </header>
+
+    <div class="wrap">
+      <h1>Inhalte &amp; Übersetzungen verwalten</h1>
+      <p class="lead">
+        Hier pflegen Sie Übersetzungen und Beiträge — komplett im Browser, ohne Server. Sie bearbeiten die Inhalte,
+        exportieren eine JSON-Datei und ersetzen damit die entsprechende Datei im Projekt (Ordner <code>i18n/</code> bzw. <code>content/</code>).
+        Auf GitHub: Datei dort hochladen / committen — fertig.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="trans" role="tab">Übersetzungen</button>
+        <button class="tab" data-tab="posts" role="tab">Beiträge / Aktuelles</button>
+        <button class="tab" data-tab="help" role="tab">Anleitung</button>
+      </div>
+
+      <!-- ============ TRANSLATIONS ============ -->
+      <section class="panel active" id="panel-trans">
+        <div class="note">
+          Deutsch ist die Quellsprache und steht fest im Code. Wählen Sie eine Zielsprache, füllen Sie die rechte Spalte
+          aus (leer lassen = es wird automatisch Deutsch angezeigt) und exportieren Sie die Datei <code>i18n/&lt;sprache&gt;.json</code>.
+        </div>
+        <div class="toolbar">
+          <div class="grow">
+            <label for="lang-select">Zielsprache</label>
+            <select id="lang-select">
+              <option value="en">Englisch (en)</option>
+              <option value="ru">Russisch (ru)</option>
+              <option value="ua">Ukrainisch (ua)</option>
+              <option value="bg">Bulgarisch (bg)</option>
+              <option value="mk">Mazedonisch (mk)</option>
+            </select>
+          </div>
+          <button class="btn ghost" id="trans-import-btn" type="button">JSON importieren</button>
+          <input type="file" id="trans-import" accept="application/json" hidden />
+          <button class="btn" id="trans-export" type="button">Als JSON exportieren</button>
+        </div>
+        <div id="trans-rows"></div>
+        <textarea class="out" id="trans-out" readonly placeholder="Vorschau der JSON-Datei erscheint hier nach dem Export."></textarea>
+      </section>
+
+      <!-- ============ POSTS ============ -->
+      <section class="panel" id="panel-posts">
+        <div class="note">
+          Beiträge der Sektion „Aktuelles“. Strukturfelder (Datum, Bild) gelten für alle Sprachen. Titel, Kurztext und Text
+          pflegen Sie je Sprache — wählen Sie oben die Bearbeitungssprache. Export ersetzt <code>content/posts.json</code>.
+        </div>
+        <div class="toolbar">
+          <div class="grow">
+            <label for="post-lang">Bearbeitungssprache (Inhalt)</label>
+            <select id="post-lang">
+              <option value="de">Deutsch (de)</option>
+              <option value="en">Englisch (en)</option>
+              <option value="ru">Russisch (ru)</option>
+              <option value="ua">Ukrainisch (ua)</option>
+              <option value="bg">Bulgarisch (bg)</option>
+              <option value="mk">Mazedonisch (mk)</option>
+            </select>
+          </div>
+          <button class="btn ghost" id="post-add" type="button">+ Neuer Beitrag</button>
+          <button class="btn ghost" id="posts-import-btn" type="button">JSON importieren</button>
+          <input type="file" id="posts-import" accept="application/json" hidden />
+          <button class="btn" id="posts-export" type="button">Als JSON exportieren</button>
+        </div>
+        <div id="posts-list"></div>
+        <textarea class="out" id="posts-out" readonly placeholder="Vorschau der posts.json erscheint hier nach dem Export."></textarea>
+      </section>
+
+      <!-- ============ HELP ============ -->
+      <section class="panel" id="panel-help">
+        <h2>So funktioniert es</h2>
+        <p class="lead"><strong>Übersetzungen</strong></p>
+        <ol class="muted" style="max-width:70ch;line-height:1.8;">
+          <li>Tab „Übersetzungen“ öffnen, Zielsprache wählen.</li>
+          <li>Rechte Spalte ausfüllen. Was leer bleibt, erscheint automatisch auf Deutsch.</li>
+          <li>„Als JSON exportieren“ → Datei <code>en.json</code> (o. ä.) wird heruntergeladen.</li>
+          <li>Diese Datei im Ordner <code>i18n/</code> ersetzen (lokal oder per GitHub-Upload/Commit).</li>
+        </ol>
+        <p class="lead"><strong>Beiträge</strong></p>
+        <ol class="muted" style="max-width:70ch;line-height:1.8;">
+          <li>Tab „Beiträge“ öffnen, „+ Neuer Beitrag“.</li>
+          <li>Datum und optional einen Bildpfad (z. B. <code>assets/mein-bild.jpg</code>) eintragen.</li>
+          <li>Für jede Sprache oben umschalten und Titel / Kurztext / Text eingeben.</li>
+          <li>„Als JSON exportieren“ → <code>posts.json</code> herunterladen und in <code>content/</code> ersetzen.</li>
+        </ol>
+        <p class="muted" style="max-width:70ch;">Tipp: Zum Vorschauen lokal einen kleinen Server starten (z. B. <code>npx serve</code>), da Browser lokale JSON-Dateien sonst blockieren. Online auf GitHub Pages funktioniert alles direkt.</p>
+      </section>
+    </div>
+
+    <script>
+      var LANG_KEYS = []; // ordered keys from de.json
+      var SOURCE = {};    // key -> German source
+      var POSTS = [];     // working model
+      var POST_LANGS = ["de", "en", "ru", "ua", "bg", "mk"];
+
+      function $(id) { return document.getElementById(id); }
+      function download(name, text) {
+        var blob = new Blob([text], { type: "application/json;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+      }
+
+      /* ---- Tabs ---- */
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+          document.querySelectorAll(".panel").forEach(function (x) { x.classList.remove("active"); });
+          t.classList.add("active");
+          $("panel-" + t.dataset.tab).classList.add("active");
+        });
+      });
+
+      /* ---- Load source dictionary ---- */
+      fetch("i18n/de.json", { cache: "no-cache" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          Object.keys(d).forEach(function (k) {
+            if (k.charAt(0) === "_") return;
+            LANG_KEYS.push(k); SOURCE[k] = d[k];
+          });
+          buildTransRows({});
+          loadExisting($("lang-select").value);
+        })
+        .catch(function () {
+          $("trans-rows").innerHTML = '<p class="muted">de.json konnte nicht geladen werden. Bitte über einen lokalen Server oder online öffnen.</p>';
+        });
+
+      /* ---- Translations ---- */
+      function buildTransRows(existing) {
+        var html = "";
+        LANG_KEYS.forEach(function (k) {
+          var v = existing[k] != null ? existing[k] : "";
+          var rows = SOURCE[k].length > 60 ? 3 : 1;
+          html += '<div class="row"><div><div class="key">' + k + '</div><div class="src">' + escapeHtml(SOURCE[k]) + '</div></div>' +
+            '<div><textarea data-key="' + k + '" rows="' + rows + '">' + escapeHtml(v) + "</textarea></div></div>";
+        });
+        $("trans-rows").innerHTML = html;
+      }
+      function loadExisting(lang) {
+        fetch("i18n/" + lang + ".json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function () { return {}; })
+          .then(function (d) { buildTransRows(d || {}); });
+      }
+      $("lang-select").addEventListener("change", function () { loadExisting(this.value); });
+      $("trans-import-btn").addEventListener("click", function () { $("trans-import").click(); });
+      $("trans-import").addEventListener("change", function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () { try { buildTransRows(JSON.parse(rd.result)); } catch (x) { alert("Ungültige JSON-Datei."); } };
+        rd.readAsText(f);
+      });
+      $("trans-export").addEventListener("click", function () {
+        var out = {};
+        document.querySelectorAll("#trans-rows textarea").forEach(function (ta) {
+          var v = ta.value.trim();
+          if (v) out[ta.dataset.key] = v;
+        });
+        var text = JSON.stringify(out, null, 2);
+        $("trans-out").value = text;
+        download($("lang-select").value + ".json", text);
+      });
+
+      /* ---- Posts ---- */
+      fetch("content/posts.json", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : { posts: [] }; })
+        .catch(function () { return { posts: [] }; })
+        .then(function (d) { POSTS = (d && d.posts) || []; renderPosts(); });
+
+      function currentPostLang() { return $("post-lang").value; }
+      function renderPosts() {
+        var lang = currentPostLang();
+        var html = "";
+        POSTS.forEach(function (p, i) {
+          p.title = p.title || {}; p.excerpt = p.excerpt || {}; p.body = p.body || {};
+          html += '<div class="post" data-i="' + i + '">' +
+            '<div class="grid3">' +
+            '<div><label>ID</label><input type="text" data-f="id" value="' + escapeAttr(p.id || "") + '"></div>' +
+            '<div><label>Datum</label><input type="date" data-f="date" value="' + escapeAttr(p.date || "") + '"></div>' +
+            '<div><label>Bildpfad (optional)</label><input type="text" data-f="image" value="' + escapeAttr(p.image || "") + '" placeholder="assets/bild.jpg"></div>' +
+            "</div>" +
+            '<div class="field"><label>Titel (' + lang + ')</label><input type="text" data-l="title" value="' + escapeAttr(p.title[lang] || "") + '"></div>' +
+            '<div class="field"><label>Kurztext (' + lang + ')</label><textarea data-l="excerpt" rows="2">' + escapeHtml(p.excerpt[lang] || "") + "</textarea></div>" +
+            '<div class="field"><label>Text (' + lang + ') — Absätze durch Leerzeile trennen</label><textarea data-l="body" rows="6">' + escapeHtml(p.body[lang] || "") + "</textarea></div>" +
+            '<button class="btn danger" data-del="' + i + '" type="button">Beitrag löschen</button>' +
+            "</div>";
+        });
+        $("posts-list").innerHTML = html || '<p class="muted">Noch keine Beiträge. „+ Neuer Beitrag“ anlegen.</p>';
+        wirePostInputs();
+      }
+      function wirePostInputs() {
+        var lang = currentPostLang();
+        document.querySelectorAll("#posts-list .post").forEach(function (card) {
+          var i = +card.dataset.i;
+          card.querySelectorAll("[data-f]").forEach(function (inp) {
+            inp.addEventListener("input", function () { POSTS[i][inp.dataset.f] = inp.value; });
+          });
+          card.querySelectorAll("[data-l]").forEach(function (inp) {
+            inp.addEventListener("input", function () { POSTS[i][inp.dataset.l][lang] = inp.value; });
+          });
+          card.querySelector("[data-del]").addEventListener("click", function () {
+            if (confirm("Diesen Beitrag löschen?")) { POSTS.splice(i, 1); renderPosts(); }
+          });
+        });
+      }
+      $("post-lang").addEventListener("change", renderPosts);
+      $("post-add").addEventListener("click", function () {
+        POSTS.unshift({ id: "beitrag-" + (POSTS.length + 1), date: new Date().toISOString().slice(0, 10), image: "", title: {}, excerpt: {}, body: {} });
+        renderPosts();
+      });
+      $("posts-import-btn").addEventListener("click", function () { $("posts-import").click(); });
+      $("posts-import").addEventListener("change", function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () { try { var d = JSON.parse(rd.result); POSTS = d.posts || d || []; renderPosts(); } catch (x) { alert("Ungültige JSON-Datei."); } };
+        rd.readAsText(f);
+      });
+      $("posts-export").addEventListener("click", function () {
+        var clean = POSTS.map(function (p) {
+          var o = { id: p.id, date: p.date, image: p.image || "", title: strip(p.title), excerpt: strip(p.excerpt), body: strip(p.body) };
+          return o;
+        });
+        var text = JSON.stringify({ posts: clean }, null, 2);
+        $("posts-out").value = text;
+        download("posts.json", text);
+      });
+      function strip(obj) {
+        var o = {};
+        Object.keys(obj || {}).forEach(function (k) { if (obj[k] && String(obj[k]).trim()) o[k] = obj[k]; });
+        return o;
+      }
+
+      function escapeHtml(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+      function escapeAttr(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    </script>
+  </body>
+</html>
