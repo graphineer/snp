@@ -4,15 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n-title="meta.title">Shalumov &amp; Partner — Rechtsanwälte München | Strafrecht &amp; Wirtschaftsrecht</title>
-    <meta
-      name="description"
-      data-i18n-meta="meta.description"
-      content="Rechtsanwaltskanzlei Shalumov & Partner in München. Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossene Verteidigung und wirtschaftlich durchdachte Beratung, bundesweit."
-    />
-    <meta name="theme-color" content="#16151A" />
+    <meta name="description" data-i18n-meta="meta.description" content="Rechtsanwaltskanzlei Shalumov & Partner in München. Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossene Verteidigung und wirtschaftlich durchdachte Beratung, bundesweit." />
+    <meta name="theme-color" content="#f5f2ec" />
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/" />
 
-    <!-- hreflang: client-side language variants share the canonical URL via ?lang= -->
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/" />
     <link rel="alternate" hreflang="en" href="https://shalumov-partner.de/?lang=en" />
     <link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/?lang=ru" />
@@ -21,35 +16,22 @@
     <link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/?lang=mk" />
     <link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Shalumov & Partner" />
-    <meta property="og:title" data-i18n-meta="meta.title" content="Shalumov & Partner — Rechtsanwälte München | Strafrecht & Wirtschaftsrecht" />
-    <meta property="og:description" data-i18n-meta="meta.description" content="Rechtsanwaltskanzlei Shalumov & Partner in München. Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossene Verteidigung und wirtschaftlich durchdachte Beratung, bundesweit." />
+    <meta property="og:title" data-i18n-meta="meta.title" content="Shalumov & Partner — Rechtsanwälte München" />
+    <meta property="og:description" data-i18n-meta="meta.description" content="Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — Kanzlei im Herzen Münchens." />
     <meta property="og:locale" id="og-locale" content="de_DE" />
     <meta property="og:url" id="og-url" content="https://shalumov-partner.de/" />
     <meta property="og:image" content="https://shalumov-partner.de/assets/court-building.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="2070" />
-    <meta property="og:image:height" content="1380" />
-    <meta property="og:image:alt" content="Gerichtsgebäude — Shalumov & Partner Rechtsanwälte München" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Shalumov & Partner — Rechtsanwälte München" />
-    <meta name="twitter:description" content="Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — Kanzlei im Herzen Münchens." />
-    <meta name="twitter:image" content="https://shalumov-partner.de/assets/court-building.jpg" />
 
     <link rel="icon" type="image/png" href="assets/Dash_Logo.png" />
     <link rel="apple-touch-icon" href="assets/Dash_Logo.png" />
 
-    <!-- Self-hosted fonts (DSGVO-konform, kein externer Google-Request) -->
     <link rel="preload" href="assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/styles.css" />
 
-    <!-- Structured data: LegalService -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -77,346 +59,257 @@
         "founder": [
           { "@type": "Person", "name": "RA Daniil Shalumov", "jobTitle": "Rechtsanwalt" },
           { "@type": "Person", "name": "RA Davor Berov", "jobTitle": "Rechtsanwalt" }
-        ],
-        "knowsAbout": [
-          "Strafrecht",
-          "Wirtschaftsstrafrecht",
-          "Handels- und Gesellschaftsrecht",
-          "Vollstreckungsrecht",
-          "Insolvenzrecht",
-          "Zivilrecht"
         ]
       }
     </script>
   </head>
 
   <body>
-    <!-- Page-load curtain -->
-    <div class="curtain" id="curtain" aria-hidden="true">
-      <span class="curtain-line"></span>
-    </div>
-
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
-    <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-
+    <div class="progress" id="progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
     <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
 
-    <header class="site-header" id="site-header">
-      <div class="topbar">
-        <div class="topbar-inner">
-          <a class="hotline" href="tel:+491791400786" data-i18n-attr="aria-label:hotline.aria">
-            <span class="hotline-dot" aria-hidden="true"></span>
-            <span class="hotline-label" data-i18n="hotline.label">Strafrecht-Notdienst 24 / 7</span>
-            <span class="hotline-num">+49 179 1400786</span>
-          </a>
+    <header class="header" id="header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="Shalumov und Partner — Startseite">
+          <img src="assets/Dash_Logo.png" alt="Shalumov und Partner" class="brand-logo" width="2431" height="169" />
+        </a>
 
-          <div class="lang" data-lang-switcher>
-            <span class="lang-label" data-i18n="lang.label">Sprache</span>
-            <div class="lang-list" role="group" aria-label="Sprache wählen">
-              <button class="lang-pill is-active" data-lang="de" type="button" aria-pressed="true">DE</button>
-              <button class="lang-pill" data-lang="en" type="button" aria-pressed="false">EN</button>
-              <button class="lang-pill" data-lang="ru" type="button" aria-pressed="false">RU</button>
-              <button class="lang-pill" data-lang="ua" type="button" aria-pressed="false">UA</button>
-              <button class="lang-pill" data-lang="bg" type="button" aria-pressed="false">BG</button>
-              <button class="lang-pill" data-lang="mk" type="button" aria-pressed="false">MK</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <nav class="nav" aria-label="Hauptnavigation">
-        <div class="nav-inner">
-          <a class="logo-link" href="#top" aria-label="Shalumov und Partner — Startseite">
-            <img src="assets/Dash_Logo.png" alt="Shalumov und Partner" class="logo" width="2431" height="169" />
-            <span class="logo-sub" data-i18n="brand.sub">Rechtsanwälte · München</span>
-          </a>
-
-          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Navigation öffnen" data-i18n-attr="aria-label:a11y.menu">
-            <span></span><span></span><span></span>
-          </button>
-
-          <ul class="nav-links" id="primary-nav">
+        <nav class="nav" aria-label="Hauptnavigation">
+          <ul class="nav-list" id="nav-list">
             <li><a href="#fokus" data-i18n="nav.about">Über uns</a></li>
             <li><a href="#leistungen" data-i18n="nav.services">Leistungen</a></li>
-            <li class="has-submenu">
-              <a href="#anwaelte" data-i18n="nav.lawyers">Anwälte</a>
-              <button class="submenu-toggle" type="button" aria-label="Anwälte-Untermenü" data-i18n-attr="aria-label:nav.lawyersSubmenu" aria-expanded="false" aria-controls="submenu-anwaelte"></button>
-              <ul class="submenu" id="submenu-anwaelte">
-                <li><a href="#daniil-shalumov">RA Daniil Shalumov</a></li>
-                <li><a href="#davor-berov">RA Davor Berov</a></li>
-              </ul>
-            </li>
+            <li><a href="#anwaelte" data-i18n="nav.lawyers">Anwälte</a></li>
             <li><a href="#aktuelles" data-i18n="nav.news">Aktuelles</a></li>
-            <li><a class="nav-cta" href="#kontakt" data-i18n="nav.contact">Kontakt</a></li>
+            <li><a href="#kontakt" data-i18n="nav.contact">Kontakt</a></li>
           </ul>
+        </nav>
+
+        <div class="header-side">
+          <div class="lang" role="group" aria-label="Sprache wählen">
+            <button class="lang-btn is-active" data-lang="de" type="button" aria-pressed="true">DE</button>
+            <button class="lang-btn" data-lang="en" type="button" aria-pressed="false">EN</button>
+            <button class="lang-btn" data-lang="ru" type="button" aria-pressed="false">RU</button>
+            <button class="lang-btn" data-lang="ua" type="button" aria-pressed="false">UA</button>
+            <button class="lang-btn" data-lang="bg" type="button" aria-pressed="false">BG</button>
+            <button class="lang-btn" data-lang="mk" type="button" aria-pressed="false">MK</button>
+          </div>
+          <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Navigation öffnen" data-i18n-attr="aria-label:a11y.menu">
+            <span></span><span></span>
+          </button>
         </div>
-      </nav>
+      </div>
     </header>
 
     <main id="main">
       <span id="top"></span>
 
       <!-- HERO -->
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero">
         <div class="hero-media">
-          <img src="assets/court-building.jpg" alt="" class="hero-image" id="hero-image" width="2070" height="1380" fetchpriority="high" decoding="async" />
-          <div class="hero-overlay" aria-hidden="true"></div>
+          <img src="assets/court-building.jpg" alt="" class="hero-img" id="hero-img" width="2070" height="1380" fetchpriority="high" decoding="async" />
+          <span class="hero-veil" aria-hidden="true"></span>
         </div>
-        <div class="hero-content container">
-          <p class="eyebrow eyebrow-light reveal" data-i18n="hero.eyebrow">§ 01 — Kanzlei München</p>
-          <h1 id="hero-title" class="hero-title reveal" data-reveal-delay="1" data-i18n-html="hero.title">
-            Ihr Recht verdient vollen <em>Einsatz</em>
-          </h1>
-          <p class="hero-lead reveal" data-reveal-delay="2" data-i18n="hero.lead">
-            Individuelle Rechtsberatung im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossen, strategisch und bundesweit.
-          </p>
-          <div class="hero-actions reveal" data-reveal-delay="3">
-            <a class="btn btn-fill magnetic" href="#kontakt" data-i18n="hero.ctaPrimary">Kostenfreie Ersteinschätzung</a>
-            <a class="btn btn-ghost magnetic" href="#leistungen" data-i18n="hero.ctaSecondary">Rechtsgebiete ansehen</a>
+        <div class="wrap hero-inner">
+          <p class="eyebrow eyebrow-on-dark load" data-load="1" data-i18n="hero.eyebrow">§ 01 — Kanzlei München</p>
+          <h1 class="hero-title load" data-load="2" data-i18n-html="hero.title">Ihr Recht verdient vollen <em>Einsatz</em></h1>
+          <p class="hero-lead load" data-load="3" data-i18n="hero.lead">Individuelle Rechtsberatung im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossen, strategisch und bundesweit.</p>
+          <div class="hero-cta load" data-load="4">
+            <a class="btn btn-primary" href="#kontakt" data-i18n="hero.ctaPrimary">Kostenfreie Ersteinschätzung</a>
+            <a class="btn btn-outline-light" href="#leistungen" data-i18n="hero.ctaSecondary">Rechtsgebiete ansehen</a>
           </div>
         </div>
-        <a class="hero-scroll" href="#fokus" aria-hidden="true" tabindex="-1">
-          <span class="hero-scroll-label" data-i18n="hero.scroll">Scrollen</span>
-          <span class="hero-scroll-line"></span>
+        <a class="hero-phone load" data-load="5" href="tel:+491791400786" data-i18n-attr="aria-label:hotline.aria">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="hotline.label">Strafrecht-Notdienst 24 / 7</span>
+          <strong>+49 179 1400786</strong>
         </a>
       </section>
 
-      <!-- MARQUEE -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track" id="marquee-track">
-          <span>Strafrecht</span><span>Wirtschaftsstrafrecht</span><span>Wirtschaftsrecht</span><span>Insolvenzrecht</span><span>Vollstreckung</span><span>München</span><span>Bundesweit</span>
-          <span>Strafrecht</span><span>Wirtschaftsstrafrecht</span><span>Wirtschaftsrecht</span><span>Insolvenzrecht</span><span>Vollstreckung</span><span>München</span><span>Bundesweit</span>
-        </div>
-      </div>
-
-      <!-- FOKUS / ÜBER UNS -->
-      <section id="fokus" class="section section-bone" aria-labelledby="fokus-title">
-        <div class="container">
-          <div class="section-head">
-            <span class="section-index" aria-hidden="true">01</span>
-            <p class="eyebrow reveal" data-i18n="fokus.eyebrow">§ 01 — Fokus</p>
-            <h2 id="fokus-title" class="section-title reveal-title" data-i18n="fokus.title">Wirtschaftsnahe Strafverteidigung im Herzen Münchens</h2>
+      <!-- FOKUS -->
+      <section id="fokus" class="section">
+        <div class="wrap">
+          <div class="lede reveal">
+            <p class="eyebrow" data-i18n="fokus.eyebrow">§ 01 — Fokus</p>
+            <h2 class="h-lg" data-i18n="fokus.title">Wirtschaftsnahe Strafverteidigung im Herzen Münchens</h2>
           </div>
-          <p class="lead reveal" data-reveal-delay="1" data-i18n="fokus.lead">
+          <p class="lede-text reveal" data-reveal-delay="1" data-i18n="fokus.lead">
             Wir sind eine wirtschaftsnahe Rechtsanwaltskanzlei im Herzen Münchens mit Schwerpunkt im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht. Mit einem Netzwerk erfahrener Rechtsanwälte beraten und vertreten wir Mandanten bundesweit mit hohem fachlichem Anspruch und kämpferischem Einsatz.
           </p>
-        </div>
 
-        <!-- STAT STRIP -->
-        <div class="stats" aria-label="Kennzahlen">
-          <div class="container stats-inner">
-            <div class="stat reveal">
-              <span class="stat-num" data-count="2" data-count-suffix="">2</span>
-              <span class="stat-label" data-i18n="stats.partners">Partner &amp; Rechtsanwälte</span>
+          <div class="stats reveal" data-reveal-delay="2">
+            <div class="stat">
+              <span class="stat-n" data-count="2">2</span>
+              <span class="stat-l" data-i18n="stats.partners">Partner &amp; Rechtsanwälte</span>
             </div>
-            <div class="stat reveal" data-reveal-delay="1">
-              <span class="stat-num" data-count="6" data-count-suffix="">6</span>
-              <span class="stat-label" data-i18n="stats.languages">Sprachen im Team</span>
+            <div class="stat">
+              <span class="stat-n" data-count="6">6</span>
+              <span class="stat-l" data-i18n="stats.languages">Sprachen im Team</span>
             </div>
-            <div class="stat reveal" data-reveal-delay="2">
-              <span class="stat-num" data-count="6" data-count-suffix="">6</span>
-              <span class="stat-label" data-i18n="stats.areas">Rechtsgebiete</span>
+            <div class="stat">
+              <span class="stat-n" data-count="6">6</span>
+              <span class="stat-l" data-i18n="stats.areas">Rechtsgebiete</span>
             </div>
-            <div class="stat reveal" data-reveal-delay="3">
-              <span class="stat-num stat-static">24 / 7</span>
-              <span class="stat-label" data-i18n="stats.availability">Erreichbarkeit im Strafrecht</span>
+            <div class="stat">
+              <span class="stat-n">24/7</span>
+              <span class="stat-l" data-i18n="stats.availability">Erreichbarkeit im Strafrecht</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- LEISTUNGEN / RECHTSGEBIETE -->
-      <section id="leistungen" class="section section-paper h-stage" aria-labelledby="leistungen-title">
-        <div class="h-sticky">
-          <div class="container">
-            <div class="section-head">
-              <span class="section-index" aria-hidden="true">02</span>
-              <p class="eyebrow reveal" data-i18n="services.eyebrow">§ 02 — Rechtsgebiete</p>
-              <h2 id="leistungen-title" class="section-title reveal-title" data-i18n="services.title">Unsere Rechtsgebiete</h2>
-              <span class="h-hint" data-i18n="services.hint">Weiter scrollen</span>
-            </div>
+      <!-- LEISTUNGEN -->
+      <section id="leistungen" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow" data-i18n="services.eyebrow">§ 02 — Rechtsgebiete</p>
+            <h2 class="h-lg" data-i18n="services.title">Unsere Rechtsgebiete</h2>
           </div>
-          <div class="h-track-wrap">
-          <div class="ledger" id="practice-ledger" data-stagger>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.01</p>
-              <h3 class="cell-title" data-i18n="services.a1.title">Allgemeines Strafrecht</h3>
-              <p class="cell-body" data-i18n="services.a1.body">
-                Im Strafrecht verteidigen wir konsequent und durchsetzungsstark vom Ermittlungsverfahren bis zur Hauptverhandlung. Wir vertreten Mandanten unter anderem in Verfahren wegen Körperverletzung, Betrugs, Diebstahls, Raubes, Bedrohung, Nötigung, Sexual- und Drogendelikten nach dem BtMG, in Verkehrsstrafsachen sowie bei Hausdurchsuchungen und Haftfragen. In jeder Phase des Verfahrens stehen Ihre Rechte im Mittelpunkt mit einer klaren, strategisch fundierten und belastbaren Verteidigung.
-              </p>
+
+          <div class="cards" data-stagger>
+            <article class="card reveal">
+              <span class="card-no">01</span>
+              <h3 class="card-title" data-i18n="services.a1.title">Allgemeines Strafrecht</h3>
+              <p class="card-text" data-i18n="services.a1.body">Im Strafrecht verteidigen wir konsequent und durchsetzungsstark vom Ermittlungsverfahren bis zur Hauptverhandlung. Wir vertreten Mandanten unter anderem in Verfahren wegen Körperverletzung, Betrugs, Diebstahls, Raubes, Bedrohung, Nötigung, Sexual- und Drogendelikten nach dem BtMG, in Verkehrsstrafsachen sowie bei Hausdurchsuchungen und Haftfragen. In jeder Phase des Verfahrens stehen Ihre Rechte im Mittelpunkt mit einer klaren, strategisch fundierten und belastbaren Verteidigung.</p>
             </article>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.02</p>
-              <h3 class="cell-title" data-i18n="services.a2.title">Wirtschaftsstrafrecht</h3>
-              <p class="cell-body" data-i18n="services.a2.body">
-                Im Wirtschaftsstrafrecht sind eine präzise Aktenanalyse und ein tiefes Verständnis wirtschaftlicher Zusammenhänge entscheidend. Wir vertreten Mandanten in Verfahren wegen Betrugs, Untreue, Steuerhinterziehung, Geldwäsche, im Insolvenzstrafrecht sowie in komplexen Ermittlungsverfahren gegen Geschäftsführer und Führungskräfte. Unsere Anwälte arbeiten mit ausgeprägter Wirtschaftskompetenz und Erfahrung aus führenden Wirtschaftskanzleien, um strafrechtlichen Risiken frühzeitig vorzubeugen und eine klar strukturierte, wirtschaftlich durchdachte Verteidigungsstrategie zu entwickeln.
-              </p>
+            <article class="card reveal">
+              <span class="card-no">02</span>
+              <h3 class="card-title" data-i18n="services.a2.title">Wirtschaftsstrafrecht</h3>
+              <p class="card-text" data-i18n="services.a2.body">Im Wirtschaftsstrafrecht sind eine präzise Aktenanalyse und ein tiefes Verständnis wirtschaftlicher Zusammenhänge entscheidend. Wir vertreten Mandanten in Verfahren wegen Betrugs, Untreue, Steuerhinterziehung, Geldwäsche, im Insolvenzstrafrecht sowie in komplexen Ermittlungsverfahren gegen Geschäftsführer und Führungskräfte. Unsere Anwälte arbeiten mit ausgeprägter Wirtschaftskompetenz und Erfahrung aus führenden Wirtschaftskanzleien, um strafrechtlichen Risiken frühzeitig vorzubeugen und eine klar strukturierte, wirtschaftlich durchdachte Verteidigungsstrategie zu entwickeln.</p>
             </article>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.03</p>
-              <h3 class="cell-title" data-i18n="services.a3.title">Handels- und Gesellschaftsrecht</h3>
-              <p class="cell-body" data-i18n="services.a3.body">
-                Im Wirtschaftsrecht beraten und vertreten wir Unternehmen, Gesellschafter und Gründer mit einem klaren Verständnis unternehmerischer Abläufe. Unsere Schwerpunkte liegen im Gesellschaftsrecht, bei Unternehmensgründungen sowie in der laufenden rechtlichen Begleitung von Unternehmen. Wir verbinden juristische Präzision mit wirtschaftlichem Denken und entwickeln praxisnahe und maßgeschneiderte Lösungen für Ihren Betrieb.
-              </p>
+            <article class="card reveal">
+              <span class="card-no">03</span>
+              <h3 class="card-title" data-i18n="services.a3.title">Handels- und Gesellschaftsrecht</h3>
+              <p class="card-text" data-i18n="services.a3.body">Im Wirtschaftsrecht beraten und vertreten wir Unternehmen, Gesellschafter und Gründer mit einem klaren Verständnis unternehmerischer Abläufe. Unsere Schwerpunkte liegen im Gesellschaftsrecht, bei Unternehmensgründungen sowie in der laufenden rechtlichen Begleitung von Unternehmen. Wir verbinden juristische Präzision mit wirtschaftlichem Denken und entwickeln praxisnahe und maßgeschneiderte Lösungen für Ihren Betrieb.</p>
             </article>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.04</p>
-              <h3 class="cell-title" data-i18n="services.a4.title">Vollstreckungsrecht</h3>
-              <p class="cell-body" data-i18n="services.a4.body">
-                Im Vollstreckungsrecht unterstützen wir Gläubiger und Schuldner bei der effektiven Durchsetzung und Abwehr von Geldforderungen im Zwangsvollstreckungsverfahren. Wir prüfen und betreiben Zwangsvollstreckungsmaßnahmen, setzen titulierte Forderungen konsequent durch und verteidigen gegen unzulässige Vollstreckungsschritte.
-              </p>
+            <article class="card reveal">
+              <span class="card-no">04</span>
+              <h3 class="card-title" data-i18n="services.a4.title">Vollstreckungsrecht</h3>
+              <p class="card-text" data-i18n="services.a4.body">Im Vollstreckungsrecht unterstützen wir Gläubiger und Schuldner bei der effektiven Durchsetzung und Abwehr von Geldforderungen im Zwangsvollstreckungsverfahren. Wir prüfen und betreiben Zwangsvollstreckungsmaßnahmen, setzen titulierte Forderungen konsequent durch und verteidigen gegen unzulässige Vollstreckungsschritte.</p>
             </article>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.05</p>
-              <h3 class="cell-title" data-i18n="services.a5.title">Insolvenz- und Sanierungsrecht</h3>
-              <p class="cell-body" data-i18n="services.a5.body">
-                Im Insolvenz- und Sanierungsrecht begleiten wir Unternehmer und Privatpersonen in wirtschaftlichen Ausnahmesituationen bei der rechtlichen und strukturellen Neuaufstellung. Wir vertreten in Insolvenzverfahren, entwickeln außergerichtliche Schuldenbereinigungs- und Sanierungslösungen und schaffen rechtssichere Grundlagen für einen wirtschaftlichen Neustart.
-              </p>
+            <article class="card reveal">
+              <span class="card-no">05</span>
+              <h3 class="card-title" data-i18n="services.a5.title">Insolvenz- und Sanierungsrecht</h3>
+              <p class="card-text" data-i18n="services.a5.body">Im Insolvenz- und Sanierungsrecht begleiten wir Unternehmer und Privatpersonen in wirtschaftlichen Ausnahmesituationen bei der rechtlichen und strukturellen Neuaufstellung. Wir vertreten in Insolvenzverfahren, entwickeln außergerichtliche Schuldenbereinigungs- und Sanierungslösungen und schaffen rechtssichere Grundlagen für einen wirtschaftlichen Neustart.</p>
             </article>
-            <article class="cell reveal">
-              <p class="cell-ref">§ 02.06</p>
-              <h3 class="cell-title" data-i18n="services.a6.title">Zivil- und Vertragsrecht</h3>
-              <p class="cell-body" data-i18n="services.a6.body">
-                Im allgemeinen Zivilrecht und Vertragsrecht beraten und vertreten wir Mandanten in sämtlichen schuldrechtlichen Fragestellungen. Wir prüfen, gestalten und optimieren Verträge im Hinblick auf rechtliche Belastbarkeit, wirtschaftliche Risiken und eine klare Durchsetzbarkeit Ihrer Ansprüche.
-              </p>
+            <article class="card reveal">
+              <span class="card-no">06</span>
+              <h3 class="card-title" data-i18n="services.a6.title">Zivil- und Vertragsrecht</h3>
+              <p class="card-text" data-i18n="services.a6.body">Im allgemeinen Zivilrecht und Vertragsrecht beraten und vertreten wir Mandanten in sämtlichen schuldrechtlichen Fragestellungen. Wir prüfen, gestalten und optimieren Verträge im Hinblick auf rechtliche Belastbarkeit, wirtschaftliche Risiken und eine klare Durchsetzbarkeit Ihrer Ansprüche.</p>
             </article>
           </div>
-          </div>
-          <div class="container"><div class="h-rail" aria-hidden="true"><span id="h-rail-fill"></span></div></div>
         </div>
       </section>
 
       <!-- ANWÄLTE -->
-      <section id="anwaelte" class="section section-bone" aria-labelledby="anwaelte-title">
-        <div class="container">
-          <div class="section-head">
-            <span class="section-index" aria-hidden="true">03</span>
-            <p class="eyebrow reveal" data-i18n="lawyers.eyebrow">§ 03 — Das Team</p>
-            <h2 id="anwaelte-title" class="section-title reveal-title" data-i18n="lawyers.title">Unsere Anwälte</h2>
+      <section id="anwaelte" class="section">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow" data-i18n="lawyers.eyebrow">§ 03 — Das Team</p>
+            <h2 class="h-lg" data-i18n="lawyers.title">Unsere Anwälte</h2>
           </div>
-        </div>
 
-        <div class="container">
           <article id="daniil-shalumov" class="lawyer reveal">
-            <div class="lawyer-media">
-              <img src="assets/shalumov2.jpg" alt="RA Daniil Shalumov, Rechtsanwalt" class="lawyer-image" width="822" height="1071" loading="lazy" decoding="async" />
-              <span class="lawyer-tag">RA Daniil Shalumov</span>
-            </div>
-            <div class="lawyer-body">
-              <p class="cell-ref" data-i18n="lawyers.shalumov.ref">§ 03.01 — Partner</p>
+            <figure class="lawyer-photo">
+              <img src="assets/shalumov2.jpg" alt="RA Daniil Shalumov, Rechtsanwalt" width="822" height="1071" loading="lazy" decoding="async" />
+            </figure>
+            <div class="lawyer-info">
               <h3 class="lawyer-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
-              <p class="lawyer-meta" data-i18n="lawyers.shalumov.meta">Strafrecht · Wirtschaftsstrafrecht · Gesellschaftsrecht · Deutsch / Englisch / Russisch</p>
+              <p class="lawyer-role" data-i18n="lawyers.shalumov.meta">Strafrecht · Wirtschaftsstrafrecht · Gesellschaftsrecht · Deutsch / Englisch / Russisch</p>
               <p data-i18n="lawyers.shalumov.p1">Rechtsanwalt Daniil Shalumov berät nationale sowie internationale Mandanten in den Bereichen Strafrecht und Wirtschaftsstrafrecht, Handels- und Gesellschaftsrecht sowie Insolvenzrecht. Die Beratung erfolgt auf Deutsch, Englisch und Russisch und richtet sich sowohl an Unternehmer, Führungskräfte als auch an Privatpersonen mit komplexen rechtlichen Fragestellungen.</p>
               <p data-i18n="lawyers.shalumov.p2">Seine juristische Ausbildung und praktische Erfahrung sammelte Rechtsanwalt Shalumov unter anderem in einer international tätigen Großkanzlei sowie im Ausland. Diese Stationen haben seinen Blick für wirtschaftliche Zusammenhänge, internationale Sachverhalte und strategische Prozessführung nachhaltig geprägt.</p>
               <p data-i18n="lawyers.shalumov.p3">Als ehemaliger Leistungssportler steht Rechtsanwalt Shalumov für ein hohes Maß an Disziplin, Belastbarkeit und Zielorientierung. Was im Sport Voraussetzung für Erfolg ist, gilt für ihn ebenso im Mandat: maximales Engagement, strategischer Weitblick und absolute Fokussierung auf das bestmögliche Ergebnis.</p>
-              <a href="#kontakt" class="btn btn-fill btn-sm magnetic" data-i18n="lawyers.cta">Jetzt Kontakt aufnehmen</a>
+              <a href="#kontakt" class="link-arrow" data-i18n="lawyers.cta">Jetzt Kontakt aufnehmen</a>
             </div>
           </article>
 
-          <article id="davor-berov" class="lawyer lawyer-flip reveal">
-            <div class="lawyer-media">
-              <img src="assets/berov2.jpg" alt="RA Davor Berov, Rechtsanwalt" class="lawyer-image" width="756" height="1020" loading="lazy" decoding="async" />
-              <span class="lawyer-tag">RA Davor Berov</span>
-            </div>
-            <div class="lawyer-body">
-              <p class="cell-ref" data-i18n="lawyers.berov.ref">§ 03.02 — Partner</p>
+          <article id="davor-berov" class="lawyer lawyer-rev reveal">
+            <figure class="lawyer-photo">
+              <img src="assets/berov2.jpg" alt="RA Davor Berov, Rechtsanwalt" width="756" height="1020" loading="lazy" decoding="async" />
+            </figure>
+            <div class="lawyer-info">
               <h3 class="lawyer-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
-              <p class="lawyer-meta" data-i18n="lawyers.berov.meta">Ausländerrecht · Arbeitsrecht · Familienrecht · Bulgarisch / Mazedonisch / Deutsch / Englisch</p>
+              <p class="lawyer-role" data-i18n="lawyers.berov.meta">Ausländerrecht · Arbeitsrecht · Familienrecht · Bulgarisch / Mazedonisch / Deutsch / Englisch</p>
               <p data-i18n="lawyers.berov.p1">Rechtsanwalt Berov ist Partner der Rechtsanwaltskanzlei Shalumov &amp; Partner. Er berät Mandanten schwerpunktmäßig im Ausländer-, Arbeits- und Familienrecht. Als in München zugelassener Rechtsanwalt absolvierte er seine juristische Ausbildung in München, Peking und Brüssel.</p>
               <p data-i18n="lawyers.berov.p2">Aufgrund seiner langjährigen beruflichen Tätigkeit in internationalen Großkanzleien sowie bei Behörden, Gerichten und Handelskammern verfügt Rechtsanwalt Berov über ein hohes Maß an fachlicher Kompetenz, strategischem Denkvermögen und einen souveränen Umgang auch mit komplexen rechtlichen Fragestellungen.</p>
               <p data-i18n="lawyers.berov.p3">Ein besonderes Anliegen seiner Tätigkeit ist die engagierte rechtliche Begleitung bulgarischer und mazedonischer Mandanten in Deutschland, denen er mit fachlicher Expertise, kulturellem Verständnis und persönlichem Einsatz zur Seite steht — insbesondere in rechtlich und menschlich anspruchsvollen Fällen mit grenzüberschreitendem Bezug.</p>
-              <a href="#kontakt" class="btn btn-fill btn-sm magnetic" data-i18n="lawyers.cta">Jetzt Kontakt aufnehmen</a>
+              <a href="#kontakt" class="link-arrow" data-i18n="lawyers.cta">Jetzt Kontakt aufnehmen</a>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- AKTUELLES / NEWS (dynamic) -->
-      <section id="aktuelles" class="section section-paper" aria-labelledby="aktuelles-title">
-        <div class="container">
-          <div class="section-head">
-            <span class="section-index" aria-hidden="true">04</span>
-            <p class="eyebrow reveal" data-i18n="news.eyebrow">§ 04 — Aktuelles</p>
-            <h2 id="aktuelles-title" class="section-title reveal-title" data-i18n="news.title">Aktuelles &amp; Beiträge</h2>
-            <p class="lead lead-sm reveal" data-i18n="news.lead">Einblicke, Hinweise und Neuigkeiten aus der Kanzlei.</p>
+      <!-- AKTUELLES -->
+      <section id="aktuelles" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow" data-i18n="news.eyebrow">§ 04 — Aktuelles</p>
+            <h2 class="h-lg" data-i18n="news.title">Aktuelles &amp; Beiträge</h2>
+            <p class="section-sub" data-i18n="news.lead">Einblicke, Hinweise und Neuigkeiten aus der Kanzlei.</p>
           </div>
-
-          <div class="ledger ledger-posts" id="posts" data-stagger>
-            <!-- posts injected by js/posts.js -->
-          </div>
+          <div class="posts" id="posts" data-stagger></div>
           <p class="posts-empty" id="posts-empty" hidden data-i18n="news.empty">Zurzeit sind keine Beiträge veröffentlicht.</p>
         </div>
       </section>
 
       <!-- KONTAKT -->
-      <section id="kontakt" class="section section-bone" aria-labelledby="kontakt-title">
-        <div class="container">
-          <div class="section-head">
-            <span class="section-index" aria-hidden="true">05</span>
-            <p class="eyebrow reveal" data-i18n="contact.eyebrow">§ 05 — Kontakt</p>
-            <h2 id="kontakt-title" class="section-title reveal-title" data-i18n="contact.title">Sprechen wir über Ihren Fall</h2>
-          </div>
-
-          <div class="contact-panel reveal" data-reveal-delay="1">
-            <div class="contact-grid">
+      <section id="kontakt" class="section">
+        <div class="wrap">
+          <div class="contact reveal">
+            <div class="contact-left">
+              <p class="eyebrow" data-i18n="contact.eyebrow">§ 05 — Kontakt</p>
+              <h2 class="h-lg" data-i18n="contact.title">Sprechen wir über Ihren Fall</h2>
+              <a href="mailto:kanzlei@shalumov-partner.de" class="btn btn-primary" data-i18n="contact.cta">Kostenfreie Ersteinschätzung vereinbaren</a>
+            </div>
+            <div class="contact-right">
               <div class="contact-col">
-                <p class="contact-kicker" data-i18n="contact.reach">Direkt erreichbar</p>
+                <p class="contact-k" data-i18n="contact.reach">Direkt erreichbar</p>
                 <a href="tel:+498997363336" class="contact-line">+49 (0) 89 97363336</a>
                 <a href="tel:+491791400786" class="contact-line">+49 (0) 179 1400786</a>
                 <a href="mailto:kanzlei@shalumov-partner.de" class="contact-line">kanzlei@shalumov-partner.de</a>
               </div>
               <div class="contact-col">
-                <p class="contact-kicker" data-i18n="contact.office">Kanzlei</p>
+                <p class="contact-k" data-i18n="contact.office">Kanzlei</p>
                 <p class="contact-line">Görresstraße 24</p>
                 <p class="contact-line">80798 München</p>
                 <p class="contact-line" data-i18n="contact.country">Deutschland</p>
               </div>
             </div>
-            <a href="mailto:kanzlei@shalumov-partner.de" class="btn btn-fill btn-light magnetic" data-i18n="contact.cta">Kostenfreie Ersteinschätzung vereinbaren</a>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <img src="assets/Dash_Logo.png" alt="Shalumov und Partner" class="footer-logo" width="2431" height="169" loading="lazy" decoding="async" />
-          <p class="footer-tag" data-i18n="footer.tag">Rechtsanwälte für Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — München, bundesweit tätig.</p>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <img src="assets/Dash_Logo.png" alt="Shalumov und Partner" class="footer-logo" width="2431" height="169" loading="lazy" decoding="async" />
+            <p class="footer-tag" data-i18n="footer.tag">Rechtsanwälte für Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — München, bundesweit tätig.</p>
+          </div>
+          <nav class="footer-nav" aria-label="Footer">
+            <p class="footer-h" data-i18n="footer.navTitle">Navigation</p>
+            <a href="#fokus" data-i18n="nav.about">Über uns</a>
+            <a href="#leistungen" data-i18n="nav.services">Leistungen</a>
+            <a href="#anwaelte" data-i18n="nav.lawyers">Anwälte</a>
+            <a href="#aktuelles" data-i18n="nav.news">Aktuelles</a>
+            <a href="#kontakt" data-i18n="nav.contact">Kontakt</a>
+          </nav>
+          <div class="footer-contact">
+            <p class="footer-h" data-i18n="footer.contactTitle">Kontakt</p>
+            <p>Görresstraße 24</p>
+            <p>80798 München</p>
+            <a href="tel:+498997363336">+49 89 97363336</a>
+            <a href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a>
+          </div>
         </div>
 
-        <nav class="footer-nav" aria-label="Footer">
-          <p class="footer-col-title" data-i18n="footer.navTitle">Navigation</p>
-          <a href="#fokus" data-i18n="nav.about">Über uns</a>
-          <a href="#leistungen" data-i18n="nav.services">Leistungen</a>
-          <a href="#anwaelte" data-i18n="nav.lawyers">Anwälte</a>
-          <a href="#aktuelles" data-i18n="nav.news">Aktuelles</a>
-          <a href="#kontakt" data-i18n="nav.contact">Kontakt</a>
-        </nav>
-
-        <div class="footer-contact">
-          <p class="footer-col-title" data-i18n="footer.contactTitle">Kontakt</p>
-          <p>Görresstraße 24</p>
-          <p>80798 München</p>
-          <a href="tel:+498997363336">+49 89 97363336</a>
-          <a href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a>
-        </div>
-      </div>
-
-      <!-- IMPRESSUM (accordion) -->
-      <div class="container">
         <details class="disclosure" id="impressum">
-          <summary class="disclosure-summary">
-            <span class="disclosure-label">
-              <span class="eyebrow" data-i18n="impressum.eyebrow">§ 06 — Pflichtangaben</span>
-              <span class="disclosure-title" data-i18n="impressum.title">Impressum &amp; Rechtliches</span>
-            </span>
-            <span class="disclosure-icon" aria-hidden="true"></span>
+          <summary class="disclosure-sum">
+            <span class="disclosure-t" data-i18n="impressum.title">Impressum &amp; Rechtliches</span>
+            <span class="disclosure-i" aria-hidden="true"></span>
           </summary>
           <div class="disclosure-body">
-            <!-- Legal content is kept in German (legally binding) across all languages -->
             <div class="legal-block">
               <p class="legal-sub">Diensteanbieter</p>
               <p>Shalumov und Partner Rechtsanwälte GbR</p>
@@ -460,24 +353,21 @@
             </div>
           </div>
         </details>
-      </div>
 
-      <div class="container footer-bottom">
-        <p class="footer-copy">© <span id="year">2026</span> Shalumov &amp; Partner Rechtsanwälte GbR</p>
-        <div class="footer-legal-links">
-          <a href="#impressum" data-i18n="footer.impressum">Impressum</a>
-          <a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a>
+        <div class="footer-bottom">
+          <p>© <span id="year">2026</span> Shalumov &amp; Partner Rechtsanwälte GbR</p>
+          <div class="footer-legal">
+            <a href="#impressum" data-i18n="footer.impressum">Impressum</a>
+            <a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a>
+          </div>
         </div>
       </div>
     </footer>
 
-    <button class="to-top" id="to-top" type="button" aria-label="Nach oben" data-i18n-attr="aria-label:a11y.toTop">
-      <span aria-hidden="true">↑</span>
-    </button>
+    <button class="to-top" id="to-top" type="button" aria-label="Nach oben" data-i18n-attr="aria-label:a11y.toTop">↑</button>
 
     <script src="js/i18n.js" defer></script>
     <script src="js/posts.js" defer></script>
     <script src="js/main.js" defer></script>
-    <script src="js/cursor.js" defer></script>
   </body>
 </html>

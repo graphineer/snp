@@ -84,7 +84,7 @@
         openModal(post);
       });
 
-      if (!animate) article.classList.add("in-view");
+      if (!animate) article.classList.add("in");
       grid.appendChild(article);
     });
 
@@ -98,7 +98,7 @@
   var lastFocus = null;
   var closeTimer = null;
   var openPost = null;
-  var LANDMARKS = ["#site-header", "#main", ".site-footer"];
+  var LANDMARKS = ["#header", "#main", ".footer"];
 
   function buildModal() {
     modal = document.createElement("div");
