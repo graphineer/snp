@@ -74,21 +74,22 @@
     }
     return 0;
   }
-  function revealCheck() {
+  function revealCheck(generous) {
     var items = document.querySelectorAll(".reveal:not(.in-view), .reveal-title:not(.in-view)");
     var vh = window.innerHeight;
+    var limit = generous ? vh : vh * 0.9; // on load: whole first screen; on scroll: as they enter
     for (var i = 0; i < items.length; i++) {
       var el = items[i], r = el.getBoundingClientRect();
-      if (r.top < vh * 0.92 && r.bottom > -80) {
+      if (r.top < limit && r.bottom > -80) {
         if (reduce) { el.style.transition = "none"; }
         else { el.style.transitionDelay = delayFor(el) + "ms"; }
         el.classList.add("in-view");
       }
     }
   }
-  scrollFns.push(revealCheck);
-  revealCheck(); // reveal above-the-fold content on load (animates in)
-  document.addEventListener("sp:postsrendered", revealCheck);
+  scrollFns.push(function () { revealCheck(false); });
+  revealCheck(true); // reveal the whole first screen on load (animates in)
+  document.addEventListener("sp:postsrendered", function () { revealCheck(false); });
 
   /* ---------- Sticky / condensing header ---------- */
   (function stickyHeader() {
