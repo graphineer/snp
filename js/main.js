@@ -60,8 +60,7 @@
     scrollFns.push(update); update();
   })();
 
-  /* ---------- Reveals (IntersectionObserver) ---------- */
-  var revealObserver = null;
+  /* ---------- Reveals (scroll-driven — robust: never depends on IO firing) ---------- */
   function delayFor(el) {
     if (el.hasAttribute("data-reveal-delay")) return parseInt(el.getAttribute("data-reveal-delay"), 10) * STAGGER;
     if (el.hasAttribute("data-reveal-index")) return parseInt(el.getAttribute("data-reveal-index"), 10) * STAGGER;
@@ -75,27 +74,21 @@
     }
     return 0;
   }
-  function observeReveals(scope) {
-    var items = (scope || document).querySelectorAll(".reveal:not(.in-view), .reveal-title:not(.in-view)");
-    if (reduce || !("IntersectionObserver" in window)) {
-      Array.prototype.forEach.call(items, function (el) { el.classList.add("in-view"); });
-      return;
+  function revealCheck() {
+    var items = document.querySelectorAll(".reveal:not(.in-view), .reveal-title:not(.in-view)");
+    var vh = window.innerHeight;
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i], r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > -80) {
+        if (reduce) { el.style.transition = "none"; }
+        else { el.style.transitionDelay = delayFor(el) + "ms"; }
+        el.classList.add("in-view");
+      }
     }
-    if (!revealObserver) {
-      revealObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          var el = entry.target;
-          el.style.transitionDelay = delayFor(el) + "ms";
-          el.classList.add("in-view");
-          revealObserver.unobserve(el);
-        });
-      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-    }
-    Array.prototype.forEach.call(items, function (el) { revealObserver.observe(el); });
   }
-  observeReveals(document);
-  document.addEventListener("sp:postsrendered", function () { observeReveals(document.getElementById("aktuelles")); });
+  scrollFns.push(revealCheck);
+  revealCheck(); // reveal above-the-fold content on load (animates in)
+  document.addEventListener("sp:postsrendered", revealCheck);
 
   /* ---------- Sticky / condensing header ---------- */
   (function stickyHeader() {
