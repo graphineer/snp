@@ -87,8 +87,14 @@
       }
     }
   }
+  // The hero is always on screen at load — reveal it in full so its CTAs never
+  // stay hidden on short viewports, regardless of exact position.
+  Array.prototype.forEach.call(document.querySelectorAll(".hero .reveal, .hero .reveal-title"), function (el) {
+    el.style.transitionDelay = delayFor(el) + "ms";
+    el.classList.add("in-view");
+  });
   scrollFns.push(function () { revealCheck(false); });
-  revealCheck(true); // reveal the whole first screen on load (animates in)
+  revealCheck(true); // reveal the rest of the first screen on load (animates in)
   document.addEventListener("sp:postsrendered", function () { revealCheck(false); });
 
   /* ---------- Sticky / condensing header ---------- */
