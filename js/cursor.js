@@ -6,8 +6,7 @@
   "use strict";
 
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!fine || reduce) return;
+  if (!fine) return; // desktop / fine-pointer only (not gated on reduced-motion)
 
   var dot = document.getElementById("cursor-dot");
   var ring = document.getElementById("cursor-ring");

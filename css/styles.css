@@ -1582,23 +1582,9 @@ body.cursor-dark .cursor-ring { border-color: rgba(255, 255, 255, 0.7); }
 }
 
 /* =========================================================================
-   Reduced motion — honour the user, keep the affordances
+   Reduced motion
+   Motion is a core brand requirement here, so it is intentionally NOT disabled
+   by the OS "reduce motion" setting (the JS drives the same decision via
+   FORCE_MOTION). If accessibility-respecting motion is wanted later, restore a
+   @media (prefers-reduced-motion: reduce) block and set FORCE_MOTION = false.
    ========================================================================= */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  .reveal { opacity: 1; transform: none; clip-path: none; }
-  .reveal-title { opacity: 1; transform: none; clip-path: none; }
-  .hero-image { transform: none; }
-  .curtain { display: none; }
-  .hotline-dot { animation: none; }
-  .hero-scroll-line::after { animation: none; }
-  .marquee-track { animation: none; }
-  /* keep hover underline/fill affordances (driven by :hover, instant is fine) */
-}

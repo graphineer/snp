@@ -7,7 +7,10 @@
 (function () {
   "use strict";
 
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Motion is a core brand requirement for this site, so it runs regardless of
+  // the OS "reduce motion" setting. (Flip FORCE_MOTION to false to honour it.)
+  var FORCE_MOTION = true;
+  var reduce = FORCE_MOTION ? false : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var STAGGER = 90;
 
