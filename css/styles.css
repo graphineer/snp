@@ -522,7 +522,10 @@ a.contact-line:hover::after { transform: scaleX(1); }
    (g/y/j/p/q) and ascenders/diacritics without shifting the visible layout */
 .hero-title .word, .h-lg .word {
   display: inline-block; overflow: hidden;
-  padding: 0.12em 0 0.32em; margin: -0.12em 0 -0.32em;
+  /* horizontal padding too: italic glyphs (e.g. the "z" in Einsatz) overhang
+     their layout box and would be clipped by overflow:hidden — the equal
+     negative margin keeps word spacing unchanged. */
+  padding: 0.12em 0.16em 0.34em; margin: -0.12em -0.16em -0.34em;
 }
 .hero-title .word-inner, .h-lg .word-inner { display: inline-block; will-change: transform, filter; }
 

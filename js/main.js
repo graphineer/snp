@@ -15,6 +15,24 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () { runScroll(); });
 
+  // Custom smooth-scroll. Browsers make native scroll-behavior:smooth /
+  // scrollIntoView({behavior:'smooth'}) INSTANT when the OS "reduce motion"
+  // setting is on — this one always eases (animation is a brand requirement).
+  function smoothScrollTo(targetY, duration) {
+    var startY = window.scrollY;
+    var maxY = document.documentElement.scrollHeight - window.innerHeight;
+    var dist = Math.max(0, Math.min(targetY, maxY)) - startY;
+    if (Math.abs(dist) < 2) return;
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      window.scrollTo(0, startY + dist * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function delay(el) {
     if (el.hasAttribute("data-load")) return (parseInt(el.getAttribute("data-load"), 10) || 0) * unit();
     if (el.hasAttribute("data-reveal-delay")) return (parseInt(el.getAttribute("data-reveal-delay"), 10) || 0) * unit();
@@ -106,13 +124,18 @@
   /* Scroll reveals (position-based — never depends on IO) */
   function revealCheck(gen) {
     var items = document.querySelectorAll(".reveal:not(.in)");
-    var vh = window.innerHeight, lim = gen ? vh : vh * 0.96;
+    var vh = window.innerHeight;
+    // Trigger a touch before the element is fully in view so it rises into
+    // place. Generous full-height limit for the on-load first-screen pass.
+    var lim = gen ? vh : vh * 0.92;
     for (var i = 0; i < items.length; i++) {
       var el = items[i], r = el.getBoundingClientRect();
-      if (r.top >= lim || r.bottom <= -80) continue;
-      // Fast scrolling: if the element is already deep inside (or above) the
-      // viewport when first seen, show it instantly — no late pop-in.
-      var fast = !gen && (r.top < vh * 0.35 || r.bottom < vh * 0.25);
+      if (r.top >= lim || r.bottom <= 0) continue;
+      // Only skip the animation when we've genuinely flown past the element
+      // (its top is already above the viewport). Everything entering normally
+      // from the bottom animates — the previous guard was far too aggressive
+      // and killed the animation for ordinary scrolling.
+      var fast = !gen && r.top < 0;
       if (fast) {
         el.classList.add("no-anim");
       } else {
@@ -247,9 +270,12 @@
     var details = document.getElementById("impressum");
     if (!details) return;
     details.addEventListener("toggle", function () {
-      if (details.open) {
-        details.querySelector(".disclosure-sum").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      if (!details.open) return;
+      var sum = details.querySelector(".disclosure-sum");
+      var pad = parseInt(getComputedStyle(document.documentElement).scrollPaddingTop, 10) || 24;
+      var targetY = sum.getBoundingClientRect().top + window.scrollY - pad - 16;
+      // Wait a frame so the grid-open transition has started, then ease up.
+      requestAnimationFrame(function () { smoothScrollTo(targetY, 550); });
     });
   })();
 
@@ -258,7 +284,7 @@
     var tt = document.getElementById("to-top");
     if (!tt) return;
     scrollFns.push(function () { tt.classList.toggle("show", window.scrollY > window.innerHeight * 0.7); });
-    tt.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    tt.addEventListener("click", function () { smoothScrollTo(0, 600); });
   })();
 
   runScroll();

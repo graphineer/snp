@@ -218,5 +218,21 @@
     if (openPost && modal && !modal.hidden) populateModal(openPost);
   });
 
+  /* Safety: never let a page get frozen by a modal left open across a
+     navigation. If the user opens a post modal (which sets `inert` on the
+     header/main/footer) and then leaves — or the browser restores the page
+     from the back/forward cache — the inert state could otherwise persist and
+     make the whole page unclickable ("the posts don't open anymore"). Reset
+     it on pagehide (before the bfcache snapshot) and on a restored pageshow. */
+  function resetModalState() {
+    document.body.classList.remove("no-scroll");
+    backgroundInert(false);
+    openPost = null;
+    if (modal) { modal.classList.remove("is-open"); modal.hidden = true; }
+    document.removeEventListener("keydown", onKey);
+  }
+  window.addEventListener("pagehide", resetModalState);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) resetModalState(); });
+
   load();
 })();
