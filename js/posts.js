@@ -27,6 +27,11 @@
     return field[lang()] || field.de || field[Object.keys(field)[0]] || "";
   }
 
+  function postUrl(post) {
+    var rest = "/aktuelles/" + post.id + "/";
+    return window.SP && window.SP.pathFor ? window.SP.pathFor(lang(), rest) : rest;
+  }
+
   function fmtDate(iso) {
     if (!iso) return "";
     var d = new Date(iso);
@@ -68,6 +73,7 @@
       article.className = "cell post-cell reveal";
       if (animate) article.setAttribute("data-reveal-index", String(i % 3));
 
+      var href = postUrl(post);
       var html = "";
       if (post.image) {
         html += '<img class="post-thumb" src="' + esc(post.image) + '" alt="" loading="lazy">';
@@ -75,10 +81,16 @@
       html += '<p class="post-date">' + esc(fmtDate(post.date)) + "</p>";
       html += '<h3 class="post-title">' + esc(title) + "</h3>";
       if (excerpt) html += '<p class="post-excerpt">' + esc(excerpt) + "</p>";
-      html += '<button class="post-link" type="button">' + esc(ui("news.readMore", "Akte öffnen")) + " &rarr;</button>";
+      html += '<a class="post-link" href="' + esc(href) + '">' + esc(ui("news.readMore", "Akte öffnen")) + " &rarr;</a>";
       article.innerHTML = html;
 
-      article.querySelector(".post-link").addEventListener("click", function () { openModal(post); });
+      // Real href (crawlable, works with new-tab/middle-click/no-JS); a plain
+      // left-click intercepts to open the on-page modal instead of navigating.
+      article.querySelector(".post-link").addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openModal(post);
+      });
       article.addEventListener("click", function (e) {
         if (e.target.closest(".post-link")) return;
         openModal(post);
@@ -191,7 +203,7 @@
 
   /* ---------- Load ---------- */
   function load() {
-    fetch("content/posts.json", { cache: "no-cache" })
+    fetch("/content/posts.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : { posts: [] }; })
       .catch(function () { return { posts: [] }; })
       .then(function (data) {

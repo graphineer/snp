@@ -1,65 +1,109 @@
 # Shalumov & Partner — Kanzlei-Website
 
 Statische, mehrsprachige Website für die Rechtsanwaltskanzlei **Shalumov & Partner** (München).
-Konzept **„Die Akte"**: Knochen-/Tinten-Palette, harte (eckige) Ecken, ein heller Rot-Akzent,
-ausgeprägte, ruhige Animationen. Läuft als reine Statik auf **GitHub Pages** — ohne Backend,
-ohne Build-Schritt. Dynamische Teile (Beiträge, Sprachwechsel) laufen clientseitig über JSON.
+Konzept: klares, editoriales Layout, harte (eckige) Ecken, ein heller Rot-Akzent, ruhige
+Lade-/Scroll-Animationen. Läuft als reine Statik (aktuell auf **Vercel**), mit einem kleinen
+Build-Schritt, der echte, crawlbare Seiten pro Sprache und pro Beitrag erzeugt (siehe unten).
 
-> **Кратко для разработчика (RU):** статический сайт под GitHub Pages. Немецкий текст — прямо в `index.html`
-> (работает без JS, индексируется). Остальные языки — в `i18n/*.json`, посты — в `content/posts.json`.
-> Управлять переводами и постами проще всего через `admin.html` (экспорт JSON → заменить файл в репозитории).
-> Шрифты — локальные (DSGVO). Для локального просмотра нужен мини-сервер (см. ниже), т.к. браузер
-> блокирует `fetch` локальных JSON по `file://`.
+> **Кратко для разработчика (RU):** статический сайт, хостится на Vercel. Немецкий текст — прямо
+> в `index.html` (источник правды). Остальные языки — в `i18n/*.json`, посты — в `content/posts.json`.
+> **После любого изменения** одного из этих файлов нужно прогнать `npm run build`
+> (= `node scripts/generate.js`) — он печёт настоящие статические страницы `/en/`, `/ru/`, `/ua/`,
+> `/bg/`, `/mk/` и по одной странице на каждый пост (`/aktuelles/<slug>/` и её языковые копии),
+> чтобы Google индексировал каждый язык и каждую статью отдельно, а не только немецкую версию через
+> JS. Vercel запускает этот шаг **автоматически** при каждом деплое (см. `vercel.json`) — локально
+> нужно прогнать его руками и закоммитить результат, чтобы сайт работал одинаково и без Vercel
+> (например, если когда-то переедете на GitHub Pages, где своего build-шага нет).
+> Управлять переводами и постами проще всего через `admin.html`.
 
 ---
 
 ## Struktur
 
 ```
-index.html            Hauptseite (DE im HTML, data-i18n-Schlüssel für andere Sprachen)
-datenschutz.html      Datenschutzerklärung (Vorlage, bitte prüfen)
-admin.html            Redaktion: Übersetzungen & Beiträge bearbeiten (rein im Browser)
+index.html                Quelle: deutsche Startseite (Deutsch inline, data-i18n-Schlüssel für andere Sprachen)
+datenschutz.html           Datenschutzerklärung (Vorlage, bitte final prüfen) — nur Deutsch
+admin.html                 Redaktion: Übersetzungen & Beiträge bearbeiten (rein im Browser)
+scripts/
+  generate.js               Build-Skript (keine Abhängigkeiten) — siehe "Build-Schritt" unten
+package.json / vercel.json  Vercel führt beim Deploy automatisch `npm run build` aus
+
 css/
-  styles.css          Design-System
-  fonts.css           Selbst gehostete Schriften (Fraunces, Inter, JetBrains Mono)
+  styles.css                Design-System
+  fonts.css                 Selbst gehostete Schriften (Fraunces, Inter, JetBrains Mono)
 js/
-  i18n.js             Sprachwechsel (Wörterbuch laden, Texte tauschen, localStorage)
-  posts.js            Beiträge aus JSON rendern + Beitrags-Modal
-  main.js             Animationen: Curtain, Scroll-Reveals, Sticky-Header, Zähler, Parallax, Menü
+  i18n.js                   Sprachrouting (echte URLs pro Sprache), Wörterbuch laden, localStorage
+  posts.js                  Beiträge aus JSON rendern + Beitrags-Modal + echte Beitrags-URLs
+  main.js                   Animationen: Reveals, Sticky-Header, Zähler, Parallax, Menü
 i18n/
-  de.json             Quellsprache (Referenz/Vorlage — wird zur Laufzeit NICHT geladen)
-  en/ru/ua/bg/mk.json  Übersetzungen
+  de.json                   Nur Referenz/Vorlage zum Übersetzen — wird zur Laufzeit NICHT geladen
+  en/ru/ua/bg/mk.json        Übersetzungen
 content/
-  posts.json          Beiträge der Sektion „Aktuelles"
-assets/               Logo, Fotos, Schriftdateien (woff2)
+  posts.json                Beiträge der Sektion „Aktuelles"
+assets/                     Logo, Fotos, Schriftdateien (woff2)
 robots.txt sitemap.xml .nojekyll
+
+# Vom Build-Skript erzeugt (eingecheckt, damit der Stand immer im Repo sichtbar ist):
+en/ ru/ ua/ bg/ mk/ index.html        Startseite je Sprache, mit gebackenem Text (kein JS nötig zum Lesen)
+aktuelles/<slug>/index.html            Eigenständige Beitragsseite je Beitrag (Deutsch)
+<lang>/aktuelles/<slug>/index.html     ...und je Sprache
 ```
+
+## Build-Schritt (WICHTIG)
+
+`index.html` (Deutsch) ist die einzige **Quelle**, die man von Hand bearbeitet. Alles unter
+`en/ ru/ ua/ bg/ mk/` und `aktuelles/` wird von `scripts/generate.js` daraus **automatisch erzeugt**
+(einfaches Suchen/Ersetzen der `data-i18n-*`-Stellen, keine Abhängigkeiten, reines Node).
+
+**Nach jeder Änderung** an `index.html`, `i18n/*.json` oder `content/posts.json`:
+
+```bash
+npm run build
+```
+
+Das schreibt/aktualisiert:
+- `en/index.html`, `ru/index.html`, `ua/index.html`, `bg/index.html`, `mk/index.html` — die Startseite
+  komplett in dieser Sprache vorgerendert (Google muss kein JavaScript ausführen, um den Text zu sehen).
+- `aktuelles/<slug>/index.html` + eine Kopie je Sprache — eine echte, verlinkbare Seite pro Beitrag
+  (vorher gab es nur ein JS-Modal ohne eigene URL).
+- `sitemap.xml` — mit allen echten URLs und hreflang-Verweisen.
+- Das versteckte `#i18n-base`-JSON in `index.html` selbst (deutscher Referenztext fürs
+  JavaScript-Fallback — nicht von Hand anfassen).
+
+Warum ein Build-Schritt bei einer „statischen" Seite: Vorher gab es nur **eine** HTML-Datei, und
+die Sprache wurde nach dem Laden per JavaScript umgeschaltet (`?lang=en`) — Suchmaschinen haben
+dadurch praktisch nur die deutsche Version gesehen. Jetzt hat jede Sprache und jeder Beitrag eine
+**echte eigene URL**, die von Anfang an den richtigen Text enthält.
+
+Vercel führt `npm run build` bei **jedem** Deploy automatisch aus (siehe `vercel.json`). Lokal bzw.
+für andere Hosting-Optionen ohne Build-Schritt (z. B. GitHub Pages) müssen die erzeugten Dateien im
+Repo liegen — deshalb sind sie eingecheckt und sollten nach `npm run build` mit committet werden.
 
 ## Lokal ansehen
 
-Da der Browser lokale JSON-Dateien (`i18n/`, `content/`) über `file://` blockiert, bitte einen
-kleinen lokalen Server starten:
-
 ```bash
-# eine der beiden Varianten im Projektordner:
-npx serve .
-# oder
-python -m http.server 8080
+npm run build     # erzeugt/aktualisiert en/ ru/ ua/ bg/ mk/ aktuelles/ sitemap.xml
+npx serve .       # oder: python -m http.server 8080
 ```
 
-Dann `http://localhost:8080/` öffnen. Deutsch funktioniert auch ohne Server; Sprachwechsel und
-Beiträge brauchen den Server (oder einfach online auf GitHub Pages testen).
+Browser blockiert `fetch()` auf `file://`, daher ist ein kleiner lokaler Server nötig. Danach
+`http://localhost:3000/` (bzw. 8080) öffnen — Sprachumschaltung navigiert jetzt auf echte URLs
+(`/en/`, `/ru/` …), das funktioniert nur, wenn der Build-Schritt vorher gelaufen ist.
 
-## Veröffentlichen auf GitHub Pages
+## Deployment (Vercel)
 
-1. Repository anlegen und den **gesamten Ordnerinhalt** in den Branch `main` pushen.
-2. In GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
-   Branch `main`, Ordner `/ (root)`, speichern.
-3. Nach ein paar Minuten ist die Seite unter `https://<user>.github.io/<repo>/` erreichbar.
-4. **Eigene Domain** (z. B. `shalumov-partner.de`): in Settings → Pages „Custom domain" eintragen
-   (legt eine Datei `CNAME` an) und beim Domain-Anbieter einen `CNAME`/`A`-Eintrag auf GitHub Pages setzen.
+Das Projekt ist mit GitHub verbunden; jeder Push auf `main` löst automatisch ein Deployment aus
+(Vercel führt `npm run build` aus, siehe `vercel.json`). Kein manueller Schritt nötig außer commit + push.
 
-> Die Datei `.nojekyll` ist enthalten, damit GitHub die Dateien unverändert ausliefert.
+**Eigene Domain (`shalumov-partner.de`):** in den Vercel-Projekteinstellungen unter *Domains*
+hinzufügen; Vercel zeigt dann die nötigen DNS-Einträge (meist ein `A`- oder `CNAME`-Eintrag) —
+die müssen beim aktuellen Domain-Anbieter gesetzt werden. Achtung: Sobald DNS umgestellt ist, ersetzt
+diese Seite die aktuell unter der Domain laufende alte Website — das sollte bewusst und abgestimmt
+passieren, nicht nebenbei.
+
+**Alternative ohne Vercel (z. B. GitHub Pages):** funktioniert, weil die erzeugten Dateien im Repo
+eingecheckt sind — dann aber vor jedem Push manuell `npm run build` ausführen, da kein Server das
+für einen übernimmt. `.nojekyll` ist enthalten, damit GitHub die Dateien unverändert ausliefert.
 
 ## Beiträge pflegen (Sektion „Aktuelles")
 
@@ -70,8 +114,10 @@ Am einfachsten über **`admin.html`** (Tab „Beiträge"):
 3. Oben die **Bearbeitungssprache** wählen und Titel / Kurztext / Text je Sprache eingeben
    (fehlende Sprache → es wird automatisch Deutsch angezeigt).
 4. **Als JSON exportieren** → heruntergeladene `posts.json` ersetzt `content/posts.json` im Repo.
+5. **`npm run build` ausführen** und alles committen/pushen (siehe oben) — sonst gibt es für den
+   neuen Beitrag keine eigene Seite und er taucht nicht in `sitemap.xml` auf.
 
-Alternativ `content/posts.json` direkt bearbeiten (gleiche Struktur).
+Alternativ `content/posts.json` direkt bearbeiten (gleiche Struktur), dann ebenfalls Build ausführen.
 
 ## Übersetzungen pflegen
 
@@ -80,22 +126,28 @@ Alternativ `content/posts.json` direkt bearbeiten (gleiche Struktur).
 1. Zielsprache wählen (en/ru/ua/bg/mk).
 2. Rechte Spalte ausfüllen. Was leer bleibt, erscheint automatisch auf **Deutsch**.
 3. **Als JSON exportieren** → Datei (`en.json` …) ersetzt die entsprechende Datei in `i18n/`.
+4. **`npm run build` ausführen** und committen/pushen, damit die entsprechende `<lang>/index.html`
+   (und alle Beitragsseiten dieser Sprache) den neuen Text bekommen.
 
 Deutsch steht fest im HTML und wird nicht über JSON gepflegt.
 
 ## Texte direkt ändern (Kontakt, Telefon, Adresse)
 
-Diese stehen als deutscher Quelltext direkt in `index.html` (und werden für andere Sprachen über
-`i18n/*.json` übersetzt). Zentrale Stellen:
+Diese stehen als deutscher Quelltext direkt in `index.html`. Zentrale Stellen:
 
 - **Notruf-Telefon** (Topbar): Suchbegriff `hotline` in `index.html`.
 - **Kontaktblock** (Telefon, E-Mail, Adresse): Sektion `id="kontakt"`.
-- **Impressum**: im `<footer>`, Block `id="impressum"` — bleibt rechtsverbindlich auf **Deutsch**.
+- **Impressum**: im `<footer>`, Block `id="impressum"` — bleibt rechtsverbindlich auf **Deutsch**
+  in allen Sprachversionen.
+
+Nach jeder Änderung: `npm run build` + committen/pushen, damit alle Sprachvarianten den neuen
+Text bekommen.
 
 ## Gut zu wissen
 
 - **DSGVO:** Schriften sind selbst gehostet — keine Google-Fonts-Anfrage. Hosting-/Datenschutzhinweise
   in `datenschutz.html` bitte final prüfen.
-- **Barrierefreiheit:** `prefers-reduced-motion` wird respektiert (Animationen werden reduziert).
-- **SEO:** Meta-Tags, Open Graph, `LegalService`-Structured-Data (JSON-LD), `hreflang`, `sitemap.xml`.
+- **Barrierefreiheit:** Fokus-Handling im Beitrags-Modal, Skip-Link, ARIA-Labels.
+- **SEO:** echte URL pro Sprache und pro Beitrag (siehe „Build-Schritt"), Meta-Tags, Open Graph,
+  `LegalService`- bzw. `BlogPosting`-Structured-Data (JSON-LD), korrektes `hreflang`, `sitemap.xml`.
 - **Impressum & Datenschutz** bleiben in allen Sprachen auf Deutsch (rechtlich bindend).

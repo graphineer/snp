@@ -1,0 +1,9 @@
+{
+  "name": "shalumov-partner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shalumov & Partner Kanzlei-Website — static site with a build step that bakes real per-language and per-post SEO pages.",
+  "scripts": {
+    "build": "node scripts/generate.js"
+  }
+}

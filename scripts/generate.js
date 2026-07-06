@@ -1,0 +1,364 @@
+#!/usr/bin/env node
+/* =========================================================================
+   generate.js — bakes real, crawlable static pages for SEO.
+   Dependency-free (Node built-ins only). Run: node scripts/generate.js
+
+   Produces, from index.html + i18n/*.json + content/posts.json:
+     /<lang>/index.html            for lang in en,ru,ua,bg,mk (de stays index.html)
+     /aktuelles/<slug>/index.html          (German post pages)
+     /<lang>/aktuelles/<slug>/index.html   (post pages per language)
+
+   Why: the site previously served ONE html file for every language, swapped
+   client-side via ?lang=/localStorage — search engines only ever saw the
+   German version. Real per-language URLs (baked at generate-time, no JS
+   needed to see correct content) let each language rank independently.
+   Same reasoning for posts, which previously only existed inside a JS modal
+   with no URL of their own at all.
+
+   Re-run this after ANY change to index.html, i18n/*.json, or content/posts.json.
+   ========================================================================= */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const LANGS = ["en", "ru", "ua", "bg", "mk"]; // "de" is the root, not regenerated
+const ALL_LANGS = ["de", "en", "ru", "ua", "bg", "mk"];
+const HTML_LANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
+const HREFLANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
+const OG_LOCALE = { de: "de_DE", en: "en_GB", ru: "ru_RU", ua: "uk_UA", bg: "bg_BG", mk: "mk_MK" };
+const SITE_ORIGIN = "https://shalumov-partner.de";
+
+const BACK_LABEL = { de: "Zurück zur Übersicht", en: "Back to overview", ru: "Назад к обзору", ua: "Назад до огляду", bg: "Обратно към прегледа", mk: "Назад кон прегледот" };
+const CTA_LABEL = { de: "Kostenfreie Ersteinschätzung vereinbaren", en: "Schedule a Free Initial Assessment", ru: "Записаться на бесплатную первичную оценку", ua: "Записатися на безкоштовну первинну оцінку", bg: "Свържете се с нас сега", mk: "Стапете во контакт сега" };
+
+let written = 0, skippedEmpty = 0;
+
+function log(msg) { console.log(msg); }
+
+function readJson(p) { return JSON.parse(fs.readFileSync(p, "utf8")); }
+
+function loadDict(lang) {
+  if (lang === "de") return {};
+  const p = path.join(ROOT, "i18n", lang + ".json");
+  const d = readJson(p);
+  const out = {};
+  Object.keys(d).forEach((k) => { if (k.charAt(0) !== "_") out[k] = d[k]; });
+  return out;
+}
+
+function loadBase() {
+  const d = readJson(path.join(ROOT, "i18n", "de.json"));
+  const out = {};
+  Object.keys(d).forEach((k) => { if (k.charAt(0) !== "_") out[k] = d[k]; });
+  return out;
+}
+
+function val(dict, base, key) {
+  if (dict && dict[key] != null && dict[key] !== "") return dict[key];
+  return base[key] != null ? base[key] : key;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+/* ---------- i18n substitution (mirrors js/i18n.js applyDict, statically) ---------- */
+function applyI18nText(html, attrName, dict, base, escapeFn) {
+  const re = new RegExp('<([a-zA-Z0-9]+)([^>]*?)\\s' + attrName + '="([^"]+)"([^>]*)>([\\s\\S]*?)</\\1>', "g");
+  return html.replace(re, (whole, tag, before, key, after) => {
+    const text = escapeFn(val(dict, base, key));
+    return "<" + tag + before + " " + attrName + '="' + key + '"' + after + ">" + text + "</" + tag + ">";
+  });
+}
+
+function applyI18nMeta(html, dict, base) {
+  const re = /<meta\b([^>]*?)\sdata-i18n-meta="([^"]+)"([^>]*?)\scontent="([^"]*)"([^>]*)>/g;
+  return html.replace(re, (whole, before, key, mid, _old, after) => {
+    return "<meta" + before + ' data-i18n-meta="' + key + '"' + mid + ' content="' + escapeAttr(val(dict, base, key)) + '"' + after + ">";
+  });
+}
+
+function applyI18nAttr(html, dict, base) {
+  const tagRe = /<([a-zA-Z0-9]+)\b[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g;
+  return html.replace(tagRe, (wholeTag, tag, spec) => {
+    const pairs = spec.split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
+      const i = s.indexOf(":");
+      return { attr: s.slice(0, i).trim(), key: s.slice(i + 1).trim() };
+    });
+    let out = wholeTag;
+    pairs.forEach((p) => {
+      const attrRe = new RegExp("\\b" + p.attr + '="[^"]*"');
+      out = out.replace(attrRe, p.attr + '="' + escapeAttr(val(dict, base, p.key)) + '"');
+    });
+    return out;
+  });
+}
+
+function applyI18n(html, dict, base) {
+  html = applyI18nText(html, "data-i18n-html", dict, base, (s) => s); // unescaped: trusted own markup (e.g. <em>)
+  html = applyI18nText(html, "data-i18n", dict, base, escapeHtml);
+  html = applyI18nText(html, "data-i18n-title", dict, base, escapeHtml);
+  html = applyI18nMeta(html, dict, base);
+  html = applyI18nAttr(html, dict, base);
+  return html;
+}
+
+/* ---------- SEO tag rewriting (canonical / hreflang / og:url / og:locale / html lang) ---------- */
+function pathFor(lang, subPath) {
+  const rest = subPath === "/" ? "/" : subPath;
+  return lang === "de" ? rest : "/" + lang + rest;
+}
+
+function rewriteSeoTags(html, lang, subPath) {
+  const url = SITE_ORIGIN + pathFor(lang, subPath);
+  html = html.replace(/<html lang="de">/, '<html lang="' + HTML_LANG[lang] + '">');
+  html = html.replace(/(<link rel="canonical" id="canonical-link" href=")[^"]*(")/, "$1" + url + "$2");
+  html = html.replace(/(<meta property="og:url" id="og-url" content=")[^"]*(")/, "$1" + url + "$2");
+  html = html.replace(/(<meta property="og:locale" id="og-locale" content=")[^"]*(")/, "$1" + OG_LOCALE[lang] + "$2");
+
+  const hreflangBlock = ALL_LANGS.map((l) =>
+    '    <link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />'
+  ).join("\n") + '\n    <link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />';
+  html = html.replace(/(\s*<link rel="alternate" hreflang="de"[\s\S]*?hreflang="x-default"[^>]*>)/, "\n" + hreflangBlock);
+  return html;
+}
+
+function rewriteI18nBase(html, base) {
+  const json = JSON.stringify(base);
+  return html.replace(
+    /(<!-- I18N_BASE_START[\s\S]*?<script type="application\/json" id="i18n-base">)[\s\S]*?(<\/script>\s*<!-- I18N_BASE_END -->)/,
+    "$1" + json + "$2"
+  );
+}
+
+function writeFile(relPath, content) {
+  const abs = path.join(ROOT, relPath);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, content, "utf8");
+  written++;
+  log("  wrote " + relPath.replace(/\\/g, "/") + " (" + content.length + " bytes)");
+}
+
+/* ---------- Homepage per language ---------- */
+function generateLangHomepages(sourceHtml, base) {
+  log("\nHomepage language variants:");
+  LANGS.forEach((lang) => {
+    const dict = loadDict(lang);
+    let html = applyI18n(sourceHtml, dict, base);
+    html = rewriteSeoTags(html, lang, "/");
+    html = rewriteI18nBase(html, base);
+    writeFile(path.join(lang, "index.html"), html);
+  });
+}
+
+/* ---------- Post pages ---------- */
+function pick(field, lang) {
+  if (field == null) return "";
+  if (typeof field === "string") return field;
+  return field[lang] || field.de || field[Object.keys(field)[0]] || "";
+}
+
+function paragraphsHtml(text) {
+  return String(text || "")
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => "<p>" + escapeHtml(p).replace(/\n/g, "<br>") + "</p>")
+    .join("\n          ");
+}
+
+function fmtDate(iso, htmlLang) {
+  const d = new Date(iso);
+  if (isNaN(d)) return iso || "";
+  try {
+    return new Intl.DateTimeFormat(htmlLang, { day: "2-digit", month: "long", year: "numeric" }).format(d);
+  } catch (e) { return iso; }
+}
+
+function extractShell(sourceHtml) {
+  const headMatch = sourceHtml.match(/<head>([\s\S]*?)<\/head>/);
+  const preMainMatch = sourceHtml.match(/<body>([\s\S]*?)<main id="main">/);
+  const postMainMatch = sourceHtml.match(/<\/main>([\s\S]*?)<\/body>/);
+  if (!headMatch || !preMainMatch || !postMainMatch) {
+    throw new Error("extractShell: could not locate <head>/<body>/<main id=\"main\"> markers in index.html — has the structure changed?");
+  }
+  return { head: headMatch[1], preMain: preMainMatch[1], postMain: postMainMatch[1] };
+}
+
+// Anchors that only exist on the homepage (not on a standalone post page) —
+// header/footer nav must point back at the homepage, not scroll-to-nowhere.
+const HOMEPAGE_ONLY_ANCHORS = ["fokus", "leistungen", "anwaelte", "aktuelles", "kontakt", "impressum"];
+function fixHomepageAnchors(html, lang) {
+  const home = pathFor(lang, "/");
+  const re = new RegExp('href="#(' + HOMEPAGE_ONLY_ANCHORS.join("|") + ')"', "g");
+  return html.replace(re, 'href="' + home + '#$1"');
+}
+
+function renderPostPage(shell, post, lang, base) {
+  const dict = loadDict(lang);
+  const htmlLang = HTML_LANG[lang];
+  const title = pick(post.title, lang);
+  const excerpt = pick(post.excerpt, lang);
+  const body = pick(post.body, lang) || excerpt;
+  const dateHuman = fmtDate(post.date, htmlLang);
+  const subPath = "/aktuelles/" + post.id + "/";
+  const url = SITE_ORIGIN + pathFor(lang, subPath);
+  const image = post.image ? SITE_ORIGIN + "/" + post.image.replace(/^\/+/, "") : SITE_ORIGIN + "/assets/court-building.jpg";
+  const backLabel = BACK_LABEL[lang] || BACK_LABEL.de;
+  const ctaLabel = CTA_LABEL[lang] || CTA_LABEL.de;
+
+  // Head: swap title/description/canonical/hreflang/og for this specific post.
+  let head = shell.head;
+  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(title) + " | Shalumov &amp; Partner</title>");
+  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(excerpt) + "$2");
+  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(title) + "$2");
+  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(excerpt) + "$2");
+  head = head.replace(/(<meta property="og:type" content=")[^"]*(")/, "$1article$2");
+  head = head.replace(/(<meta property="og:image" content=")[^"]*(")/, "$1" + image + "$2");
+  head = head.replace(/data-i18n-title="meta.title"/, "");
+  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
+  head = rewriteSeoTags("<html lang=\"de\">" + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
+  head = rewriteI18nBase(head, base);
+  // Replace LegalService JSON-LD with a BlogPosting schema for this post.
+  head = head.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    "<script type=\"application/ld+json\">" + JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title,
+      description: excerpt,
+      image: image,
+      datePublished: post.date,
+      inLanguage: htmlLang,
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      author: { "@type": "Organization", name: "Shalumov & Partner" },
+      publisher: {
+        "@type": "Organization",
+        name: "Shalumov & Partner",
+        logo: { "@type": "ImageObject", url: SITE_ORIGIN + "/assets/Dash_Logo.png" },
+      },
+    }) + "</script>"
+  );
+
+  let preMain = fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang);
+  let postMain = fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang);
+
+  const main =
+    '<main id="main">\n' +
+    '      <span id="top"></span>\n' +
+    '      <article class="section post-page">\n' +
+    '        <div class="wrap post-page-wrap">\n' +
+    '          <p class="eyebrow"><a class="post-back" href="' + pathFor(lang, "/") + '#aktuelles">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
+    '          <p class="post-date">' + escapeHtml(dateHuman) + "</p>\n" +
+    "          <h1 class=\"h-lg\">" + escapeHtml(title) + "</h1>\n" +
+    (post.image ? '          <img class="post-hero-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="">\n' : "") +
+    '          <div class="post-body">\n          ' + paragraphsHtml(body) + "\n          </div>\n" +
+    '          <a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(ctaLabel) + "</a>\n" +
+    "        </div>\n" +
+    "      </article>\n" +
+    "    </main>";
+
+  return (
+    "<!doctype html>\n<html lang=\"" + htmlLang + "\">\n  <head>" + head + "</head>\n\n  <body>" +
+    preMain + main + postMain + "\n  </body>\n</html>\n"
+  );
+}
+
+function generatePostPages(shell, base) {
+  const postsPath = path.join(ROOT, "content", "posts.json");
+  const data = readJson(postsPath);
+  const posts = (data && data.posts) || [];
+  if (!posts.length) { log("\nNo posts in content/posts.json — skipping post-page generation."); return []; }
+
+  log("\nPost pages (" + posts.length + " post(s) × " + ALL_LANGS.length + " languages):");
+  const urls = [];
+  posts.forEach((post) => {
+    if (!post.id) { log("  ! skipping a post with no id: " + JSON.stringify(post).slice(0, 60)); skippedEmpty++; return; }
+    ALL_LANGS.forEach((lang) => {
+      const html = renderPostPage(shell, post, lang, base);
+      const rel = (lang === "de" ? "" : lang + path.sep) + path.join("aktuelles", post.id, "index.html");
+      writeFile(rel, html);
+      urls.push({ lang, subPath: "/aktuelles/" + post.id + "/" });
+    });
+  });
+  return urls;
+}
+
+/* ---------- sitemap.xml ---------- */
+function generateSitemap(postUrlEntries) {
+  const entries = [];
+  const seen = new Set();
+
+  // A page that exists in all 6 languages (homepage, post pages).
+  function addLocalizedEntry(subPath, priority, changefreq) {
+    if (seen.has(subPath)) return;
+    seen.add(subPath);
+    const alt = ALL_LANGS.map((l) =>
+      '    <xhtml:link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />'
+    ).join("\n");
+    entries.push(
+      "  <url>\n" +
+      "    <loc>" + SITE_ORIGIN + pathFor("de", subPath) + "</loc>\n" +
+      alt + "\n" +
+      '    <xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />\n' +
+      "    <changefreq>" + changefreq + "</changefreq>\n" +
+      "    <priority>" + priority + "</priority>\n" +
+      "  </url>"
+    );
+  }
+
+  // A page that exists only once, with no per-language variant.
+  function addSingleEntry(absoluteUrl, priority, changefreq) {
+    if (seen.has(absoluteUrl)) return;
+    seen.add(absoluteUrl);
+    entries.push(
+      "  <url>\n" +
+      "    <loc>" + absoluteUrl + "</loc>\n" +
+      "    <changefreq>" + changefreq + "</changefreq>\n" +
+      "    <priority>" + priority + "</priority>\n" +
+      "  </url>"
+    );
+  }
+
+  addLocalizedEntry("/", "1.0", "monthly");
+  postUrlEntries.forEach((e) => addLocalizedEntry(e.subPath, "0.7", "yearly"));
+  addSingleEntry(SITE_ORIGIN + "/datenschutz.html", "0.3", "yearly");
+
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n' +
+    '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    entries.join("\n") + "\n" +
+    "</urlset>\n";
+  writeFile("sitemap.xml", xml);
+}
+
+/* ---------- Main ---------- */
+function main() {
+  const sourcePath = path.join(ROOT, "index.html");
+  const sourceHtml = fs.readFileSync(sourcePath, "utf8");
+  const base = loadBase();
+
+  // Keep index.html's own hreflang cluster + embedded German base in sync —
+  // it's the "de" member of the same cluster as the generated language pages.
+  let patchedSource = rewriteSeoTags(sourceHtml, "de", "/");
+  patchedSource = rewriteI18nBase(patchedSource, base);
+  if (patchedSource !== sourceHtml) {
+    fs.writeFileSync(sourcePath, patchedSource, "utf8");
+    log("Updated index.html (hreflang cluster + embedded #i18n-base)");
+  }
+
+  generateLangHomepages(patchedSource, base);
+
+  const shell = extractShell(patchedSource);
+  const postUrlEntries = generatePostPages(shell, base);
+  generateSitemap(postUrlEntries);
+
+  log("\nDone: " + written + " file(s) written" + (skippedEmpty ? ", " + skippedEmpty + " post(s) skipped (missing id)" : "") + ".");
+}
+
+main();
