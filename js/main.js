@@ -238,6 +238,21 @@
     });
   })();
 
+  /* Impressum accordion: bring it into view on open. It lives at the very
+     bottom of the page, so expanding it can push the newly-revealed content
+     well below the (short) viewport with no visual cue anything happened —
+     ease the page up so the summary settles near the top and the content
+     that just opened is actually visible. */
+  (function () {
+    var details = document.getElementById("impressum");
+    if (!details) return;
+    details.addEventListener("toggle", function () {
+      if (details.open) {
+        details.querySelector(".disclosure-sum").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  })();
+
   /* Back to top */
   (function () {
     var tt = document.getElementById("to-top");
