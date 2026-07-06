@@ -91,5 +91,6 @@
   "news.seeAll": "View all articles",
   "news.filterAria": "Filter articles by category",
   "news.pageTitle": "News & Insights",
-  "news.empty2": "There are currently no articles in this category."
+  "news.empty2": "There are currently no articles in this category.",
+  "news.latest": "Latest"
 }

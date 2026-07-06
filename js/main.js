@@ -348,48 +348,52 @@
     tt.addEventListener("click", function () { smoothScrollTo(0, 600); });
   })();
 
-  /* News category filter — only on the /aktuelles/ listing page.
-     Cards are baked in HTML with a data-category; clicking a tab fades the
-     non-matching cards out (transition), then hides them once the fade ends,
-     and fades the matching ones back in with a gentle per-item stagger. Runs
-     regardless of the OS reduce-motion flag (transitions aren't disabled by
-     it — only native smooth-scroll is), matching the rest of the site. */
+  /* News category filter — only on the /aktuelles/ portal page.
+     Every filterable element (featured lead, grid cards, sidebar rail items)
+     is baked with a data-category. Clicking a tab fades the non-matching ones
+     out (transition), hides them once the fade ends, and fades the matching
+     ones back in with a gentle per-item stagger. Runs regardless of the OS
+     reduce-motion flag (transitions aren't disabled by it — only native
+     smooth-scroll is), matching the rest of the site. */
   (function () {
-    var filterBar = document.querySelector(".news-filter");
-    var grid = document.getElementById("news-grid");
-    if (!filterBar || !grid) return;
+    var page = document.querySelector(".news-page");
+    var filterBar = page && page.querySelector(".news-filter");
+    if (!page || !filterBar) return;
     var tabs = Array.prototype.slice.call(filterBar.querySelectorAll(".news-tab"));
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".news-card"));
+    var items = Array.prototype.slice.call(page.querySelectorAll(".js-filter-item"));
+    var mainItems = Array.prototype.slice.call(page.querySelectorAll(".news-main .js-filter-item"));
     var emptyEl = document.getElementById("news-empty");
     var HIDE_MS = 470;
 
-    function show(card, i) {
-      if (card._hideT) { clearTimeout(card._hideT); card._hideT = null; }
-      card.hidden = false;
-      card.classList.remove("no-anim"); // a fast-scroll reveal may have frozen its transition
-      void card.offsetWidth;            // reflow so the fade-in actually transitions
-      card.style.transitionDelay = (i * (mobileMQ.matches ? 40 : 55)) + "ms";
-      card.classList.remove("filtered-out");
-      card.classList.add("in");         // guarantee visible even if it was never scroll-revealed
+    function show(el, i) {
+      if (el._hideT) { clearTimeout(el._hideT); el._hideT = null; }
+      el.hidden = false;
+      el.classList.remove("no-anim"); // a fast-scroll reveal may have frozen its transition
+      void el.offsetWidth;            // reflow so the fade-in actually transitions
+      el.style.transitionDelay = (i * (mobileMQ.matches ? 32 : 45)) + "ms";
+      el.classList.remove("filtered-out");
+      el.classList.add("in");         // guarantee visible even if it was never scroll-revealed
     }
-    function hide(card) {
-      card.classList.remove("no-anim");
-      card.style.transitionDelay = "0ms";
-      card.classList.add("filtered-out");
-      if (card._hideT) clearTimeout(card._hideT);
-      card._hideT = setTimeout(function () {
-        if (card.classList.contains("filtered-out")) card.hidden = true;
-        card._hideT = null;
+    function hide(el) {
+      el.classList.remove("no-anim");
+      el.style.transitionDelay = "0ms";
+      el.classList.add("filtered-out");
+      if (el._hideT) clearTimeout(el._hideT);
+      el._hideT = setTimeout(function () {
+        if (el.classList.contains("filtered-out")) el.hidden = true;
+        el._hideT = null;
       }, HIDE_MS);
     }
 
+    function matches(el, cat) { return cat === "all" || el.getAttribute("data-category") === cat; }
+
     function apply(cat) {
       var shown = 0;
-      cards.forEach(function (card) {
-        var match = cat === "all" || card.getAttribute("data-category") === cat;
-        if (match) { show(card, shown); shown++; } else { hide(card); }
+      items.forEach(function (el) {
+        if (matches(el, cat)) { show(el, shown); shown++; } else { hide(el); }
       });
-      if (emptyEl) emptyEl.hidden = shown > 0;
+      // The empty note only reflects the main column (featured + grid).
+      if (emptyEl) emptyEl.hidden = mainItems.some(function (el) { return matches(el, cat); });
     }
 
     tabs.forEach(function (tab) {

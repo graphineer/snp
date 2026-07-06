@@ -14,7 +14,7 @@
   var POSTS = [];
   var CATEGORIES = [];
   var modal = null;
-  var HOMEPAGE_LIMIT = 3; // this grid is only the homepage preview; full list lives at /aktuelles/
+  var HOMEPAGE_LIMIT = 2; // homepage shows only a compact teaser; full portal lives at /aktuelles/
 
   function lang() { return (window.SP && window.SP.lang) || "de"; }
   function locale() { return (window.SP && window.SP.locale) || "de-DE"; }

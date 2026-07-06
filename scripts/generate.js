@@ -357,37 +357,76 @@ function renderNewsListingPage(shell, lang, base, posts, categories) {
     }) + "</script>"
   );
 
-  // Filter tabs: "Alle" + one per defined category.
+  const latestLabel = val(dict, base, "news.latest");
+
+  // Filter tabs: "Alle" + one per defined category. Filters the whole portal
+  // (featured + grid + rail) client-side; everything is baked, so it's fully
+  // crawlable and works with JS off (just unfiltered).
   let tabs = '<button class="news-tab is-active" type="button" data-filter="all" aria-pressed="true" data-i18n="news.all">' + escapeHtml(allLabel) + "</button>";
   categories.forEach((cat) => {
     tabs += '<button class="news-tab" type="button" data-filter="' + escapeAttr(cat.id) + '" aria-pressed="false">' + escapeHtml(pick(cat.label, lang)) + "</button>";
   });
 
-  // Post cards — baked in HTML (crawlable, no JS needed to see them). Each
-  // carries data-category so the client-side filter can show/hide it.
-  let cards = "";
-  posts.forEach((post, i) => {
-    if (!post.id) return;
-    const title = pick(post.title, lang);
-    const excerpt = pick(post.excerpt, lang);
-    const cat = post.category ? catLabelFor(categories, post.category, lang) : "";
-    const href = pathFor(lang, "/aktuelles/" + post.id + "/");
+  const catOf = (post) => (post.category ? catLabelFor(categories, post.category, lang) : "");
+  const hrefOf = (post) => pathFor(lang, "/aktuelles/" + post.id + "/");
+
+  // The newest post becomes the big featured lead (image beside the text when
+  // it has one, full-width text otherwise).
+  function featuredHtml(post) {
+    const hasImg = !!post.image;
+    const media = hasImg
+      ? '<div class="news-featured-media"><img class="news-featured-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="" loading="lazy"></div>'
+      : "";
+    const cat = catOf(post);
+    return (
+      '<article class="news-featured js-filter-item reveal' + (hasImg ? "" : " news-featured--noimage") + '" data-category="' + escapeAttr(post.category || "") + '">' +
+      '<a class="news-featured-link" href="' + escapeAttr(hrefOf(post)) + '">' + media +
+      '<div class="news-featured-body">' +
+      '<p class="post-meta">' + (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
+      '<span class="post-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></p>" +
+      '<h2 class="news-featured-title">' + escapeHtml(pick(post.title, lang)) + "</h2>" +
+      (pick(post.excerpt, lang) ? '<p class="news-featured-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</p>" : "") +
+      '<span class="news-card-more">' + escapeHtml(readMore) + " &rarr;</span>" +
+      "</div></a></article>"
+    );
+  }
+
+  // Secondary posts as cards in the two-up grid under the featured lead.
+  function cardHtml(post, i) {
+    const cat = catOf(post);
     const media = post.image
       ? '<div class="news-card-media"><img class="news-card-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="" loading="lazy"></div>'
       : "";
-    cards +=
-      '\n            <article class="news-card reveal" data-category="' + escapeAttr(post.category || "") + '" data-reveal-index="' + (i % 3) + '">' +
-      '<a class="news-card-link" href="' + escapeAttr(href) + '">' +
-      media +
+    return (
+      '<article class="news-card js-filter-item reveal" data-category="' + escapeAttr(post.category || "") + '" data-reveal-index="' + (i % 2) + '">' +
+      '<a class="news-card-link" href="' + escapeAttr(hrefOf(post)) + '">' + media +
       '<div class="news-card-body">' +
-      '<p class="post-meta">' +
-      (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
+      '<p class="post-meta">' + (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
       '<span class="post-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></p>" +
-      '<h2 class="news-card-title">' + escapeHtml(title) + "</h2>" +
-      (excerpt ? '<p class="news-card-excerpt">' + escapeHtml(excerpt) + "</p>" : "") +
+      '<h3 class="news-card-title">' + escapeHtml(pick(post.title, lang)) + "</h3>" +
+      (pick(post.excerpt, lang) ? '<p class="news-card-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</p>" : "") +
       '<span class="news-card-more">' + escapeHtml(readMore) + " &rarr;</span>" +
-      "</div></a></article>";
-  });
+      "</div></a></article>"
+    );
+  }
+
+  // Sidebar "Neueste" rail — a compact running index of every post.
+  function railHtml(post) {
+    const cat = catOf(post);
+    return (
+      '<li class="news-rail-item js-filter-item" data-category="' + escapeAttr(post.category || "") + '">' +
+      '<a class="news-rail-link" href="' + escapeAttr(hrefOf(post)) + '">' +
+      '<span class="news-rail-meta">' + (cat ? '<span class="post-cat post-cat--sm">' + escapeHtml(cat) + "</span>" : "") +
+      '<span class="news-rail-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></span>" +
+      '<span class="news-rail-headline">' + escapeHtml(pick(post.title, lang)) + "</span>" +
+      "</a></li>"
+    );
+  }
+
+  const valid = posts.filter((p) => p.id);
+  const featured = valid.length ? featuredHtml(valid[0]) : "";
+  const gridCards = valid.slice(1).map((p, i) => "\n              " + cardHtml(p, i)).join("");
+  const railItems = valid.map((p) => "\n              " + railHtml(p)).join("");
 
   const main =
     '<main id="main">\n' +
@@ -400,8 +439,17 @@ function renderNewsListingPage(shell, lang, base, posts, categories) {
     '            <p class="section-sub" data-i18n="news.lead">' + escapeHtml(lead) + "</p>\n" +
     "          </div>\n" +
     '          <div class="news-filter reveal" role="group" aria-label="' + escapeAttr(filterAria) + '" data-i18n-attr="aria-label:news.filterAria">' + tabs + "</div>\n" +
-    '          <div class="news-grid" id="news-grid" data-stagger>' + cards + "\n          </div>\n" +
-    '          <p class="news-empty" id="news-empty" hidden data-i18n="news.empty2">' + escapeHtml(emptyMsg) + "</p>\n" +
+    '          <div class="news-portal">\n' +
+    '            <div class="news-main">\n' +
+    "              " + featured + "\n" +
+    '              <div class="news-grid" id="news-grid">' + gridCards + "\n              </div>\n" +
+    '              <p class="news-empty" id="news-empty" hidden data-i18n="news.empty2">' + escapeHtml(emptyMsg) + "</p>\n" +
+    "            </div>\n" +
+    '            <aside class="news-rail reveal" data-reveal-delay="1">\n' +
+    '              <h2 class="news-rail-title" data-i18n="news.latest">' + escapeHtml(latestLabel) + "</h2>\n" +
+    '              <ul class="news-rail-list">' + railItems + "\n              </ul>\n" +
+    "            </aside>\n" +
+    "          </div>\n" +
     "        </div>\n" +
     "      </section>\n" +
     "    </main>";
