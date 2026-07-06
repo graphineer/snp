@@ -532,14 +532,31 @@ a.contact-line:hover::after { transform: scaleX(1); }
     font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
     color: var(--muted); margin: 0 0 0.7rem;
   }
-  .drawer-langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
-  .lang-chip {
-    font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
-    color: var(--muted); background: transparent; border: 1px solid var(--line-2);
-    padding: 0.6rem 0; cursor: pointer;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  /* Language dropdown inside the drawer — inline accordion (an overlay would
+     get clipped/misaligned by the panel's own scroll + limited width). */
+  .lang-drawer { position: relative; border: 1px solid var(--line-2); }
+  .lang-drawer-trigger {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    font-family: var(--sans); font-size: 0.95rem; font-weight: 600; color: var(--ink);
+    background: transparent; border: 0; padding: 0.85rem 1rem; cursor: pointer;
   }
-  .lang-chip.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .lang-drawer.open .lang-caret { transform: rotate(-135deg); margin-top: 3px; }
+  .lang-drawer-menu {
+    list-style: none; margin: 0; padding: 0; max-height: 0; overflow: hidden;
+    border-top: 0 solid var(--line); transition: max-height 0.35s var(--ease), border-color 0.1s;
+  }
+  .lang-drawer.open .lang-drawer-menu { max-height: 20rem; border-top-width: 1px; }
+  .lang-drawer-item {
+    display: flex; align-items: center; gap: 0.8rem; width: 100%;
+    font-family: var(--sans); font-size: 0.92rem; color: var(--ink-2); text-align: left;
+    background: transparent; border: 0; border-bottom: 1px solid var(--line);
+    padding: 0.75rem 1rem; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+  }
+  .lang-drawer-menu li:last-child .lang-drawer-item { border-bottom: 0; }
+  .lang-drawer-item strong { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); width: 2rem; flex: none; }
+  .lang-drawer-item.is-active { background: var(--accent-wash); color: var(--accent-deep); }
+  .lang-drawer-item.is-active strong { color: var(--accent-deep); }
+
   .drawer-phone {
     display: flex; align-items: center; gap: 0.65rem; margin-top: 1.3rem;
     border: 1px solid var(--line-2); padding: 0.9rem 1rem;

@@ -107,6 +107,12 @@
       header.classList.toggle("menu-open", open);
       burger.setAttribute("aria-expanded", open ? "true" : "false");
       document.body.classList.toggle("lock", open);
+      if (!open) {
+        var ld = document.getElementById("lang-drawer");
+        var ldt = document.getElementById("lang-drawer-trigger");
+        if (ld) ld.classList.remove("open");
+        if (ldt) ldt.setAttribute("aria-expanded", "false");
+      }
     }
     burger.addEventListener("click", function () { set(!header.classList.contains("menu-open")); });
     var backdrop = document.getElementById("nav-backdrop");
@@ -116,25 +122,42 @@
     window.matchMedia("(min-width: 861px)").addEventListener("change", function (ev) { if (ev.matches) set(false); });
   })();
 
-  /* Language dropdown */
+  /* Language dropdowns — desktop trigger (header) + drawer trigger (mobile menu) */
   (function () {
-    var dd = document.getElementById("lang");
-    var tr = document.getElementById("lang-trigger");
-    var cur = document.getElementById("lang-current");
-    if (!dd || !tr || !cur) return;
-    function label(l) { cur.textContent = (l || "de").toUpperCase(); }
-    function close() { dd.classList.remove("open"); tr.setAttribute("aria-expanded", "false"); }
-    function open() { dd.classList.add("open"); tr.setAttribute("aria-expanded", "true"); }
-    label(window.SP && window.SP.lang);
+    var LANG_NAMES = { de: "Deutsch", en: "English", ru: "Русский", ua: "Українська", bg: "Български", mk: "Македонски" };
+    var instances = [];
+
+    function wire(ddId, trId, curId, showFullName) {
+      var dd = document.getElementById(ddId);
+      var tr = document.getElementById(trId);
+      var cur = curId ? document.getElementById(curId) : null;
+      if (!dd || !tr) return;
+      function close() { dd.classList.remove("open"); tr.setAttribute("aria-expanded", "false"); }
+      function open() { dd.classList.add("open"); tr.setAttribute("aria-expanded", "true"); }
+      tr.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (dd.classList.contains("open")) close(); else open();
+      });
+      document.addEventListener("click", function (e) { if (!dd.contains(e.target)) close(); });
+      instances.push({
+        close: close,
+        setLabel: function (l) {
+          if (!cur) return;
+          cur.textContent = showFullName ? (LANG_NAMES[l] || LANG_NAMES.de) : (l || "de").toUpperCase();
+        },
+      });
+    }
+
+    wire("lang", "lang-trigger", "lang-current", false);
+    wire("lang-drawer", "lang-drawer-trigger", "lang-drawer-current", true);
+
+    function apply(l) { instances.forEach(function (i) { i.setLabel(l); }); }
+    apply(window.SP && window.SP.lang);
     document.addEventListener("sp:languagechange", function (e) {
-      label(e.detail && e.detail.lang);
-      close();
+      apply(e.detail && e.detail.lang);
+      instances.forEach(function (i) { i.close(); });
     });
-    tr.addEventListener("click", function () {
-      if (dd.classList.contains("open")) close(); else open();
-    });
-    document.addEventListener("click", function (e) { if (!dd.contains(e.target)) close(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") instances.forEach(function (i) { i.close(); }); });
   })();
 
   /* Scrollspy */

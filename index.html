@@ -85,13 +85,19 @@
           </ul>
           <div class="drawer-extra">
             <p class="drawer-label" data-i18n="lang.label">Sprache</p>
-            <div class="drawer-langs">
-              <button type="button" class="lang-chip is-active" data-lang="de" aria-pressed="true">DE</button>
-              <button type="button" class="lang-chip" data-lang="en" aria-pressed="false">EN</button>
-              <button type="button" class="lang-chip" data-lang="ru" aria-pressed="false">RU</button>
-              <button type="button" class="lang-chip" data-lang="ua" aria-pressed="false">UA</button>
-              <button type="button" class="lang-chip" data-lang="bg" aria-pressed="false">BG</button>
-              <button type="button" class="lang-chip" data-lang="mk" aria-pressed="false">MK</button>
+            <div class="lang-drawer" id="lang-drawer">
+              <button class="lang-drawer-trigger" id="lang-drawer-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Sprache wählen" data-i18n-attr="aria-label:lang.label">
+                <span id="lang-drawer-current">Deutsch</span>
+                <span class="lang-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="lang-drawer-menu" id="lang-drawer-menu" aria-label="Sprache wählen">
+                <li><button type="button" class="lang-drawer-item is-active" data-lang="de" aria-pressed="true"><strong>DE</strong><span>Deutsch</span></button></li>
+                <li><button type="button" class="lang-drawer-item" data-lang="en" aria-pressed="false"><strong>EN</strong><span>English</span></button></li>
+                <li><button type="button" class="lang-drawer-item" data-lang="ru" aria-pressed="false"><strong>RU</strong><span>Русский</span></button></li>
+                <li><button type="button" class="lang-drawer-item" data-lang="ua" aria-pressed="false"><strong>UA</strong><span>Українська</span></button></li>
+                <li><button type="button" class="lang-drawer-item" data-lang="bg" aria-pressed="false"><strong>BG</strong><span>Български</span></button></li>
+                <li><button type="button" class="lang-drawer-item" data-lang="mk" aria-pressed="false"><strong>MK</strong><span>Македонски</span></button></li>
+              </ul>
             </div>
             <a class="drawer-phone" href="tel:+491791400786" data-i18n-attr="aria-label:hotline.aria">
               <span class="dot" aria-hidden="true"></span>
