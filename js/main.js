@@ -6,7 +6,8 @@
    ========================================================================= */
 (function () {
   "use strict";
-  var STAGGER = 90;
+  var mobileMQ = window.matchMedia("(max-width: 860px)");
+  function unit() { return mobileMQ.matches ? 55 : 90; }
 
   var scrollFns = [], ticking = false;
   function runScroll() { for (var i = 0; i < scrollFns.length; i++) scrollFns[i](); ticking = false; }
@@ -15,13 +16,16 @@
   window.addEventListener("resize", function () { runScroll(); });
 
   function delay(el) {
-    if (el.hasAttribute("data-load")) return (parseInt(el.getAttribute("data-load"), 10) || 0) * STAGGER;
-    if (el.hasAttribute("data-reveal-delay")) return (parseInt(el.getAttribute("data-reveal-delay"), 10) || 0) * STAGGER;
-    if (el.hasAttribute("data-reveal-index")) return (parseInt(el.getAttribute("data-reveal-index"), 10) || 0) * STAGGER;
+    if (el.hasAttribute("data-load")) return (parseInt(el.getAttribute("data-load"), 10) || 0) * unit();
+    if (el.hasAttribute("data-reveal-delay")) return (parseInt(el.getAttribute("data-reveal-delay"), 10) || 0) * unit();
+    // Grid stagger only makes sense on multi-column layouts; on mobile the
+    // items are stacked and each enters the viewport on its own.
+    if (mobileMQ.matches) return 0;
+    if (el.hasAttribute("data-reveal-index")) return (parseInt(el.getAttribute("data-reveal-index"), 10) || 0) * unit();
     var p = el.parentElement;
     if (p && p.hasAttribute("data-stagger")) {
       var sibs = Array.prototype.filter.call(p.children, function (c) { return c.classList.contains("reveal"); });
-      return (sibs.indexOf(el) % 6) * STAGGER;
+      return (sibs.indexOf(el) % 6) * unit();
     }
     return 0;
   }
@@ -40,10 +44,18 @@
   /* Scroll reveals (position-based — never depends on IO) */
   function revealCheck(gen) {
     var items = document.querySelectorAll(".reveal:not(.in)");
-    var vh = window.innerHeight, lim = gen ? vh : vh * 0.9;
+    var vh = window.innerHeight, lim = gen ? vh : vh * 0.96;
     for (var i = 0; i < items.length; i++) {
       var el = items[i], r = el.getBoundingClientRect();
-      if (r.top < lim && r.bottom > -80) { el.style.transitionDelay = delay(el) + "ms"; el.classList.add("in"); }
+      if (r.top >= lim || r.bottom <= -80) continue;
+      // Fast scrolling: if the element is already deep inside (or above) the
+      // viewport when first seen, show it instantly — no late pop-in.
+      if (!gen && (r.top < vh * 0.35 || r.bottom < vh * 0.25)) {
+        el.classList.add("no-anim");
+      } else {
+        el.style.transitionDelay = delay(el) + "ms";
+      }
+      el.classList.add("in");
     }
   }
   scrollFns.push(function () { revealCheck(false); });
@@ -97,9 +109,32 @@
       document.body.classList.toggle("lock", open);
     }
     burger.addEventListener("click", function () { set(!header.classList.contains("menu-open")); });
+    var backdrop = document.getElementById("nav-backdrop");
+    if (backdrop) backdrop.addEventListener("click", function () { set(false); });
     document.querySelectorAll(".nav-list a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
     window.matchMedia("(min-width: 861px)").addEventListener("change", function (ev) { if (ev.matches) set(false); });
+  })();
+
+  /* Language dropdown */
+  (function () {
+    var dd = document.getElementById("lang");
+    var tr = document.getElementById("lang-trigger");
+    var cur = document.getElementById("lang-current");
+    if (!dd || !tr || !cur) return;
+    function label(l) { cur.textContent = (l || "de").toUpperCase(); }
+    function close() { dd.classList.remove("open"); tr.setAttribute("aria-expanded", "false"); }
+    function open() { dd.classList.add("open"); tr.setAttribute("aria-expanded", "true"); }
+    label(window.SP && window.SP.lang);
+    document.addEventListener("sp:languagechange", function (e) {
+      label(e.detail && e.detail.lang);
+      close();
+    });
+    tr.addEventListener("click", function () {
+      if (dd.classList.contains("open")) close(); else open();
+    });
+    document.addEventListener("click", function (e) { if (!dd.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   })();
 
   /* Scrollspy */
