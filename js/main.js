@@ -261,21 +261,82 @@
     });
   })();
 
-  /* Impressum accordion: bring it into view on open. It lives at the very
-     bottom of the page, so expanding it can push the newly-revealed content
-     well below the (short) viewport with no visual cue anything happened —
-     ease the page up so the summary settles near the top and the content
-     that just opened is actually visible. */
+  /* Impressum accordion — SMOOTH_ACCORDION_JS_HEIGHT.
+     Drive the open/close height animation from JS instead of the pure-CSS
+     grid-template-rows trick, which only animated on the first toggle (on
+     close the UA re-applies content-visibility:hidden to the <details>'s
+     children, killing the collapse transition and every subsequent open).
+     We measure .disclosure-inner's natural height and transition height
+     0<->measured, sequencing the native <details> open state so the CLOSE
+     animation can finish before the content is hidden: on close we keep
+     open=true, run the collapse, then clear open on transitionend.
+     Also bring it into view on open — it lives at the very bottom of the
+     page, so expanding it can push the just-revealed content below the
+     (short) viewport with no cue anything happened; ease the page up so the
+     summary settles near the top. Uses the custom smoothScrollTo so it still
+     eases with the OS "reduce motion" setting on (a brand requirement). */
   (function () {
     var details = document.getElementById("impressum");
     if (!details) return;
-    details.addEventListener("toggle", function () {
-      if (!details.open) return;
-      var sum = details.querySelector(".disclosure-sum");
+    var sum = details.querySelector(".disclosure-sum");
+    var inner = details.querySelector(".disclosure-inner");
+    if (!sum || !inner) return;
+
+    var DUR = 450; // ms — matches the CSS `transition: height 0.45s`.
+    var animating = false;
+
+    function scrollIntoViewOnOpen() {
       var pad = parseInt(getComputedStyle(document.documentElement).scrollPaddingTop, 10) || 24;
       var targetY = sum.getBoundingClientRect().top + window.scrollY - pad - 16;
-      // Wait a frame so the grid-open transition has started, then ease up.
+      // Wait a frame so the open animation has started, then ease up.
       requestAnimationFrame(function () { smoothScrollTo(targetY, 550); });
+    }
+
+    function afterTransition(cb) {
+      var done = false;
+      function fire() { if (done) return; done = true; inner.removeEventListener("transitionend", onEnd); cb(); }
+      function onEnd(e) { if (e.target === inner && e.propertyName === "height") fire(); }
+      inner.addEventListener("transitionend", onEnd);
+      // Fallback in case transitionend never fires (throttled/hidden tab, or
+      // a zero-height panel): resolve slightly after the nominal duration.
+      setTimeout(fire, DUR + 80);
+    }
+
+    function openPanel() {
+      animating = true;
+      details.open = true;            // reveal markup so it's measurable + fires `toggle`
+      inner.style.height = "0px";     // start collapsed
+      // Force a reflow so the browser registers the 0px start before we grow.
+      void inner.offsetHeight;
+      inner.style.height = inner.scrollHeight + "px";
+      afterTransition(function () {
+        // Let it size naturally afterwards (e.g. on resize / column reflow).
+        if (details.open) inner.style.height = "auto";
+        animating = false;
+      });
+      scrollIntoViewOnOpen();
+    }
+
+    function closePanel() {
+      animating = true;
+      // Pin the current pixel height, then collapse to 0 on the next frame.
+      inner.style.height = inner.scrollHeight + "px";
+      void inner.offsetHeight;
+      inner.style.height = "0px";
+      afterTransition(function () {
+        details.open = false;         // now safe to hide the content
+        inner.style.height = "";      // hand control back to the CSS resting state
+        animating = false;
+      });
+    }
+
+    // Intercept the summary click so WE control open/close timing. Native
+    // <details> would flip `open` instantly (snapping the close); preventing
+    // the default lets the close animation play first.
+    sum.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (animating) return;          // ignore rapid re-clicks mid-animation
+      if (details.open) closePanel(); else openPanel();
     });
   })();
 
