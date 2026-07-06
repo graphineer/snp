@@ -490,7 +490,12 @@ a.contact-line:hover::after { transform: scaleX(1); }
    entrance is entirely the word mask below — neutralize the generic fade+rise
    so the two don't double up. */
 .hero-title.load { opacity: 1; transform: none; }
-.hero-title .word, .h-lg .word { display: inline-block; overflow: hidden; }
+/* padding+negative-margin gives the overflow:hidden mask room for descenders
+   (g/y/j/p/q) and ascenders/diacritics without shifting the visible layout */
+.hero-title .word, .h-lg .word {
+  display: inline-block; overflow: hidden;
+  padding: 0.12em 0 0.32em; margin: -0.12em 0 -0.32em;
+}
 .hero-title .word-inner, .h-lg .word-inner { display: inline-block; will-change: transform, filter; }
 
 .hero-title .word-inner {
