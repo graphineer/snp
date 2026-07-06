@@ -149,6 +149,7 @@ function generateLangHomepages(sourceHtml, base) {
   LANGS.forEach((lang) => {
     const dict = loadDict(lang);
     let html = applyI18n(sourceHtml, dict, base);
+    html = localizeNewsLinks(html, lang);
     html = rewriteSeoTags(html, lang, "/");
     html = rewriteI18nBase(html, base);
     writeFile(path.join(lang, "index.html"), html);
@@ -198,6 +199,22 @@ function fixHomepageAnchors(html, lang) {
   return html.replace(re, 'href="' + home + '#$1"');
 }
 
+// The chrome links to the news listing with the root-absolute German URL
+// ("/aktuelles/..."); on a language page it must carry the language prefix
+// ("/en/aktuelles/..."). Only matches the un-prefixed German form, so it never
+// double-prefixes links this generator already localized via pathFor().
+function localizeNewsLinks(html, lang) {
+  if (lang === "de") return html;
+  return html.replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles');
+}
+
+function catLabelFor(categories, id, lang) {
+  for (let i = 0; i < categories.length; i++) {
+    if (categories[i].id === id) return pick(categories[i].label, lang);
+  }
+  return "";
+}
+
 function renderPostPage(shell, post, lang, base) {
   const dict = loadDict(lang);
   const htmlLang = HTML_LANG[lang];
@@ -244,8 +261,8 @@ function renderPostPage(shell, post, lang, base) {
     }) + "</script>"
   );
 
-  let preMain = fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang);
-  let postMain = fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang);
+  let preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
+  let postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
 
   // Staggered load-in for the article — same reveal mechanism as the rest of
   // the site (main.js), just applied here since the generator never had it.
@@ -258,7 +275,7 @@ function renderPostPage(shell, post, lang, base) {
     '      <span id="top"></span>\n' +
     '      <article class="section post-page">\n' +
     '        <div class="wrap post-page-wrap">\n' +
-    '          <p class="eyebrow reveal"><a class="post-back" href="' + pathFor(lang, "/") + '#aktuelles">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
+    '          <p class="eyebrow reveal"><a class="post-back" href="' + pathFor(lang, "/aktuelles/") + '">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
     '          <p class="post-date reveal" data-reveal-delay="' + (++d) + '">' + escapeHtml(dateHuman) + "</p>\n" +
     "          <h1 class=\"h-lg reveal\" data-reveal-delay=\"" + (++d) + "\">" + escapeHtml(title) + "</h1>\n" +
     imageStep +
@@ -292,6 +309,125 @@ function generatePostPages(shell, base) {
     });
   });
   return urls;
+}
+
+/* ---------- News listing page ( /aktuelles/ ) ---------- */
+function renderNewsListingPage(shell, lang, base, posts, categories) {
+  const dict = loadDict(lang);
+  const htmlLang = HTML_LANG[lang];
+  const subPath = "/aktuelles/";
+  const url = SITE_ORIGIN + pathFor(lang, subPath);
+  const pageTitle = val(dict, base, "news.pageTitle");
+  const eyebrow = val(dict, base, "news.eyebrow");
+  const lead = val(dict, base, "news.lead");
+  const allLabel = val(dict, base, "news.all");
+  const filterAria = val(dict, base, "news.filterAria");
+  const emptyMsg = val(dict, base, "news.empty2");
+  const readMore = val(dict, base, "news.readMore");
+
+  // Head: this is a collection page — swap title/description/canonical/hreflang.
+  let head = shell.head;
+  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(pageTitle) + " | Shalumov &amp; Partner</title>");
+  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
+  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(pageTitle) + "$2");
+  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
+  // Drop the i18n hooks on title/description so js/i18n.js won't overwrite the
+  // baked collection metadata with the homepage's meta.title/meta.description.
+  head = head.replace(/data-i18n-title="meta.title"/, "");
+  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
+  head = rewriteSeoTags('<html lang="de">' + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
+  head = rewriteI18nBase(head, base);
+  head = head.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    '<script type="application/ld+json">' + JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: pageTitle,
+      description: lead,
+      url: url,
+      inLanguage: htmlLang,
+      isPartOf: { "@type": "WebSite", name: "Shalumov & Partner", url: SITE_ORIGIN + "/" },
+      hasPart: posts.map((p) => ({
+        "@type": "BlogPosting",
+        headline: pick(p.title, lang),
+        description: pick(p.excerpt, lang),
+        datePublished: p.date,
+        url: SITE_ORIGIN + pathFor(lang, "/aktuelles/" + p.id + "/"),
+      })),
+    }) + "</script>"
+  );
+
+  // Filter tabs: "Alle" + one per defined category.
+  let tabs = '<button class="news-tab is-active" type="button" data-filter="all" aria-pressed="true" data-i18n="news.all">' + escapeHtml(allLabel) + "</button>";
+  categories.forEach((cat) => {
+    tabs += '<button class="news-tab" type="button" data-filter="' + escapeAttr(cat.id) + '" aria-pressed="false">' + escapeHtml(pick(cat.label, lang)) + "</button>";
+  });
+
+  // Post cards — baked in HTML (crawlable, no JS needed to see them). Each
+  // carries data-category so the client-side filter can show/hide it.
+  let cards = "";
+  posts.forEach((post, i) => {
+    if (!post.id) return;
+    const title = pick(post.title, lang);
+    const excerpt = pick(post.excerpt, lang);
+    const cat = post.category ? catLabelFor(categories, post.category, lang) : "";
+    const href = pathFor(lang, "/aktuelles/" + post.id + "/");
+    const media = post.image
+      ? '<div class="news-card-media"><img class="news-card-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="" loading="lazy"></div>'
+      : "";
+    cards +=
+      '\n            <article class="news-card reveal" data-category="' + escapeAttr(post.category || "") + '" data-reveal-index="' + (i % 3) + '">' +
+      '<a class="news-card-link" href="' + escapeAttr(href) + '">' +
+      media +
+      '<div class="news-card-body">' +
+      '<p class="post-meta">' +
+      (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
+      '<span class="post-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></p>" +
+      '<h2 class="news-card-title">' + escapeHtml(title) + "</h2>" +
+      (excerpt ? '<p class="news-card-excerpt">' + escapeHtml(excerpt) + "</p>" : "") +
+      '<span class="news-card-more">' + escapeHtml(readMore) + " &rarr;</span>" +
+      "</div></a></article>";
+  });
+
+  const main =
+    '<main id="main">\n' +
+    '      <span id="top"></span>\n' +
+    '      <section class="section news-page">\n' +
+    '        <div class="wrap">\n' +
+    '          <div class="section-head reveal">\n' +
+    '            <p class="eyebrow" data-i18n="news.eyebrow">' + escapeHtml(eyebrow) + "</p>\n" +
+    '            <h1 class="h-lg" data-i18n="news.pageTitle">' + escapeHtml(pageTitle) + "</h1>\n" +
+    '            <p class="section-sub" data-i18n="news.lead">' + escapeHtml(lead) + "</p>\n" +
+    "          </div>\n" +
+    '          <div class="news-filter reveal" role="group" aria-label="' + escapeAttr(filterAria) + '" data-i18n-attr="aria-label:news.filterAria">' + tabs + "</div>\n" +
+    '          <div class="news-grid" id="news-grid" data-stagger>' + cards + "\n          </div>\n" +
+    '          <p class="news-empty" id="news-empty" hidden data-i18n="news.empty2">' + escapeHtml(emptyMsg) + "</p>\n" +
+    "        </div>\n" +
+    "      </section>\n" +
+    "    </main>";
+
+  const preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
+  const postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
+
+  return (
+    '<!doctype html>\n<html lang="' + htmlLang + '">\n  <head>' + head + "</head>\n\n  <body>" +
+    preMain + main + postMain + "\n  </body>\n</html>\n"
+  );
+}
+
+function generateNewsListingPages(shell, base) {
+  const data = readJson(path.join(ROOT, "content", "posts.json"));
+  const posts = ((data && data.posts) || [])
+    .slice()
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const categories = (data && data.categories) || [];
+
+  log("\nNews listing page (" + ALL_LANGS.length + " languages):");
+  ALL_LANGS.forEach((lang) => {
+    const html = renderNewsListingPage(shell, lang, base, posts, categories);
+    const rel = (lang === "de" ? "" : lang + path.sep) + path.join("aktuelles", "index.html");
+    writeFile(rel, html);
+  });
 }
 
 /* ---------- sitemap.xml ---------- */
@@ -331,6 +467,7 @@ function generateSitemap(postUrlEntries) {
   }
 
   addLocalizedEntry("/", "1.0", "monthly");
+  addLocalizedEntry("/aktuelles/", "0.8", "weekly");
   postUrlEntries.forEach((e) => addLocalizedEntry(e.subPath, "0.7", "yearly"));
   addSingleEntry(SITE_ORIGIN + "/datenschutz.html", "0.3", "yearly");
 
@@ -361,6 +498,7 @@ function main() {
   generateLangHomepages(patchedSource, base);
 
   const shell = extractShell(patchedSource);
+  generateNewsListingPages(shell, base);
   const postUrlEntries = generatePostPages(shell, base);
   generateSitemap(postUrlEntries);
 

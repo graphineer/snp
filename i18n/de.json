@@ -86,5 +86,10 @@
   "lawyers.zhdanov.p1": "Rechtsanwalt Zhdanov ist Partner der Rechtsanwaltskanzlei Shalumov & Partner. Er berät nationale sowie internationale Mandanten insbesondere im Wirtschaftsrecht, Zivilrecht, Zwangsvollstreckungsrecht, Grundstücks- und Immobilienrecht sowie im Handels- und Gesellschaftsrecht.",
   "lawyers.zhdanov.p2": "Seine anwaltliche Tätigkeit begann er bei der Kanzlei Leinemann & Partner in Berlin mit Schwerpunkt im Bau- und Immobilienrecht. Dort sammelte er früh praktische Erfahrung in der gerichtlichen und außergerichtlichen Durchsetzung komplexer Ansprüche sowie in strategischen Verhandlungen. Anschließend war Rechtsanwalt Zhdanov bei der internationalen Großkanzlei White & Case in Frankfurt am Main tätig. In diesem internationalen Umfeld arbeitete er an Mandaten mit grenzüberschreitendem Bezug, insbesondere im Gesellschafts- und Vertragsrecht.",
   "lawyers.zhdanov.p3": "Neben seiner anwaltlichen Tätigkeit war er am Aufbau eines internationalen E-Commerce-Unternehmens beteiligt. Diese unternehmerische Erfahrung ermöglicht ihm eine besonders praxisnahe Beratung, die juristische Präzision mit wirtschaftlichem Verständnis verbindet.",
-  "lawyers.zhdanov.p4": "Er sammelte praktische Erfahrungen in Berlin, Frankfurt, Moskau und São Paulo und berät Mandanten auf Deutsch, Englisch, Russisch, Portugiesisch und Spanisch."
+  "lawyers.zhdanov.p4": "Er sammelte praktische Erfahrungen in Berlin, Frankfurt, Moskau und São Paulo und berät Mandanten auf Deutsch, Englisch, Russisch, Portugiesisch und Spanisch.",
+  "news.all": "Alle",
+  "news.seeAll": "Alle Beiträge ansehen",
+  "news.filterAria": "Beiträge nach Kategorie filtern",
+  "news.pageTitle": "Aktuelles & Beiträge",
+  "news.empty2": "In dieser Kategorie sind derzeit keine Beiträge vorhanden."
 }

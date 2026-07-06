@@ -86,5 +86,10 @@
   "lawyers.zhdanov.p1": "Attorney Zhdanov is a partner at the law firm Shalumov & Partner. He advises national and international clients particularly in business law, civil law, enforcement law, real estate and property law, as well as commercial and corporate law.",
   "lawyers.zhdanov.p2": "He began his legal career at the firm Leinemann & Partner in Berlin, focusing on construction and real estate law. There he gained early practical experience in the judicial and out-of-court enforcement of complex claims as well as in strategic negotiations. Attorney Zhdanov subsequently worked at the international major law firm White & Case in Frankfurt am Main. In this international environment, he worked on matters with a cross-border dimension, particularly in corporate and contract law.",
   "lawyers.zhdanov.p3": "Alongside his legal practice, he was involved in building an international e-commerce company. This entrepreneurial experience enables him to provide especially practice-oriented advice that combines legal precision with commercial understanding.",
-  "lawyers.zhdanov.p4": "He gained practical experience in Berlin, Frankfurt, Moscow and São Paulo, and advises clients in German, English, Russian, Portuguese and Spanish."
+  "lawyers.zhdanov.p4": "He gained practical experience in Berlin, Frankfurt, Moscow and São Paulo, and advises clients in German, English, Russian, Portuguese and Spanish.",
+  "news.all": "All",
+  "news.seeAll": "View all articles",
+  "news.filterAria": "Filter articles by category",
+  "news.pageTitle": "News & Insights",
+  "news.empty2": "There are currently no articles in this category."
 }

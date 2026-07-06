@@ -101,8 +101,9 @@
       <!-- ============ POSTS ============ -->
       <section class="panel" id="panel-posts">
         <div class="note">
-          Beiträge der Sektion „Aktuelles“. Strukturfelder (Datum, Bild) gelten für alle Sprachen. Titel, Kurztext und Text
-          pflegen Sie je Sprache — wählen Sie oben die Bearbeitungssprache. Export ersetzt <code>content/posts.json</code>.
+          Beiträge der Sektion „Aktuelles“. Strukturfelder (Datum, Bild, Kategorie) gelten für alle Sprachen. Titel, Kurztext und Text
+          pflegen Sie je Sprache — wählen Sie oben die Bearbeitungssprache. Die Kategorie steuert den Filter auf der Seite
+          <code>/aktuelles/</code>; neue Kategorien legt man direkt in <code>content/posts.json</code> an. Export ersetzt <code>content/posts.json</code>.
         </div>
         <div class="toolbar">
           <div class="grow">
@@ -150,6 +151,8 @@
       var LANG_KEYS = []; // ordered keys from de.json
       var SOURCE = {};    // key -> German source
       var POSTS = [];     // working model
+      var CATEGORIES = []; // category definitions from posts.json (id + per-language label)
+      var POSTS_HINWEIS = ""; // preserve the human note at the top of posts.json on export
       var POST_LANGS = ["de", "en", "ru", "ua", "bg", "mk"];
 
       function $(id) { return document.getElementById(id); }
@@ -227,7 +230,25 @@
       fetch("content/posts.json", { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : { posts: [] }; })
         .catch(function () { return { posts: [] }; })
-        .then(function (d) { POSTS = (d && d.posts) || []; renderPosts(); });
+        .then(function (d) {
+          POSTS = (d && d.posts) || [];
+          CATEGORIES = (d && d.categories) || [];
+          POSTS_HINWEIS = (d && d._hinweis) || "";
+          renderPosts();
+        });
+
+      function catLabel(c) {
+        if (c.label && (c.label.de || c.label[Object.keys(c.label)[0]])) return c.label.de || c.label[Object.keys(c.label)[0]];
+        return c.id;
+      }
+      function catOptions(selected) {
+        var html = '<option value="">— keine Kategorie —</option>';
+        CATEGORIES.forEach(function (c) {
+          html += '<option value="' + escapeAttr(c.id) + '"' + (selected === c.id ? " selected" : "") +
+            ">" + escapeHtml(catLabel(c)) + " (" + escapeHtml(c.id) + ")</option>";
+        });
+        return html;
+      }
 
       function currentPostLang() { return $("post-lang").value; }
       function renderPosts() {
@@ -241,6 +262,7 @@
             '<div><label>Datum</label><input type="date" data-f="date" value="' + escapeAttr(p.date || "") + '"></div>' +
             '<div><label>Bildpfad (optional)</label><input type="text" data-f="image" value="' + escapeAttr(p.image || "") + '" placeholder="assets/bild.jpg"></div>' +
             "</div>" +
+            '<div class="field"><label>Kategorie</label><select data-f="category">' + catOptions(p.category || "") + "</select></div>" +
             '<div class="field"><label>Titel (' + lang + ')</label><input type="text" data-l="title" value="' + escapeAttr(p.title[lang] || "") + '"></div>' +
             '<div class="field"><label>Kurztext (' + lang + ')</label><textarea data-l="excerpt" rows="2">' + escapeHtml(p.excerpt[lang] || "") + "</textarea></div>" +
             '<div class="field"><label>Text (' + lang + ') — Absätze durch Leerzeile trennen</label><textarea data-l="body" rows="6">' + escapeHtml(p.body[lang] || "") + "</textarea></div>" +
@@ -255,7 +277,8 @@
         document.querySelectorAll("#posts-list .post").forEach(function (card) {
           var i = +card.dataset.i;
           card.querySelectorAll("[data-f]").forEach(function (inp) {
-            inp.addEventListener("input", function () { POSTS[i][inp.dataset.f] = inp.value; });
+            var ev = inp.tagName === "SELECT" ? "change" : "input";
+            inp.addEventListener(ev, function () { POSTS[i][inp.dataset.f] = inp.value; });
           });
           card.querySelectorAll("[data-l]").forEach(function (inp) {
             inp.addEventListener("input", function () { POSTS[i][inp.dataset.l][lang] = inp.value; });
@@ -274,15 +297,20 @@
       $("posts-import").addEventListener("change", function (e) {
         var f = e.target.files[0]; if (!f) return;
         var rd = new FileReader();
-        rd.onload = function () { try { var d = JSON.parse(rd.result); POSTS = d.posts || d || []; renderPosts(); } catch (x) { alert("Ungültige JSON-Datei."); } };
+        rd.onload = function () { try { var d = JSON.parse(rd.result); POSTS = d.posts || d || []; if (d.categories) CATEGORIES = d.categories; if (d._hinweis) POSTS_HINWEIS = d._hinweis; renderPosts(); } catch (x) { alert("Ungültige JSON-Datei."); } };
         rd.readAsText(f);
       });
       $("posts-export").addEventListener("click", function () {
         var clean = POSTS.map(function (p) {
-          var o = { id: p.id, date: p.date, image: p.image || "", title: strip(p.title), excerpt: strip(p.excerpt), body: strip(p.body) };
-          return o;
+          return { id: p.id, date: p.date, category: p.category || "", image: p.image || "", title: strip(p.title), excerpt: strip(p.excerpt), body: strip(p.body) };
         });
-        var text = JSON.stringify({ posts: clean }, null, 2);
+        // Keep the categories array (+ the human note) so a round-trip export
+        // doesn't strip them — the site's filter/labels depend on them.
+        var outObj = {};
+        if (POSTS_HINWEIS) outObj._hinweis = POSTS_HINWEIS;
+        if (CATEGORIES.length) outObj.categories = CATEGORIES;
+        outObj.posts = clean;
+        var text = JSON.stringify(outObj, null, 2);
         $("posts-out").value = text;
         download("posts.json", text);
       });

@@ -348,5 +348,61 @@
     tt.addEventListener("click", function () { smoothScrollTo(0, 600); });
   })();
 
+  /* News category filter — only on the /aktuelles/ listing page.
+     Cards are baked in HTML with a data-category; clicking a tab fades the
+     non-matching cards out (transition), then hides them once the fade ends,
+     and fades the matching ones back in with a gentle per-item stagger. Runs
+     regardless of the OS reduce-motion flag (transitions aren't disabled by
+     it — only native smooth-scroll is), matching the rest of the site. */
+  (function () {
+    var filterBar = document.querySelector(".news-filter");
+    var grid = document.getElementById("news-grid");
+    if (!filterBar || !grid) return;
+    var tabs = Array.prototype.slice.call(filterBar.querySelectorAll(".news-tab"));
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".news-card"));
+    var emptyEl = document.getElementById("news-empty");
+    var HIDE_MS = 470;
+
+    function show(card, i) {
+      if (card._hideT) { clearTimeout(card._hideT); card._hideT = null; }
+      card.hidden = false;
+      card.classList.remove("no-anim"); // a fast-scroll reveal may have frozen its transition
+      void card.offsetWidth;            // reflow so the fade-in actually transitions
+      card.style.transitionDelay = (i * (mobileMQ.matches ? 40 : 55)) + "ms";
+      card.classList.remove("filtered-out");
+      card.classList.add("in");         // guarantee visible even if it was never scroll-revealed
+    }
+    function hide(card) {
+      card.classList.remove("no-anim");
+      card.style.transitionDelay = "0ms";
+      card.classList.add("filtered-out");
+      if (card._hideT) clearTimeout(card._hideT);
+      card._hideT = setTimeout(function () {
+        if (card.classList.contains("filtered-out")) card.hidden = true;
+        card._hideT = null;
+      }, HIDE_MS);
+    }
+
+    function apply(cat) {
+      var shown = 0;
+      cards.forEach(function (card) {
+        var match = cat === "all" || card.getAttribute("data-category") === cat;
+        if (match) { show(card, shown); shown++; } else { hide(card); }
+      });
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        apply(tab.getAttribute("data-filter"));
+      });
+    });
+  })();
+
   runScroll();
 })();

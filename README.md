@@ -45,6 +45,8 @@ robots.txt sitemap.xml .nojekyll
 
 # Vom Build-Skript erzeugt (eingecheckt, damit der Stand immer im Repo sichtbar ist):
 en/ ru/ ua/ bg/ mk/ index.html        Startseite je Sprache, mit gebackenem Text (kein JS nötig zum Lesen)
+aktuelles/index.html                   Übersichtsseite „Aktuelles" mit Kategorie-Filter (Deutsch)
+<lang>/aktuelles/index.html            ...und je Sprache
 aktuelles/<slug>/index.html            Eigenständige Beitragsseite je Beitrag (Deutsch)
 <lang>/aktuelles/<slug>/index.html     ...und je Sprache
 ```
@@ -64,6 +66,8 @@ npm run build
 Das schreibt/aktualisiert:
 - `en/index.html`, `ru/index.html`, `ua/index.html`, `bg/index.html`, `mk/index.html` — die Startseite
   komplett in dieser Sprache vorgerendert (Google muss kein JavaScript ausführen, um den Text zu sehen).
+- `aktuelles/index.html` + eine Kopie je Sprache — die Übersichtsseite „Aktuelles" mit allen
+  Beiträgen und einem Kategorie-Filter (die Kategorien kommen aus `content/posts.json`).
 - `aktuelles/<slug>/index.html` + eine Kopie je Sprache — eine echte, verlinkbare Seite pro Beitrag
   (vorher gab es nur ein JS-Modal ohne eigene URL).
 - `sitemap.xml` — mit allen echten URLs und hreflang-Verweisen.
@@ -111,11 +115,15 @@ Am einfachsten über **`admin.html`** (Tab „Beiträge"):
 
 1. `admin.html` öffnen → Tab **Beiträge**.
 2. **+ Neuer Beitrag**, Datum und optional einen Bildpfad eintragen (Bild vorher nach `assets/` legen).
-3. Oben die **Bearbeitungssprache** wählen und Titel / Kurztext / Text je Sprache eingeben
+3. Eine **Kategorie** wählen (steuert den Filter auf `/aktuelles/`; leer lassen = ohne Kategorie).
+4. Oben die **Bearbeitungssprache** wählen und Titel / Kurztext / Text je Sprache eingeben
    (fehlende Sprache → es wird automatisch Deutsch angezeigt).
-4. **Als JSON exportieren** → heruntergeladene `posts.json` ersetzt `content/posts.json` im Repo.
-5. **`npm run build` ausführen** und alles committen/pushen (siehe oben) — sonst gibt es für den
+5. **Als JSON exportieren** → heruntergeladene `posts.json` ersetzt `content/posts.json` im Repo.
+6. **`npm run build` ausführen** und alles committen/pushen (siehe oben) — sonst gibt es für den
    neuen Beitrag keine eigene Seite und er taucht nicht in `sitemap.xml` auf.
+
+Neue **Kategorien** legt man direkt in `content/posts.json` an (Block `categories`: `id` + `label`
+je Sprache); `admin.html` weist Beiträgen dann diese Kategorien zu und exportiert sie mit.
 
 Alternativ `content/posts.json` direkt bearbeiten (gleiche Struktur), dann ebenfalls Build ausführen.
 

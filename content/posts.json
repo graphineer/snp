@@ -1,9 +1,15 @@
 {
-  "_hinweis": "Beiträge für die Sektion 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen. Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk). Fehlt eine Sprache, wird automatisch Deutsch angezeigt. Am einfachsten über admin.html bearbeiten.",
+  "_hinweis": "Beiträge für 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen (am einfachsten über admin.html). Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'category' verweist auf eine id aus 'categories'. Nach jeder Änderung: npm run build ausführen und committen/pushen.",
+  "categories": [
+    { "id": "kanzlei", "label": { "de": "Kanzlei", "en": "Firm", "ru": "Бюро", "ua": "Бюро", "bg": "Кантора", "mk": "Канцеларија" } },
+    { "id": "strafrecht", "label": { "de": "Strafrecht", "en": "Criminal Law", "ru": "Уголовное право", "ua": "Кримінальне право", "bg": "Наказателно право", "mk": "Казнено право" } },
+    { "id": "wirtschaftsrecht", "label": { "de": "Wirtschaftsrecht", "en": "Business Law", "ru": "Хозяйственное право", "ua": "Господарське право", "bg": "Стопанско право", "mk": "Стопанско право" } }
+  ],
   "posts": [
     {
       "id": "kanzlei-online",
       "date": "2026-06-20",
+      "category": "kanzlei",
       "image": "assets/court-building.jpg",
       "title": {
         "de": "Shalumov & Partner — neue Kanzleipräsenz online",
@@ -24,6 +30,7 @@
     {
       "id": "hausdurchsuchung-rechte",
       "date": "2026-05-12",
+      "category": "strafrecht",
       "image": "",
       "title": {
         "de": "Hausdurchsuchung: Ihre wichtigsten Rechte",
@@ -44,6 +51,7 @@
     {
       "id": "wirtschaftsstrafrecht-praevention",
       "date": "2026-04-03",
+      "category": "wirtschaftsrecht",
       "image": "",
       "title": {
         "de": "Wirtschaftsstrafrecht: Risiken früh erkennen",

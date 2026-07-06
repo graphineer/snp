@@ -12,7 +12,9 @@
   if (!grid) return;
 
   var POSTS = [];
+  var CATEGORIES = [];
   var modal = null;
+  var HOMEPAGE_LIMIT = 3; // this grid is only the homepage preview; full list lives at /aktuelles/
 
   function lang() { return (window.SP && window.SP.lang) || "de"; }
   function locale() { return (window.SP && window.SP.locale) || "de-DE"; }
@@ -30,6 +32,11 @@
   function postUrl(post) {
     var rest = "/aktuelles/" + post.id + "/";
     return window.SP && window.SP.pathFor ? window.SP.pathFor(lang(), rest) : rest;
+  }
+
+  function catLabel(id) {
+    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return pick(CATEGORIES[i].label);
+    return "";
   }
 
   function fmtDate(iso) {
@@ -66,7 +73,7 @@
     grid.hidden = false;
     if (empty) empty.hidden = true;
 
-    POSTS.forEach(function (post, i) {
+    POSTS.slice(0, HOMEPAGE_LIMIT).forEach(function (post, i) {
       var title = pick(post.title);
       var excerpt = pick(post.excerpt);
       var article = document.createElement("article");
@@ -74,11 +81,14 @@
       if (animate) article.setAttribute("data-reveal-index", String(i % 3));
 
       var href = postUrl(post);
+      var cat = post.category ? catLabel(post.category) : "";
       var html = "";
       if (post.image) {
         html += '<img class="post-thumb" src="' + esc(post.image) + '" alt="" loading="lazy">';
       }
-      html += '<p class="post-date">' + esc(fmtDate(post.date)) + "</p>";
+      html += '<p class="post-meta">';
+      if (cat) html += '<span class="post-cat">' + esc(cat) + "</span>";
+      html += '<span class="post-date">' + esc(fmtDate(post.date)) + "</span></p>";
       html += '<h3 class="post-title">' + esc(title) + "</h3>";
       if (excerpt) html += '<p class="post-excerpt">' + esc(excerpt) + "</p>";
       html += '<a class="post-link" href="' + esc(href) + '">' + esc(ui("news.readMore", "Akte öffnen")) + " &rarr;</a>";
@@ -208,6 +218,7 @@
       .catch(function () { return { posts: [] }; })
       .then(function (data) {
         POSTS = (data && data.posts) || [];
+        CATEGORIES = (data && data.categories) || [];
         POSTS.sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
         render(true);
       });
