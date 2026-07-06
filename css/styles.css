@@ -469,6 +469,30 @@ a.contact-line:hover::after { transform: scaleX(1); }
 /* Fast scrolling: content the user already blew past appears instantly */
 .no-anim { transition: none !important; }
 
+/* Headline word-by-word reveal — hero gets the full dramatic mask+blur
+   entrance; section titles get a lighter version layered on top of their
+   parent's existing fade+rise (see revealHeadline/revealSectionHeadline in
+   main.js). Words are wrapped in spans purely by JS; markup stays plain text
+   in the HTML/i18n source. */
+/* hero-title stays in the .load NodeList (for its data-load timing), but its
+   entrance is entirely the word mask below — neutralize the generic fade+rise
+   so the two don't double up. */
+.hero-title.load { opacity: 1; transform: none; }
+.hero-title .word, .h-lg .word { display: inline-block; overflow: hidden; }
+.hero-title .word-inner, .h-lg .word-inner { display: inline-block; will-change: transform, filter; }
+
+.hero-title .word-inner {
+  transform: translateY(115%); filter: blur(10px);
+  transition: transform 0.9s var(--ease), filter 0.7s ease;
+}
+.hero-title.split-in .word-inner { transform: translateY(0); filter: blur(0); }
+
+.h-lg .word-inner {
+  transform: translateY(40%); filter: blur(5px);
+  transition: transform 0.55s var(--ease), filter 0.45s ease;
+}
+.h-lg.split-in .word-inner { transform: translateY(0); filter: blur(0); }
+
 /* Responsive --------------------------------------------------------------- */
 @media (max-width: 1040px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
@@ -579,6 +603,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
 
   /* Snappier motion on small screens */
   .reveal, .load { transform: translateY(16px); transition-duration: 0.5s; }
+  .hero-title .word-inner, .h-lg .word-inner { transition-duration: 0.4s; }
 }
 @media (max-width: 620px) {
   :root { --sy: clamp(3.4rem, 11vw, 5rem); }

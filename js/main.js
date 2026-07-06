@@ -33,11 +33,73 @@
   /* Year */
   var y = document.getElementById("year"); if (y) y.textContent = String(new Date().getFullYear());
 
+  /* -----------------------------------------------------------------------
+     Headline word-by-word reveal (hero title + section h-lg titles).
+     Words are wrapped in spans on demand, from whatever text is currently
+     in the DOM — i18n.js always resets textContent/innerHTML on a language
+     change BEFORE dispatching sp:languagechange, so re-splitting there always
+     reads fresh, correctly-translated text. splitHeadline is idempotent (it
+     bails if .word spans already exist) so it's always safe to call.
+     ----------------------------------------------------------------------- */
+  var HERO_WORD_STAGGER = 55, SECTION_WORD_STAGGER = 35;
+
+  function wrapWords(node) {
+    var frag = document.createDocumentFragment();
+    Array.prototype.forEach.call(node.childNodes, function (child) {
+      if (child.nodeType === 3) {
+        child.textContent.split(/(\s+)/).forEach(function (part) {
+          if (part === "") return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var outer = document.createElement("span");
+          outer.className = "word";
+          var inner = document.createElement("span");
+          inner.className = "word-inner";
+          inner.textContent = part;
+          outer.appendChild(inner);
+          frag.appendChild(outer);
+        });
+      } else if (child.nodeType === 1) {
+        var clone = child.cloneNode(false);
+        clone.appendChild(wrapWords(child));
+        frag.appendChild(clone);
+      }
+    });
+    return frag;
+  }
+  function splitHeadline(el) {
+    if (el.querySelector(".word")) return; // already split — avoid double-wrapping
+    var frag = wrapWords(el);
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(frag);
+  }
+  function revealHeadline(el, baseDelay) {
+    splitHeadline(el);
+    Array.prototype.forEach.call(el.querySelectorAll(".word-inner"), function (w, i) {
+      w.style.transitionDelay = (baseDelay + i * HERO_WORD_STAGGER) + "ms";
+    });
+    el.classList.add("split-in");
+  }
+  function revealSectionHeadline(el, instant) {
+    splitHeadline(el);
+    Array.prototype.forEach.call(el.querySelectorAll(".word-inner"), function (w, i) {
+      if (instant) w.classList.add("no-anim");
+      else w.style.transitionDelay = (i * SECTION_WORD_STAGGER) + "ms";
+    });
+    el.classList.add("split-in");
+  }
+  // Re-split whenever the language changes — i18n.js has already flattened
+  // the element back to plain (translated) text by the time this fires.
+  document.addEventListener("sp:languagechange", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".hero-title, .h-lg"), splitHeadline);
+  });
+
   /* Hero: ken-burns + staggered load-in */
   var hero = document.querySelector(".hero"); if (hero) hero.classList.add("ready");
   setTimeout(function () {
     Array.prototype.forEach.call(document.querySelectorAll(".load"), function (el) {
-      el.style.transitionDelay = delay(el) + "ms"; el.classList.add("in");
+      var baseDelay = delay(el);
+      if (el.classList.contains("hero-title")) revealHeadline(el, baseDelay);
+      else { el.style.transitionDelay = baseDelay + "ms"; el.classList.add("in"); }
     });
   }, 60);
 
@@ -50,12 +112,16 @@
       if (r.top >= lim || r.bottom <= -80) continue;
       // Fast scrolling: if the element is already deep inside (or above) the
       // viewport when first seen, show it instantly — no late pop-in.
-      if (!gen && (r.top < vh * 0.35 || r.bottom < vh * 0.25)) {
+      var fast = !gen && (r.top < vh * 0.35 || r.bottom < vh * 0.25);
+      if (fast) {
         el.classList.add("no-anim");
       } else {
         el.style.transitionDelay = delay(el) + "ms";
       }
       el.classList.add("in");
+
+      var heading = el.classList.contains("h-lg") ? el : el.querySelector(".h-lg");
+      if (heading) revealSectionHeadline(heading, fast);
     }
   }
   scrollFns.push(function () { revealCheck(false); });
