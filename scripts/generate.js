@@ -247,17 +247,23 @@ function renderPostPage(shell, post, lang, base) {
   let preMain = fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang);
   let postMain = fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang);
 
+  // Staggered load-in for the article — same reveal mechanism as the rest of
+  // the site (main.js), just applied here since the generator never had it.
+  let d = 0;
+  const imageStep = post.image
+    ? '          <img class="post-hero-img reveal" data-reveal-delay="' + (++d) + '" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="">\n'
+    : "";
   const main =
     '<main id="main">\n' +
     '      <span id="top"></span>\n' +
     '      <article class="section post-page">\n' +
     '        <div class="wrap post-page-wrap">\n' +
-    '          <p class="eyebrow"><a class="post-back" href="' + pathFor(lang, "/") + '#aktuelles">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
-    '          <p class="post-date">' + escapeHtml(dateHuman) + "</p>\n" +
-    "          <h1 class=\"h-lg\">" + escapeHtml(title) + "</h1>\n" +
-    (post.image ? '          <img class="post-hero-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="">\n' : "") +
-    '          <div class="post-body">\n          ' + paragraphsHtml(body) + "\n          </div>\n" +
-    '          <a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(ctaLabel) + "</a>\n" +
+    '          <p class="eyebrow reveal"><a class="post-back" href="' + pathFor(lang, "/") + '#aktuelles">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
+    '          <p class="post-date reveal" data-reveal-delay="' + (++d) + '">' + escapeHtml(dateHuman) + "</p>\n" +
+    "          <h1 class=\"h-lg reveal\" data-reveal-delay=\"" + (++d) + "\">" + escapeHtml(title) + "</h1>\n" +
+    imageStep +
+    '          <div class="post-body reveal" data-reveal-delay="' + (++d) + '">\n          ' + paragraphsHtml(body) + "\n          </div>\n" +
+    '          <a class="btn btn-primary reveal" data-reveal-delay="' + (++d) + '" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(ctaLabel) + "</a>\n" +
     "        </div>\n" +
     "      </article>\n" +
     "    </main>";

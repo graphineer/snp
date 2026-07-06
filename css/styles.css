@@ -184,16 +184,28 @@ p:last-child { margin-bottom: 0; }
   min-width: 13rem; margin: 0; padding: 0.4rem; list-style: none;
   background: var(--paper); border: 1px solid var(--line-2);
   box-shadow: 0 26px 60px -30px rgba(20, 18, 22, 0.45);
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease), visibility 0.24s;
+  transform-origin: top right;
+  opacity: 0; visibility: hidden; transform: translateY(6px) scale(0.96);
+  transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), visibility 0.24s;
 }
 .lang.open .lang-menu { opacity: 1; visibility: visible; transform: none; }
 .lang-item {
   display: flex; align-items: center; gap: 0.8rem; width: 100%;
   font-family: var(--sans); font-size: 0.92rem; color: var(--ink-2); text-align: left;
   background: transparent; border: 0; padding: 0.62rem 0.75rem; cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  opacity: 0; transform: translateX(-5px);
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
+/* Cascade the six items in as the menu opens; collapse instantly on close
+   so re-opening always replays the cascade rather than reverse-animating. */
+.lang.open .lang-item { opacity: 1; transform: none; }
+.lang-menu li:nth-child(1) .lang-item { transition-delay: 0.02s; }
+.lang-menu li:nth-child(2) .lang-item { transition-delay: 0.05s; }
+.lang-menu li:nth-child(3) .lang-item { transition-delay: 0.08s; }
+.lang-menu li:nth-child(4) .lang-item { transition-delay: 0.11s; }
+.lang-menu li:nth-child(5) .lang-item { transition-delay: 0.14s; }
+.lang-menu li:nth-child(6) .lang-item { transition-delay: 0.17s; }
+.lang:not(.open) .lang-item { transition-delay: 0s !important; }
 .lang-item strong { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); width: 2rem; flex: none; }
 .lang-item:hover { background: var(--accent-wash); }
 .lang-item.is-active { background: var(--ink); color: #fff; }
@@ -444,6 +456,22 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .disclosure-i::after { width: 1.5px; height: 0.85rem; transform: translate(-50%, -50%); }
 .disclosure[open] .disclosure-i::after { transform: translate(-50%, -50%) scaleY(0); }
 .disclosure-sum:hover .disclosure-i { border-color: var(--accent); }
+
+/* Smooth open/close for the native <details> content — no JS needed.
+   Overriding the UA stylesheet's `details:not([open]) > * { display:none }`
+   with an explicit grid keeps the panel measurable so grid-template-rows
+   can animate its collapse/expand; overflow:hidden on the inner element
+   clips the content while it's collapsing. */
+.disclosure-panel {
+  display: grid !important;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease);
+}
+.disclosure[open] .disclosure-panel { grid-template-rows: 1fr; }
+/* The clipping/min-height:0 element must carry NO padding of its own —
+   padding lives one level deeper (.disclosure-body), otherwise it stays
+   visible as a residual gap even when the 0fr track is fully collapsed. */
+.disclosure-inner { min-height: 0; overflow: hidden; }
 .disclosure-body { padding: 0.5rem 0 2.4rem; columns: 2; column-gap: 3rem; }
 .legal-block { break-inside: avoid; margin-bottom: 1.5rem; }
 .legal-sub { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem; }
@@ -591,8 +619,18 @@ a.contact-line:hover::after { transform: scaleX(1); }
     display: flex; align-items: center; gap: 0.8rem; width: 100%;
     font-family: var(--sans); font-size: 0.92rem; color: var(--ink-2); text-align: left;
     background: transparent; border: 0; border-bottom: 1px solid var(--line);
-    padding: 0.75rem 1rem; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+    padding: 0.75rem 1rem; cursor: pointer;
+    opacity: 0; transform: translateY(-4px);
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
   }
+  .lang-drawer.open .lang-drawer-item { opacity: 1; transform: none; }
+  .lang-drawer-menu li:nth-child(1) .lang-drawer-item { transition-delay: 0.05s; }
+  .lang-drawer-menu li:nth-child(2) .lang-drawer-item { transition-delay: 0.09s; }
+  .lang-drawer-menu li:nth-child(3) .lang-drawer-item { transition-delay: 0.13s; }
+  .lang-drawer-menu li:nth-child(4) .lang-drawer-item { transition-delay: 0.17s; }
+  .lang-drawer-menu li:nth-child(5) .lang-drawer-item { transition-delay: 0.21s; }
+  .lang-drawer-menu li:nth-child(6) .lang-drawer-item { transition-delay: 0.25s; }
+  .lang-drawer:not(.open) .lang-drawer-item { transition-delay: 0s !important; }
   .lang-drawer-menu li:last-child .lang-drawer-item { border-bottom: 0; }
   .lang-drawer-item strong { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); width: 2rem; flex: none; }
   .lang-drawer-item.is-active { background: var(--accent-wash); color: var(--accent-deep); }
@@ -632,4 +670,26 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .contact-right { grid-template-columns: 1fr; }
   .disclosure-body { columns: 1; }
   .footer-top { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   Cross-document view transitions — a quick, calm cross-fade when navigating
+   between pages (e.g. homepage <-> a post, or switching language, which is
+   now a real page load). Pure CSS, no JS: unsupported browsers just do a
+   normal instant navigation, so this is purely additive.
+   ========================================================================= */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: view-fade-out 0.22s ease-out both;
+}
+::view-transition-new(root) {
+  animation: view-fade-in 0.32s var(--ease) both;
+}
+@keyframes view-fade-out {
+  to { opacity: 0; }
+}
+@keyframes view-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
 }
