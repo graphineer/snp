@@ -249,15 +249,25 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") instances.forEach(function (i) { i.close(); }); });
   })();
 
-  /* Scrollspy */
+  /* Scrollspy — highlights the nav item for the section in view. A link's
+     target section id comes from its "#hash" href, or from a data-spy attribute
+     when the link navigates elsewhere (e.g. "Aktuelles" points at the /aktuelles/
+     page but still lights up while its homepage teaser section is on screen). */
   (function () {
-    var links = Array.prototype.slice.call(document.querySelectorAll('.nav-list a[href^="#"]'));
-    var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }).filter(Boolean);
-    if (!secs.length) return;
+    var links = Array.prototype.slice.call(document.querySelectorAll(".nav-list a"));
+    function spyId(a) {
+      var href = a.getAttribute("href") || "";
+      return href.charAt(0) === "#" ? href.slice(1) : (a.getAttribute("data-spy") || "");
+    }
+    var entries = links.map(function (a) {
+      var sec = spyId(a) ? document.getElementById(spyId(a)) : null;
+      return sec ? { a: a, id: sec.id, sec: sec } : null;
+    }).filter(Boolean);
+    if (!entries.length) return;
     scrollFns.push(function () {
       var y = window.scrollY + window.innerHeight * 0.35, cur = null;
-      secs.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
-      links.forEach(function (a) { a.classList.toggle("current", a.getAttribute("href") === "#" + cur); });
+      entries.forEach(function (e) { if (e.sec.offsetTop <= y) cur = e.id; });
+      links.forEach(function (a) { a.classList.toggle("current", !!cur && spyId(a) === cur); });
     });
   })();
 

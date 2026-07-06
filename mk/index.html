@@ -86,7 +86,7 @@
             <li><a href="#fokus" data-i18n="nav.about">За нас</a></li>
             <li><a href="#leistungen" data-i18n="nav.services">Услуги</a></li>
             <li><a href="#anwaelte" data-i18n="nav.lawyers">Адвокати</a></li>
-            <li><a href="/mk/aktuelles/" data-i18n="nav.news">Актуелно</a></li>
+            <li><a href="/mk/aktuelles/" data-spy="aktuelles" data-i18n="nav.news">Актуелно</a></li>
             <li><a href="#kontakt" data-i18n="nav.contact">Контакт</a></li>
           </ul>
           <div class="drawer-extra">
@@ -287,8 +287,21 @@
         </div>
       </section>
 
-      <!-- Aktuelles/News lives on its own page (/aktuelles/), reachable from the
-           header + footer nav — intentionally NOT surfaced on the homepage. -->
+      <!-- AKTUELLES (homepage teaser — 3 latest; full portal lives at /aktuelles/) -->
+      <section id="aktuelles" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow" data-i18n="news.eyebrow">§ 04 — Актуелно</p>
+            <h2 class="h-lg" data-i18n="news.title">Актуелно и објави</h2>
+            <p class="section-sub" data-i18n="news.lead">Согледувања, насоки и новости од канцеларијата.</p>
+          </div>
+          <div class="posts" id="posts" data-stagger></div>
+          <p class="posts-empty" id="posts-empty" hidden data-i18n="news.empty">Во моментов нема објавени написи.</p>
+          <div class="news-more reveal" data-reveal-delay="1">
+            <a class="btn btn-primary" href="/mk/aktuelles/" data-i18n="news.seeAll">Сите објави</a>
+          </div>
+        </div>
+      </section>
 
       <!-- KONTAKT -->
       <section id="kontakt" class="section">

@@ -86,7 +86,7 @@
             <li><a href="#fokus" data-i18n="nav.about">Über uns</a></li>
             <li><a href="#leistungen" data-i18n="nav.services">Leistungen</a></li>
             <li><a href="#anwaelte" data-i18n="nav.lawyers">Anwälte</a></li>
-            <li><a href="/aktuelles/" data-i18n="nav.news">Aktuelles</a></li>
+            <li><a href="/aktuelles/" data-spy="aktuelles" data-i18n="nav.news">Aktuelles</a></li>
             <li><a href="#kontakt" data-i18n="nav.contact">Kontakt</a></li>
           </ul>
           <div class="drawer-extra">
@@ -289,8 +289,21 @@
         </div>
       </section>
 
-      <!-- Aktuelles/News lives on its own page (/aktuelles/), reachable from the
-           header + footer nav — intentionally NOT surfaced on the homepage. -->
+      <!-- AKTUELLES (homepage teaser — 3 latest; full portal lives at /aktuelles/) -->
+      <section id="aktuelles" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow" data-i18n="news.eyebrow">§ 04 — Aktuelles</p>
+            <h2 class="h-lg" data-i18n="news.title">Aktuelles &amp; Beiträge</h2>
+            <p class="section-sub" data-i18n="news.lead">Einblicke, Hinweise und Neuigkeiten aus der Kanzlei.</p>
+          </div>
+          <div class="posts" id="posts" data-stagger></div>
+          <p class="posts-empty" id="posts-empty" hidden data-i18n="news.empty">Zurzeit sind keine Beiträge veröffentlicht.</p>
+          <div class="news-more reveal" data-reveal-delay="1">
+            <a class="btn btn-primary" href="/aktuelles/" data-i18n="news.seeAll">Alle Beiträge ansehen</a>
+          </div>
+        </div>
+      </section>
 
       <!-- KONTAKT -->
       <section id="kontakt" class="section">
