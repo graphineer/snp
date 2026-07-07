@@ -359,6 +359,7 @@ p:last-child { margin-bottom: 0; }
 .section-alt .post-cell { background: var(--bg); }
 .post-cell:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.3); }
 .post-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; filter: grayscale(0.12); transition: filter 0.5s ease; }
+.post-thumb--ph { display: grid; place-items: center; background: var(--accent-wash); border-bottom: 1px solid rgba(224, 51, 47, 0.14); }
 .post-cell:hover .post-thumb { filter: grayscale(0); }
 .post-cell > :not(.post-thumb) { margin-inline: clamp(1.3rem, 2vw, 1.8rem); }
 .post-date {
@@ -527,8 +528,13 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-more { margin-top: clamp(2.2rem, 4vw, 3.2rem); text-align: center; }
 
-/* News listing page ( /aktuelles/ — portal layout, generated ) -------------- */
-.news-filter { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 clamp(2rem, 4vw, 3rem); }
+/* News listing page ( /aktuelles/ — magazine layout, generated ) ------------ */
+/* Toolbar: category filter (left) + search (right) */
+.news-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem 1.5rem; margin: 0 0 clamp(2rem, 4vw, 3rem);
+}
+.news-filter { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .news-tab {
   appearance: none; -webkit-appearance: none; cursor: pointer;
   font-family: var(--sans); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;
@@ -540,36 +546,42 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .news-tab:hover { border-color: var(--ink); transform: translateY(-2px); }
 .news-tab.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-/* Portal: main column (featured + grid) beside a sticky "Neueste" rail */
-.news-portal {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 340px);
-  gap: clamp(2rem, 4vw, 3.5rem); align-items: start;
+.news-search { position: relative; display: inline-flex; align-items: center; }
+.news-search-icon { position: absolute; left: 0.85rem; width: 1.05rem; height: 1.05rem; color: var(--muted); pointer-events: none; }
+.news-search-input {
+  appearance: none; -webkit-appearance: none;
+  font-family: var(--sans); font-size: 0.9rem; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line-2);
+  padding: 0.62rem 0.9rem 0.62rem 2.5rem; width: clamp(200px, 30vw, 280px);
+  transition: border-color 0.25s var(--ease);
 }
-.news-main { min-width: 0; display: flex; flex-direction: column; gap: clamp(1.6rem, 3vw, 2.4rem); }
+.news-search-input:focus-visible { outline: none; border-color: var(--ink); }
+.news-search-input::placeholder { color: var(--muted); }
+.news-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
 
-/* Featured lead (newest post) */
+/* Featured lead (newest post), full width above the grid */
 .news-featured {
   background: var(--paper); border: 1px solid var(--line);
+  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
   transition: opacity 0.55s var(--ease), transform 0.55s var(--ease),
     box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
 .news-featured-link { display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; }
-.news-featured--noimage .news-featured-link { grid-template-columns: 1fr; }
 .news-featured:hover { border-color: var(--line-2); box-shadow: 0 30px 60px -34px rgba(20, 18, 22, 0.34); }
 .news-featured-media { overflow: hidden; }
 .news-featured-img {
-  width: 100%; height: 100%; min-height: 240px; object-fit: cover;
+  width: 100%; height: 100%; min-height: 260px; object-fit: cover;
   filter: grayscale(0.12); transition: transform 0.7s var(--ease), filter 0.5s ease;
 }
 .news-featured:hover .news-featured-img { transform: scale(1.04); filter: grayscale(0); }
-.news-featured-body { display: flex; flex-direction: column; padding: clamp(1.6rem, 2.6vw, 2.4rem); }
-.news-featured-title { font-size: clamp(1.5rem, 2.4vw, 2.1rem); margin-bottom: 0.8rem; }
-.news-featured-excerpt { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+.news-featured-body { display: flex; flex-direction: column; padding: clamp(1.8rem, 2.8vw, 2.8rem); }
+.news-featured-title { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 0.85rem; }
+.news-featured-excerpt { color: var(--muted); font-size: 1.02rem; margin-bottom: 1.6rem; }
 
-/* Secondary grid (two-up inside the portal) */
+/* Magazine grid of the remaining posts */
 .news-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr);
-  gap: clamp(1.4rem, 2.5vw, 2rem); align-items: start;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.5rem, 2.5vw, 2rem); align-items: start;
 }
 .news-grid:empty { display: none; }
 .news-card {
@@ -597,32 +609,38 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-card:hover .news-card-more { gap: 0.75rem; }
 
-/* Sidebar rail — running "Neueste" index of every post */
-.news-rail { position: sticky; top: 6rem; }
-.news-rail-title {
-  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
-  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
-  padding-bottom: 0.85rem; border-bottom: 2px solid var(--ink); margin: 0;
+/* Branded tile for posts without a photo — the category word on the accent wash */
+.news-card-media--ph, .news-featured-media--ph {
+  display: grid; place-items: center; background: var(--accent-wash);
+  border-bottom: 1px solid rgba(224, 51, 47, 0.14);
 }
-.news-rail-list { list-style: none; margin: 0; padding: 0; }
-.news-rail-item { transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
-.news-rail-link { display: block; padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
-.news-rail-meta { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
-.news-rail-date { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-.news-rail-headline {
-  display: block; font-family: var(--serif); font-size: 1.02rem; line-height: 1.25;
-  color: var(--ink); transition: color 0.25s var(--ease);
+.news-card-media--ph { aspect-ratio: 16 / 10; }
+.news-featured-media--ph { min-height: 260px; border-bottom: 0; border-right: 1px solid rgba(224, 51, 47, 0.14); }
+.news-ph-word {
+  font-family: var(--serif); font-weight: 500; color: var(--accent);
+  opacity: 0.3; line-height: 1.05; text-align: center; padding: 1rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
 }
-.news-rail-link:hover .news-rail-headline { color: var(--accent-deep); }
-.post-cat--sm { font-size: 0.58rem; padding: 0.2rem 0.42rem; letter-spacing: 0.08em; }
+.news-featured-media--ph .news-ph-word { font-size: clamp(2.2rem, 4vw, 3.4rem); opacity: 0.32; }
+
+/* Show more */
+.news-more-wrap { display: flex; justify-content: center; margin-top: clamp(2.2rem, 4vw, 3.2rem); }
+.news-loadmore {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  font-family: var(--sans); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em;
+  color: var(--ink); background: transparent; border: 1px solid var(--ink); padding: 0.85rem 2rem;
+  transition: color 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.news-loadmore:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); }
+.news-loadmore[hidden] { display: none; }
 
 .news-empty {
   text-align: center; color: var(--muted); border: 1px dashed var(--line-2);
   padding: 3rem 1rem; font-size: 0.95rem;
 }
-/* Category filter animation: fade/scale out, then JS sets [hidden]. The
+/* Filter/search animation: fade/scale out, then JS sets [hidden]. The
    .news-page prefix outranks .reveal.in (0,2,0) so it wins regardless of
-   whether an item was already revealed; applies to featured, cards and rail. */
+   whether an item was already revealed. */
 .news-page .js-filter-item.filtered-out { opacity: 0; transform: translateY(10px) scale(0.985); pointer-events: none; }
 
 /* Headline word-by-word reveal — hero gets the full dramatic mask+blur
@@ -662,10 +680,6 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .posts { grid-template-columns: repeat(2, 1fr); }
   .news-grid { grid-template-columns: repeat(2, 1fr); }
-  /* Rail drops below the main column and spreads its items across the width */
-  .news-portal { grid-template-columns: 1fr; gap: clamp(2rem, 5vw, 3rem); }
-  .news-rail { position: static; }
-  .news-rail-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(1.4rem, 3vw, 2.4rem); }
 }
 @media (max-width: 860px) {
   .header-inner { padding-top: 0.85rem; padding-bottom: 0.85rem; gap: 1rem; }
@@ -792,7 +806,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .stat:nth-child(3), .stat:nth-child(4) { padding-top: 1.6rem; }
   .cards, .posts, .news-grid { grid-template-columns: 1fr; }
   .news-featured-link { grid-template-columns: 1fr; }
-  .news-rail-list { grid-template-columns: 1fr; }
+  .news-search, .news-search-input { width: 100%; }
   .contact-right { grid-template-columns: 1fr; }
   .disclosure-body { columns: 1; }
   .footer-top { grid-template-columns: 1fr; }

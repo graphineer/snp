@@ -92,5 +92,7 @@
   "news.filterAria": "Beiträge nach Kategorie filtern",
   "news.pageTitle": "Aktuelles & Beiträge",
   "news.empty2": "In dieser Kategorie sind derzeit keine Beiträge vorhanden.",
-  "news.latest": "Neueste"
+  "news.latest": "Neueste",
+  "news.search": "Beiträge durchsuchen",
+  "news.loadMore": "Mehr anzeigen"
 }

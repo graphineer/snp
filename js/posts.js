@@ -85,6 +85,8 @@
       var html = "";
       if (post.image) {
         html += '<img class="post-thumb" src="' + esc(post.image) + '" alt="" loading="lazy">';
+      } else {
+        html += '<div class="post-thumb post-thumb--ph"><span class="news-ph-word">' + esc(cat || "§") + "</span></div>";
       }
       html += '<p class="post-meta">';
       if (cat) html += '<span class="post-cat">' + esc(cat) + "</span>";

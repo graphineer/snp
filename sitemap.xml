@@ -38,6 +38,30 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://shalumov-partner.de/aktuelles/team-waechst/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/team-waechst/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/team-waechst/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shalumov-partner.de/aktuelles/selbstanzeige-steuerhinterziehung/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/selbstanzeige-steuerhinterziehung/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://shalumov-partner.de/aktuelles/hausdurchsuchung-rechte/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/hausdurchsuchung-rechte/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/hausdurchsuchung-rechte/" />
@@ -50,6 +74,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://shalumov-partner.de/aktuelles/untersuchungshaft-rechte/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/untersuchungshaft-rechte/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/untersuchungshaft-rechte/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://shalumov-partner.de/aktuelles/wirtschaftsstrafrecht-praevention/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/wirtschaftsstrafrecht-praevention/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/wirtschaftsstrafrecht-praevention/" />
@@ -58,6 +94,42 @@
     <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/wirtschaftsstrafrecht-praevention/" />
     <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/wirtschaftsstrafrecht-praevention/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/wirtschaftsstrafrecht-praevention/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shalumov-partner.de/aktuelles/gmbh-gruendung-fehler/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/gmbh-gruendung-fehler/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/gmbh-gruendung-fehler/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shalumov-partner.de/aktuelles/compliance-mittelstand/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/compliance-mittelstand/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/compliance-mittelstand/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shalumov-partner.de/aktuelles/dsgvo-bussgelder/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/dsgvo-bussgelder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/dsgvo-bussgelder/" />
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>

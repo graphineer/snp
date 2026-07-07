@@ -358,31 +358,37 @@
     tt.addEventListener("click", function () { smoothScrollTo(0, 600); });
   })();
 
-  /* News category filter — only on the /aktuelles/ portal page.
-     Every filterable element (featured lead, grid cards, sidebar rail items)
-     is baked with a data-category. Clicking a tab fades the non-matching ones
-     out (transition), hides them once the fade ends, and fades the matching
-     ones back in with a gentle per-item stagger. Runs regardless of the OS
-     reduce-motion flag (transitions aren't disabled by it — only native
-     smooth-scroll is), matching the rest of the site. */
+  /* News page — category filter + text search + "show more" (only /aktuelles/).
+     Every card is baked with data-category + data-search; changing the filter or
+     query fades non-matching cards out (transition), hides them once the fade
+     ends, and fades matching ones in with a gentle stagger. The grid shows a
+     window of STEP cards; "show more" grows it. The featured lead is always
+     shown when it matches (it's not part of the load-more window). Runs
+     regardless of the OS reduce-motion flag, like the rest of the site. */
   (function () {
     var page = document.querySelector(".news-page");
-    var filterBar = page && page.querySelector(".news-filter");
-    if (!page || !filterBar) return;
-    var tabs = Array.prototype.slice.call(filterBar.querySelectorAll(".news-tab"));
-    var items = Array.prototype.slice.call(page.querySelectorAll(".js-filter-item"));
-    var mainItems = Array.prototype.slice.call(page.querySelectorAll(".news-main .js-filter-item"));
+    var grid = document.getElementById("news-grid");
+    if (!page || !grid) return;
+    var tabs = Array.prototype.slice.call(page.querySelectorAll(".news-filter .news-tab"));
+    var searchInput = document.getElementById("news-search");
+    var loadMoreBtn = document.getElementById("news-loadmore");
     var emptyEl = document.getElementById("news-empty");
+    var featured = page.querySelector(".news-featured");
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".news-card"));
     var HIDE_MS = 470;
+    var STEP = 6;
+    var shownLimit = STEP;
+    var activeCat = "all";
+    var query = "";
 
     function show(el, i) {
       if (el._hideT) { clearTimeout(el._hideT); el._hideT = null; }
       el.hidden = false;
       el.classList.remove("no-anim"); // a fast-scroll reveal may have frozen its transition
       void el.offsetWidth;            // reflow so the fade-in actually transitions
-      el.style.transitionDelay = (i * (mobileMQ.matches ? 32 : 45)) + "ms";
+      el.style.transitionDelay = (i * (mobileMQ.matches ? 28 : 40)) + "ms";
       el.classList.remove("filtered-out");
-      el.classList.add("in");         // guarantee visible even if it was never scroll-revealed
+      el.classList.add("in");         // visible even if it was never scroll-revealed
     }
     function hide(el) {
       el.classList.remove("no-anim");
@@ -394,17 +400,31 @@
         el._hideT = null;
       }, HIDE_MS);
     }
-
-    function matches(el, cat) { return cat === "all" || el.getAttribute("data-category") === cat; }
-
-    function apply(cat) {
-      var shown = 0;
-      items.forEach(function (el) {
-        if (matches(el, cat)) { show(el, shown); shown++; } else { hide(el); }
-      });
-      // The empty note only reflects the main column (featured + grid).
-      if (emptyEl) emptyEl.hidden = mainItems.some(function (el) { return matches(el, cat); });
+    function matches(el) {
+      var cat = el.getAttribute("data-category") || "";
+      if (activeCat !== "all" && cat !== activeCat) return false;
+      if (query && (el.getAttribute("data-search") || "").indexOf(query) === -1) return false;
+      return true;
     }
+
+    function recompute() {
+      var vis = 0;
+      var featuredMatch = !!featured && matches(featured);
+      if (featured) { featuredMatch ? show(featured, vis++) : hide(featured); }
+      var matched = cards.filter(matches);
+      cards.forEach(function (c) {
+        var mi = matched.indexOf(c);
+        if (mi !== -1 && mi < shownLimit) show(c, vis++);
+        else hide(c);
+      });
+      if (loadMoreBtn) loadMoreBtn.hidden = matched.length <= shownLimit;
+      if (emptyEl) emptyEl.hidden = featuredMatch || matched.length > 0;
+    }
+
+    // Initial window: reveal cards start invisible (.reveal), so hiding the
+    // tail beyond STEP causes no flash — they simply never fade in until asked.
+    cards.forEach(function (c, i) { if (i >= STEP) { c.hidden = true; c.classList.add("filtered-out"); } });
+    if (loadMoreBtn) loadMoreBtn.hidden = cards.length <= STEP;
 
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
@@ -413,9 +433,21 @@
           t.classList.toggle("is-active", on);
           t.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        apply(tab.getAttribute("data-filter"));
+        activeCat = tab.getAttribute("data-filter");
+        shownLimit = STEP;
+        recompute();
       });
     });
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        query = searchInput.value.trim().toLowerCase();
+        shownLimit = STEP;
+        recompute();
+      });
+    }
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", function () { shownLimit += STEP; recompute(); });
+    }
   })();
 
   runScroll();

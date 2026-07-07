@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Beiträge für 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen (am einfachsten über admin.html). Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'category' verweist auf eine id aus 'categories'. Nach jeder Änderung: npm run build ausführen und committen/pushen.",
+  "_hinweis": "Beiträge für 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen (am einfachsten über admin.html). Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'category' verweist auf eine id aus 'categories'. Ohne 'image' bekommt der Beitrag eine dezente Kategorie-Kachel. Nach jeder Änderung: npm run build ausführen und committen/pushen.",
   "categories": [
     { "id": "kanzlei", "label": { "de": "Kanzlei", "en": "Firm", "ru": "Бюро", "ua": "Бюро", "bg": "Кантора", "mk": "Канцеларија" } },
     { "id": "strafrecht", "label": { "de": "Strafrecht", "en": "Criminal Law", "ru": "Уголовное право", "ua": "Кримінальне право", "bg": "Наказателно право", "mk": "Казнено право" } },
@@ -28,6 +28,48 @@
       }
     },
     {
+      "id": "team-waechst",
+      "date": "2026-06-10",
+      "category": "kanzlei",
+      "image": "",
+      "title": {
+        "de": "Shalumov & Partner wächst: Verstärkung im Team",
+        "en": "Shalumov & Partner is growing: new strength in the team",
+        "ru": "Shalumov & Partner растёт: усиление команды"
+      },
+      "excerpt": {
+        "de": "Unsere Kanzlei wächst weiter — mit zusätzlicher Expertise im Wirtschafts- und Immobilienrecht für eine noch breitere Beratung.",
+        "en": "Our firm continues to grow — with added expertise in commercial and real-estate law for even broader advice.",
+        "ru": "Наше бюро продолжает расти — с дополнительной экспертизой в хозяйственном и имущественном праве для ещё более широкого спектра консультаций."
+      },
+      "body": {
+        "de": "Wir freuen uns, unser Team weiter zu verstärken. Mit zusätzlicher Erfahrung im Wirtschafts-, Handels- und Immobilienrecht können wir Mandantinnen und Mandanten noch umfassender und interdisziplinär beraten.\n\nFür Sie bedeutet das kürzere Wege, gebündelte Kompetenz und eine Beratung, die juristische Präzision mit wirtschaftlichem Verständnis verbindet — von der ersten Einschätzung bis zur Umsetzung.",
+        "en": "We are pleased to further strengthen our team. With additional experience in commercial, corporate and real-estate law, we can advise our clients even more comprehensively and across disciplines.\n\nFor you this means shorter routes, bundled expertise and advice that combines legal precision with commercial understanding — from the first assessment to implementation.",
+        "ru": "Мы рады усилить нашу команду. Благодаря дополнительному опыту в хозяйственном, торговом и имущественном праве мы можем консультировать доверителей ещё более комплексно и междисциплинарно.\n\nДля вас это означает более короткие пути, объединённую компетенцию и консультацию, сочетающую юридическую точность с экономическим пониманием — от первой оценки до реализации."
+      }
+    },
+    {
+      "id": "selbstanzeige-steuerhinterziehung",
+      "date": "2026-06-05",
+      "category": "strafrecht",
+      "image": "",
+      "title": {
+        "de": "Selbstanzeige bei Steuerhinterziehung: Chancen und Fallstricke",
+        "en": "Voluntary disclosure in tax evasion: opportunities and pitfalls",
+        "ru": "Добровольное заявление при уклонении от налогов: возможности и риски"
+      },
+      "excerpt": {
+        "de": "Eine wirksame Selbstanzeige kann Straffreiheit bringen — aber nur, wenn sie rechtzeitig und vollständig ist. Fehler dabei sind teuer.",
+        "en": "An effective voluntary disclosure can bring immunity from prosecution — but only if it is timely and complete. Mistakes here are costly.",
+        "ru": "Своевременное и полное добровольное заявление может освободить от наказания — но ошибки обходятся дорого."
+      },
+      "body": {
+        "de": "Die strafbefreiende Selbstanzeige ist ein wirksames, aber anspruchsvolles Instrument. Sie wirkt nur, wenn sie rechtzeitig — also vor Entdeckung der Tat — und inhaltlich vollständig erfolgt. Bereits kleine Lücken können die Straffreiheit gefährden.\n\nEntscheidend ist eine sorgfältige Aufarbeitung aller relevanten Zeiträume und Sachverhalte, bevor die Anzeige eingereicht wird. Lassen Sie sich frühzeitig beraten — der Zeitpunkt ist oft wichtiger als jedes Detail. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "The voluntary disclosure that leads to immunity is an effective but demanding instrument. It only works if it is made in time — before the offence is discovered — and is complete in substance. Even small gaps can jeopardise immunity.\n\nWhat matters is a careful review of all relevant periods and facts before the disclosure is filed. Seek advice early — timing is often more important than any single detail. This article does not replace individual legal advice.",
+        "ru": "Добровольное заявление, освобождающее от наказания, — действенный, но сложный инструмент. Оно работает лишь тогда, когда подано вовремя — до раскрытия деяния — и является полным по содержанию. Даже небольшие пробелы могут поставить освобождение под угрозу.\n\nРешающее значение имеет тщательная проработка всех значимых периодов и обстоятельств до подачи заявления. Обратитесь за консультацией заранее — момент часто важнее любой детали. Этот материал не заменяет индивидуальную юридическую консультацию."
+      }
+    },
+    {
       "id": "hausdurchsuchung-rechte",
       "date": "2026-05-12",
       "category": "strafrecht",
@@ -49,6 +91,27 @@
       }
     },
     {
+      "id": "untersuchungshaft-rechte",
+      "date": "2026-04-28",
+      "category": "strafrecht",
+      "image": "",
+      "title": {
+        "de": "Untersuchungshaft: Was jetzt zählt",
+        "en": "Pre-trial detention: what matters now",
+        "ru": "Заключение под стражу: что важно сейчас"
+      },
+      "excerpt": {
+        "de": "Bei Untersuchungshaft zählt jede Stunde. Eine frühzeitige Verteidigung kann über Haftfortdauer oder Freilassung entscheiden.",
+        "en": "In pre-trial detention every hour counts. Early defence can decide between continued custody and release.",
+        "ru": "При заключении под стражу важен каждый час. Ранняя защита может решить вопрос о продлении ареста или освобождении."
+      },
+      "body": {
+        "de": "Ordnet ein Gericht Untersuchungshaft an, geht es meist um Fluchtgefahr, Verdunkelungsgefahr oder Wiederholungsgefahr. Gegen den Haftbefehl bestehen Rechtsmittel — etwa die Haftprüfung und die Haftbeschwerde —, die schnell und gut vorbereitet ergriffen werden sollten.\n\nEine frühzeitig ansetzende Verteidigung prüft die Haftgründe, arbeitet auf Haftverschonung hin und begleitet Beschuldigte in einer psychisch belastenden Situation. Je früher ein Verteidiger eingebunden ist, desto größer der Handlungsspielraum. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "When a court orders pre-trial detention, it is usually about the risk of flight, of tampering with evidence, or of reoffending. There are remedies against the arrest warrant — such as a review of detention and an appeal — which should be pursued quickly and well prepared.\n\nA defence that starts early examines the grounds for detention, works towards suspension of the warrant and supports the accused in a psychologically demanding situation. The earlier a defence lawyer is involved, the greater the room to act. This article does not replace individual legal advice.",
+        "ru": "Когда суд назначает заключение под стражу, речь обычно идёт о риске побега, сокрытия доказательств или повторного преступления. Против постановления об аресте существуют средства защиты — проверка ареста и жалоба, — которые следует использовать быстро и подготовленно.\n\nЗащита, начатая рано, проверяет основания ареста, добивается его смягчения и поддерживает обвиняемого в психологически тяжёлой ситуации. Чем раньше подключён защитник, тем больше возможностей для действий. Этот материал не заменяет индивидуальную юридическую консультацию."
+      }
+    },
+    {
       "id": "wirtschaftsstrafrecht-praevention",
       "date": "2026-04-03",
       "category": "wirtschaftsrecht",
@@ -67,6 +130,69 @@
         "de": "Ermittlungsverfahren im Wirtschaftsstrafrecht entstehen selten aus dem Nichts. Häufig liegen die Ursachen in unklaren Zuständigkeiten, unzureichender Dokumentation oder fehlenden internen Kontrollen.\n\nEine vorausschauende Beratung setzt dort an, wo Risiken entstehen: bei Verträgen, Zahlungsflüssen und der Rolle von Geschäftsführung und Führungskräften. Eine frühzeitige, wirtschaftlich durchdachte Strategie schützt nicht nur vor strafrechtlichen Folgen, sondern auch vor wirtschaftlichem Schaden.\n\nSprechen Sie uns an, bevor aus einer Unklarheit ein Verfahren wird.",
         "en": "Investigations in business criminal law rarely arise from nowhere. The causes often lie in unclear responsibilities, insufficient documentation or missing internal controls.\n\nForward-looking advice starts where risks arise: in contracts, payment flows and the role of management and executives. An early, commercially sound strategy protects not only against criminal consequences but also against economic damage.\n\nTalk to us before an ambiguity turns into proceedings.",
         "ru": "Расследования в сфере экономическо-уголовного права редко возникают на пустом месте. Причины часто кроются в нечётком распределении обязанностей, недостаточной документации или отсутствии внутреннего контроля.\n\nДальновидное консультирование начинается там, где возникают риски: в договорах, денежных потоках и роли руководства и менеджмента. Ранняя, экономически продуманная стратегия защищает не только от уголовных последствий, но и от экономического ущерба.\n\nОбратитесь к нам, прежде чем неясность превратится в разбирательство."
+      }
+    },
+    {
+      "id": "gmbh-gruendung-fehler",
+      "date": "2026-03-15",
+      "category": "wirtschaftsrecht",
+      "image": "",
+      "title": {
+        "de": "GmbH-Gründung: die häufigsten Fehler",
+        "en": "Founding a GmbH: the most common mistakes",
+        "ru": "Создание GmbH: самые частые ошибки"
+      },
+      "excerpt": {
+        "de": "Vom Gesellschaftsvertrag bis zur Haftung: Wer bei der Gründung sorgfältig ist, spart später Zeit, Geld und Streit.",
+        "en": "From the articles of association to liability: careful founding saves time, money and disputes later.",
+        "ru": "От устава до ответственности: тщательность при создании экономит время, деньги и споры в будущем."
+      },
+      "body": {
+        "de": "Viele Streitigkeiten unter Gesellschaftern lassen sich schon bei der Gründung vermeiden. Ein durchdachter Gesellschaftsvertrag regelt Stimmrechte, Gewinnverteilung, Nachfolge und den Ausstieg von Gesellschaftern — bevor daraus Konflikte werden.\n\nEbenso wichtig sind die saubere Erbringung der Stammeinlage, klare Geschäftsführerpflichten und der Blick auf mögliche Haftungsrisiken. Eine vorausschauende Gestaltung schafft von Anfang an eine belastbare Grundlage. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "Many disputes between shareholders can be avoided at the founding stage. A well-considered set of articles governs voting rights, profit distribution, succession and the exit of shareholders — before they turn into conflicts.\n\nEqually important are the proper contribution of share capital, clear directors' duties and an eye on possible liability risks. Forward-looking drafting creates a solid basis from the outset. This article does not replace individual legal advice.",
+        "ru": "Многих споров между участниками можно избежать уже на этапе создания. Продуманный устав регулирует право голоса, распределение прибыли, преемственность и выход участников — прежде чем это станет конфликтом.\n\nСтоль же важны надлежащее внесение уставного капитала, чёткие обязанности директора и внимание к возможным рискам ответственности. Дальновидное оформление создаёт прочную основу с самого начала. Этот материал не заменяет индивидуальную юридическую консультацию."
+      }
+    },
+    {
+      "id": "compliance-mittelstand",
+      "date": "2026-02-20",
+      "category": "wirtschaftsrecht",
+      "image": "",
+      "title": {
+        "de": "Compliance im Mittelstand: schlank und wirksam",
+        "en": "Compliance for SMEs: lean and effective",
+        "ru": "Комплаенс для среднего бизнеса: компактно и эффективно"
+      },
+      "excerpt": {
+        "de": "Compliance muss nicht bürokratisch sein. Schon wenige klare Regeln senken Haftungsrisiken für Geschäftsführung und Unternehmen spürbar.",
+        "en": "Compliance need not be bureaucratic. A few clear rules noticeably reduce liability risks for management and company.",
+        "ru": "Комплаенс не обязан быть бюрократией. Несколько чётких правил заметно снижают риски ответственности для руководства и компании."
+      },
+      "body": {
+        "de": "Gerade im Mittelstand wird Compliance oft als Bürokratie missverstanden. Dabei genügen häufig wenige, klar dokumentierte Prozesse, um Haftungsrisiken für Geschäftsführung und Unternehmen deutlich zu senken.\n\nSinnvoll sind klare Zuständigkeiten, nachvollziehbare Freigaben und eine kurze, praxistaugliche Richtlinie statt dicker Handbücher. So wird Compliance zum Wettbewerbsvorteil, nicht zur Last. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "In SMEs in particular, compliance is often misunderstood as bureaucracy. Yet a few clearly documented processes are often enough to significantly reduce liability risks for management and the company.\n\nClear responsibilities, traceable approvals and a short, practical policy instead of thick manuals make sense. This turns compliance into a competitive advantage rather than a burden. This article does not replace individual legal advice.",
+        "ru": "Особенно в среднем бизнесе комплаенс часто ошибочно воспринимают как бюрократию. Между тем нередко достаточно нескольких чётко задокументированных процессов, чтобы существенно снизить риски ответственности для руководства и компании.\n\nРазумны понятные зоны ответственности, прослеживаемые согласования и короткий практичный регламент вместо толстых руководств. Так комплаенс становится конкурентным преимуществом, а не бременем. Этот материал не заменяет индивидуальную юридическую консультацию."
+      }
+    },
+    {
+      "id": "dsgvo-bussgelder",
+      "date": "2026-01-30",
+      "category": "wirtschaftsrecht",
+      "image": "",
+      "title": {
+        "de": "DSGVO-Bußgelder vermeiden: die Basics",
+        "en": "Avoiding GDPR fines: the basics",
+        "ru": "Как избежать штрафов по GDPR: основы"
+      },
+      "excerpt": {
+        "de": "Datenschutz ist Chefsache. Mit klaren Prozessen und Dokumentation lassen sich empfindliche Bußgelder von vornherein vermeiden.",
+        "en": "Data protection is a management matter. Clear processes and documentation help avoid heavy fines from the outset.",
+        "ru": "Защита данных — дело руководства. Чёткие процессы и документация помогают избежать серьёзных штрафов заранее."
+      },
+      "body": {
+        "de": "Bußgelder nach der DSGVO treffen längst nicht mehr nur Großkonzerne. Auch kleine und mittlere Unternehmen geraten in den Fokus, wenn Grundlagen fehlen — etwa ein Verzeichnis der Verarbeitungstätigkeiten, Auftragsverarbeitungsverträge oder eine saubere Datenschutzerklärung.\n\nWer Verantwortlichkeiten festlegt, Prozesse dokumentiert und auf Betroffenenrechte vorbereitet ist, reduziert das Risiko erheblich. Datenschutz ist dabei kein Projekt, sondern eine Daueraufgabe. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
+        "en": "Fines under the GDPR no longer affect only large corporations. Small and medium-sized companies also come into focus when the basics are missing — such as a record of processing activities, data-processing agreements or a proper privacy notice.\n\nThose who define responsibilities, document processes and are prepared for data-subject rights considerably reduce the risk. Data protection is not a project but an ongoing task. This article does not replace individual legal advice.",
+        "ru": "Штрафы по GDPR давно касаются не только крупных корпораций. В поле зрения попадают и малые и средние компании, если отсутствуют основы — например, реестр операций обработки, договоры об обработке по поручению или корректная политика конфиденциальности.\n\nТот, кто определяет ответственность, документирует процессы и готов к правам субъектов данных, существенно снижает риск. Защита данных — это не проект, а постоянная задача. Этот материал не заменяет индивидуальную юридическую консультацию."
       }
     }
   ]
