@@ -369,8 +369,14 @@
     var page = document.querySelector(".news-page");
     var grid = document.getElementById("news-grid");
     if (!page || !grid) return;
-    var tabs = Array.prototype.slice.call(page.querySelectorAll(".news-filter .news-tab"));
+    var catSelect = document.getElementById("news-cat");
+    var fromInput = document.getElementById("news-from");
+    var toInput = document.getElementById("news-to");
     var searchInput = document.getElementById("news-search");
+    var resetBtn = document.getElementById("news-reset");
+    var filterBox = document.getElementById("news-filterbox");
+    var filterTrigger = document.getElementById("news-filter-trigger");
+    var filterCount = document.getElementById("news-filter-count");
     var loadMoreBtn = document.getElementById("news-loadmore");
     var emptyEl = document.getElementById("news-empty");
     var featured = page.querySelector(".news-featured");
@@ -378,8 +384,6 @@
     var HIDE_MS = 470;
     var STEP = 6;
     var shownLimit = STEP;
-    var activeCat = "all";
-    var query = "";
 
     function show(el, i) {
       if (el._hideT) { clearTimeout(el._hideT); el._hideT = null; }
@@ -400,10 +404,21 @@
         el._hideT = null;
       }, HIDE_MS);
     }
+
+    function cat() { return catSelect ? catSelect.value : "all"; }
+    function query() { return searchInput ? searchInput.value.trim().toLowerCase() : ""; }
+    function from() { return fromInput ? fromInput.value : ""; } // ISO "YYYY-MM-DD" or ""
+    function to() { return toInput ? toInput.value : ""; }
+    function anyFilter() { return cat() !== "all" || !!query() || !!from() || !!to(); }
+
+    // ISO date strings compare correctly with < / > lexicographically.
     function matches(el) {
-      var cat = el.getAttribute("data-category") || "";
-      if (activeCat !== "all" && cat !== activeCat) return false;
-      if (query && (el.getAttribute("data-search") || "").indexOf(query) === -1) return false;
+      var c = cat();
+      if (c !== "all" && (el.getAttribute("data-category") || "") !== c) return false;
+      var q = query();
+      if (q && (el.getAttribute("data-search") || "").indexOf(q) === -1) return false;
+      var d = el.getAttribute("data-date") || "";
+      if (d) { var f = from(), t = to(); if (f && d < f) return false; if (t && d > t) return false; }
       return true;
     }
 
@@ -419,6 +434,26 @@
       });
       if (loadMoreBtn) loadMoreBtn.hidden = matched.length <= shownLimit;
       if (emptyEl) emptyEl.hidden = featuredMatch || matched.length > 0;
+      if (resetBtn) resetBtn.hidden = !anyFilter();
+      // Badge on the trigger: how many dropdown filters are set (search shows itself).
+      var n = (cat() !== "all" ? 1 : 0) + (from() ? 1 : 0) + (to() ? 1 : 0);
+      if (filterCount) { filterCount.textContent = String(n); filterCount.hidden = n === 0; }
+      if (filterTrigger) filterTrigger.classList.toggle("has-filters", n > 0);
+    }
+    function onFilterChange() { shownLimit = STEP; recompute(); }
+
+    /* Dropdown open/close — same pattern as the language dropdowns: toggle on
+       the trigger, close on outside click / Escape. Changing a value inside
+       does NOT close it, so a user can set category + both dates in one go. */
+    if (filterBox && filterTrigger) {
+      var closeMenu = function () { filterBox.classList.remove("open"); filterTrigger.setAttribute("aria-expanded", "false"); };
+      filterTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = filterBox.classList.toggle("open");
+        filterTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function (e) { if (!filterBox.contains(e.target)) closeMenu(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
     }
 
     // Initial window: reveal cards start invisible (.reveal), so hiding the
@@ -426,28 +461,18 @@
     cards.forEach(function (c, i) { if (i >= STEP) { c.hidden = true; c.classList.add("filtered-out"); } });
     if (loadMoreBtn) loadMoreBtn.hidden = cards.length <= STEP;
 
-    tabs.forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        tabs.forEach(function (t) {
-          var on = t === tab;
-          t.classList.toggle("is-active", on);
-          t.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        activeCat = tab.getAttribute("data-filter");
-        shownLimit = STEP;
-        recompute();
-      });
+    if (catSelect) catSelect.addEventListener("change", onFilterChange);
+    if (fromInput) fromInput.addEventListener("change", onFilterChange);
+    if (toInput) toInput.addEventListener("change", onFilterChange);
+    if (searchInput) searchInput.addEventListener("input", onFilterChange);
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      if (catSelect) catSelect.value = "all";
+      if (fromInput) fromInput.value = "";
+      if (toInput) toInput.value = "";
+      if (searchInput) searchInput.value = "";
+      onFilterChange();
     });
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        query = searchInput.value.trim().toLowerCase();
-        shownLimit = STEP;
-        recompute();
-      });
-    }
-    if (loadMoreBtn) {
-      loadMoreBtn.addEventListener("click", function () { shownLimit += STEP; recompute(); });
-    }
+    if (loadMoreBtn) loadMoreBtn.addEventListener("click", function () { shownLimit += STEP; recompute(); });
   })();
 
   runScroll();

@@ -94,5 +94,10 @@
   "news.empty2": "У цій категорії поки немає публікацій.",
   "news.latest": "Найновіше",
   "news.search": "Пошук публікацій",
-  "news.loadMore": "Показати ще"
+  "news.loadMore": "Показати ще",
+  "news.category": "Категорія",
+  "news.from": "Від",
+  "news.to": "До",
+  "news.reset": "Скинути",
+  "news.filter": "Фільтр"
 }

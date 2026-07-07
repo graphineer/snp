@@ -94,5 +94,10 @@
   "news.empty2": "В тази категория все още няма публикации.",
   "news.latest": "Най-нови",
   "news.search": "Търсене на публикации",
-  "news.loadMore": "Покажи още"
+  "news.loadMore": "Покажи още",
+  "news.category": "Категория",
+  "news.from": "От",
+  "news.to": "До",
+  "news.reset": "Нулиране",
+  "news.filter": "Филтър"
 }

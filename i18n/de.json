@@ -94,5 +94,10 @@
   "news.empty2": "In dieser Kategorie sind derzeit keine Beiträge vorhanden.",
   "news.latest": "Neueste",
   "news.search": "Beiträge durchsuchen",
-  "news.loadMore": "Mehr anzeigen"
+  "news.loadMore": "Mehr anzeigen",
+  "news.category": "Kategorie",
+  "news.from": "Von",
+  "news.to": "Bis",
+  "news.reset": "Zurücksetzen",
+  "news.filter": "Filter"
 }

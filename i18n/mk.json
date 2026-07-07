@@ -94,5 +94,10 @@
   "news.empty2": "Во оваа категорија сè уште нема објави.",
   "news.latest": "Најново",
   "news.search": "Пребарување објави",
-  "news.loadMore": "Прикажи повеќе"
+  "news.loadMore": "Прикажи повеќе",
+  "news.category": "Категорија",
+  "news.from": "Од",
+  "news.to": "До",
+  "news.reset": "Ресетирај",
+  "news.filter": "Филтер"
 }

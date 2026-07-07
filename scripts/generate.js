@@ -359,21 +359,26 @@ function renderNewsListingPage(shell, lang, base, posts, categories) {
 
   const searchLabel = val(dict, base, "news.search");
   const loadMoreLabel = val(dict, base, "news.loadMore");
+  const categoryLabel = val(dict, base, "news.category");
+  const fromLabel = val(dict, base, "news.from");
+  const toLabel = val(dict, base, "news.to");
+  const resetLabel = val(dict, base, "news.reset");
 
-  // Filter tabs: "Alle" + one per defined category. Filter + search run over the
-  // whole page client-side; everything is baked, so it's fully crawlable and
-  // works with JS off (just unfiltered, all cards shown).
-  let tabs = '<button class="news-tab is-active" type="button" data-filter="all" aria-pressed="true" data-i18n="news.all">' + escapeHtml(allLabel) + "</button>";
+  // Category dropdown: "Alle" + one <option> per defined category. Filter +
+  // date range + search all run client-side; everything is baked, so it's
+  // fully crawlable and works with JS off (unfiltered, all cards shown).
+  let catOptions = '<option value="all">' + escapeHtml(allLabel) + "</option>";
   categories.forEach((cat) => {
-    tabs += '<button class="news-tab" type="button" data-filter="' + escapeAttr(cat.id) + '" aria-pressed="false">' + escapeHtml(pick(cat.label, lang)) + "</button>";
+    catOptions += '<option value="' + escapeAttr(cat.id) + '">' + escapeHtml(pick(cat.label, lang)) + "</option>";
   });
 
   const catOf = (post) => (post.category ? catLabelFor(categories, post.category, lang) : "");
   const hrefOf = (post) => pathFor(lang, "/aktuelles/" + post.id + "/");
   // Lowercased title+excerpt, baked onto each item so the client search can
-  // match without re-reading the DOM text.
+  // match without re-reading the DOM text; data-date drives the calendar range.
   const searchAttr = (post) =>
-    ' data-search="' + escapeAttr((pick(post.title, lang) + " " + pick(post.excerpt, lang)).toLowerCase()) + '"';
+    ' data-search="' + escapeAttr((pick(post.title, lang) + " " + pick(post.excerpt, lang)).toLowerCase()) + '"' +
+    ' data-date="' + escapeAttr(post.date || "") + '"';
   // Posts without a photo get a branded category tile instead of an empty box.
   const phMedia = (post, mediaCls) =>
     '<div class="' + mediaCls + " " + mediaCls + '--ph"><span class="news-ph-word" aria-hidden="true">' +
@@ -421,6 +426,36 @@ function renderNewsListingPage(shell, lang, base, posts, categories) {
   const featured = valid.length ? featuredHtml(valid[0]) : "";
   const gridCards = valid.slice(1).map((p, i) => "\n            " + cardHtml(p, i)).join("");
 
+  // Constrain the calendar to the actual post range (valid is newest-first).
+  const newest = valid.length ? valid[0].date || "" : "";
+  const oldest = valid.length ? valid[valid.length - 1].date || "" : "";
+  const dateBounds = (oldest ? ' min="' + escapeAttr(oldest) + '"' : "") + (newest ? ' max="' + escapeAttr(newest) + '"' : "");
+
+  const filterButtonLabel = val(dict, base, "news.filter");
+
+  // One "Filter" button; category + calendar range live inside its dropdown
+  // panel. A count badge on the trigger shows how many filters are active.
+  const filterControls =
+    '<div class="news-filterbox" id="news-filterbox">' +
+    '<button class="news-filter-trigger" id="news-filter-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="news-filter-menu">' +
+    '<svg class="news-filter-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>' +
+    '<span data-i18n="news.filter">' + escapeHtml(filterButtonLabel) + "</span>" +
+    '<span class="news-filter-count" id="news-filter-count" hidden aria-hidden="true"></span>' +
+    '<span class="news-filter-caret" aria-hidden="true"></span>' +
+    "</button>" +
+    '<div class="news-filter-menu" id="news-filter-menu" role="group" aria-label="' + escapeAttr(filterAria) + '" data-i18n-attr="aria-label:news.filterAria">' +
+    '<div class="news-field"><label class="news-field-label" for="news-cat" data-i18n="news.category">' + escapeHtml(categoryLabel) + "</label>" +
+    '<div class="news-select"><select id="news-cat" class="news-select-input">' + catOptions +
+    '</select><span class="news-select-caret" aria-hidden="true"></span></div></div>' +
+    '<div class="news-dates">' +
+    '<div class="news-field"><label class="news-field-label" for="news-from" data-i18n="news.from">' + escapeHtml(fromLabel) + "</label>" +
+    '<input type="date" id="news-from" class="news-date"' + dateBounds + "></div>" +
+    '<div class="news-field"><label class="news-field-label" for="news-to" data-i18n="news.to">' + escapeHtml(toLabel) + "</label>" +
+    '<input type="date" id="news-to" class="news-date"' + dateBounds + "></div>" +
+    "</div>" +
+    '<button type="button" class="news-reset" id="news-reset" hidden data-i18n="news.reset">' + escapeHtml(resetLabel) + "</button>" +
+    "</div></div>";
+
   const searchBox =
     '<div class="news-search">' +
     '<svg class="news-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>' +
@@ -439,7 +474,7 @@ function renderNewsListingPage(shell, lang, base, posts, categories) {
     '            <p class="section-sub" data-i18n="news.lead">' + escapeHtml(lead) + "</p>\n" +
     "          </div>\n" +
     '          <div class="news-toolbar reveal">\n' +
-    '            <div class="news-filter" role="group" aria-label="' + escapeAttr(filterAria) + '" data-i18n-attr="aria-label:news.filterAria">' + tabs + "</div>\n" +
+    "            " + filterControls + "\n" +
     "            " + searchBox + "\n" +
     "          </div>\n" +
     "          " + featured + "\n" +
