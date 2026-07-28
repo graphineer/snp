@@ -6,7 +6,7 @@
    ========================================================================= */
 (function () {
   "use strict";
-  var mobileMQ = window.matchMedia("(max-width: 860px)");
+  var mobileMQ = window.matchMedia("(max-width: 1120px)");
   function unit() { return mobileMQ.matches ? 55 : 90; }
 
   var scrollFns = [], ticking = false;
@@ -188,14 +188,207 @@
     scrollFns.push(check);
   })();
 
+  /* Review placeholders + future API loader.
+     The static HTML deliberately contains no copied ratings or testimonials.
+     When data-reviews-endpoint is set on [data-reviews-root], this loader calls:
+       GET <endpoint>?lang=de&rating=5&limit=3
+     The endpoint should be a same-origin server proxy; provider credentials
+     must never be exposed in this client file. Expected JSON:
+       {
+         "platforms": {
+           "google": { "score": 5, "count": 11 },
+           "anwalt": { "score": 5, "count": 8 }
+         },
+         "reviews": [{
+           "author": "...", "source": "Google", "rating": 5,
+           "text": "...", "languageLabel": "Original auf Deutsch",
+           "translated": false
+         }]
+       }
+     Only five-star entries are rendered. Text is inserted via textContent, and
+     translations must be labelled by the API instead of being presented as
+     originals. Without an endpoint the skeletons remain a quiet placeholder,
+     not an indefinitely announced loading state. */
+  (function () {
+    var root = document.querySelector("[data-reviews-root]");
+    if (!root) return;
+    var endpoint = (root.getAttribute("data-reviews-endpoint") || "").trim();
+    var list = root.querySelector("[data-review-list]");
+    var status = root.querySelector("[data-review-status]");
+    var announcement = root.querySelector("[data-review-announcement]");
+    if (!list) return;
+
+    function tr(key, fallback) {
+      var value = window.SP && typeof window.SP.t === "function" ? window.SP.t(key) : "";
+      return value && value !== key ? value : fallback;
+    }
+    function setState(state, busy) {
+      root.setAttribute("data-reviews-state", state);
+      list.setAttribute("aria-busy", busy ? "true" : "false");
+    }
+    function setStatus(key, fallback) {
+      var message = tr(key, fallback);
+      if (status) {
+        status.textContent = message;
+        status.setAttribute("data-i18n", key);
+      }
+      if (announcement) {
+        announcement.textContent = message;
+        announcement.setAttribute("data-i18n", key);
+      }
+    }
+    function empty(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+    function number(value, digits) {
+      var locale = window.SP && window.SP.locale ? window.SP.locale : document.documentElement.lang;
+      try {
+        return new Intl.NumberFormat(locale, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }).format(value);
+      } catch (e) {
+        return Number(value).toFixed(digits);
+      }
+    }
+    function renderPlatform(name, data) {
+      var host = root.querySelector('[data-review-platform="' + name + '"]');
+      if (!host || !data) return;
+      var score = Number(data.score);
+      var count = Number(data.count);
+      if (!isFinite(score) && !isFinite(count)) return;
+      empty(host);
+      host.removeAttribute("aria-hidden");
+      if (isFinite(score)) {
+        var scoreEl = document.createElement("span");
+        scoreEl.className = "review-score";
+        scoreEl.textContent = data.scoreLabel || (number(score, 1) + " / 5");
+        host.appendChild(scoreEl);
+      }
+      if (isFinite(count)) {
+        var countEl = document.createElement("span");
+        countEl.className = "review-platform-count";
+        countEl.textContent = data.countLabel || (number(count, 0) + " " + tr("reviews.countNoun", "Bewertungen"));
+        host.appendChild(countEl);
+      }
+    }
+    function reviewCard(review) {
+      var card = document.createElement("article");
+      card.className = "review-card";
+
+      var top = document.createElement("div");
+      top.className = "review-card-top";
+      var stars = document.createElement("span");
+      stars.className = "review-stars";
+      stars.setAttribute("aria-label", tr("reviews.starsAria", "5 von 5 Sternen"));
+      stars.textContent = "★★★★★";
+      var language = document.createElement("span");
+      language.className = "review-language";
+      language.textContent = review.languageLabel || (review.translated
+        ? tr("reviews.translationLabel", "Übersetzung")
+        : tr("reviews.originalLabel", "Original"));
+      top.appendChild(stars);
+      top.appendChild(language);
+
+      var quote = document.createElement("blockquote");
+      quote.textContent = review.text;
+      var author = document.createElement("p");
+      author.className = "review-author";
+      author.textContent = review.author || tr("reviews.anonymous", "Anonym");
+      if (review.source) {
+        var source = document.createElement("span");
+        source.textContent = " · " + review.source;
+        author.appendChild(source);
+      }
+
+      card.appendChild(top);
+      card.appendChild(quote);
+      card.appendChild(author);
+      return card;
+    }
+    function buildUrl() {
+      var url = new URL(endpoint, window.location.origin);
+      var lang = window.SP && window.SP.lang ? window.SP.lang : document.documentElement.lang;
+      url.searchParams.set("lang", lang);
+      url.searchParams.set("rating", "5");
+      url.searchParams.set("limit", "3");
+      return url.toString();
+    }
+    function loadReviews() {
+      if (!endpoint) {
+        setState("placeholder", false);
+        return;
+      }
+      setState("loading", true);
+      setStatus("reviews.loading", "Bewertungen werden geladen.");
+      fetch(buildUrl(), {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Reviews API returned " + response.status);
+          return response.json();
+        })
+        .then(function (payload) {
+          payload = payload || {};
+          var platforms = payload.platforms || {};
+          renderPlatform("google", platforms.google);
+          renderPlatform("anwalt", platforms.anwalt);
+          var reviews = Array.isArray(payload.reviews) ? payload.reviews.filter(function (review) {
+            return Number(review.rating) === 5 && typeof review.text === "string" && review.text.trim();
+          }).slice(0, 3) : [];
+
+          if (!reviews.length) {
+            setState("empty", false);
+            setStatus("reviews.empty", "Derzeit sind keine freigegebenen 5-Sterne-Bewertungen verfügbar.");
+            return;
+          }
+          empty(list);
+          reviews.forEach(function (review) { list.appendChild(reviewCard(review)); });
+          setState("ready", false);
+          setStatus("reviews.ready", "Verifizierte 5-Sterne-Bewertungen aus den angebundenen Profilen.");
+        })
+        .catch(function () {
+          setState("error", false);
+          setStatus("reviews.error", "Die Bewertungsprofile sind direkt über die Plattformkarten erreichbar.");
+        });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadReviews);
+    else loadReviews();
+  })();
+
   /* Mobile menu */
   (function () {
     var burger = document.getElementById("burger");
     if (!header || !burger) return;
+    var nav = header.querySelector(".nav");
+    var drawerMQ = window.matchMedia("(max-width: 1120px)");
+
+    function syncDrawerAccess(open) {
+      if (!nav) return;
+      if (drawerMQ.matches) {
+        nav.toggleAttribute("inert", !open);
+        nav.setAttribute("aria-hidden", open ? "false" : "true");
+      } else {
+        nav.removeAttribute("inert");
+        nav.removeAttribute("aria-hidden");
+      }
+    }
+
     function set(open) {
+      var wasOpen = header.classList.contains("menu-open");
+      if (!open && wasOpen && nav && nav.contains(document.activeElement)) burger.focus();
       header.classList.toggle("menu-open", open);
       burger.setAttribute("aria-expanded", open ? "true" : "false");
       document.body.classList.toggle("lock", open);
+      syncDrawerAccess(open);
+      if (open && nav) {
+        requestAnimationFrame(function () {
+          var firstLink = nav.querySelector(".nav-list a");
+          if (firstLink) firstLink.focus();
+        });
+      }
       if (!open) {
         var ld = document.getElementById("lang-drawer");
         var ldt = document.getElementById("lang-drawer-trigger");
@@ -207,8 +400,31 @@
     var backdrop = document.getElementById("nav-backdrop");
     if (backdrop) backdrop.addEventListener("click", function () { set(false); });
     document.querySelectorAll(".nav-list a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
-    window.matchMedia("(min-width: 861px)").addEventListener("change", function (ev) { if (ev.matches) set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        set(false);
+        return;
+      }
+      if (e.key !== "Tab" || !header.classList.contains("menu-open") || !nav) return;
+      var navFocus = Array.prototype.slice.call(nav.querySelectorAll("a[href], button:not([disabled])")).filter(function (el) {
+        return !el.closest("[inert]") && getComputedStyle(el).visibility !== "hidden";
+      });
+      if (!navFocus.length) return;
+      var first = navFocus[0];
+      var last = navFocus[navFocus.length - 1];
+      if (!e.shiftKey && document.activeElement === burger) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        burger.focus();
+      } else if (e.shiftKey && document.activeElement === burger) {
+        e.preventDefault();
+        last.focus();
+      }
+    });
+    drawerMQ.addEventListener("change", function () { set(false); });
+    syncDrawerAccess(false);
   })();
 
   /* Language dropdowns — desktop trigger (header) + drawer trigger (mobile menu) */
@@ -220,9 +436,23 @@
       var dd = document.getElementById(ddId);
       var tr = document.getElementById(trId);
       var cur = curId ? document.getElementById(curId) : null;
+      var menu = dd ? dd.querySelector("ul") : null;
       if (!dd || !tr) return;
-      function close() { dd.classList.remove("open"); tr.setAttribute("aria-expanded", "false"); }
-      function open() { dd.classList.add("open"); tr.setAttribute("aria-expanded", "true"); }
+      function syncMenu(opened) {
+        if (!menu) return;
+        menu.toggleAttribute("inert", !opened);
+        menu.setAttribute("aria-hidden", opened ? "false" : "true");
+      }
+      function close() {
+        dd.classList.remove("open");
+        tr.setAttribute("aria-expanded", "false");
+        syncMenu(false);
+      }
+      function open() {
+        dd.classList.add("open");
+        tr.setAttribute("aria-expanded", "true");
+        syncMenu(true);
+      }
       tr.addEventListener("click", function (e) {
         e.stopPropagation();
         if (dd.classList.contains("open")) close(); else open();
@@ -235,6 +465,7 @@
           cur.textContent = showFullName ? (LANG_NAMES[l] || LANG_NAMES.de) : (l || "de").toUpperCase();
         },
       });
+      syncMenu(false);
     }
 
     wire("lang", "lang-trigger", "lang-current", false);
