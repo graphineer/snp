@@ -34,6 +34,11 @@
     return window.SP && window.SP.pathFor ? window.SP.pathFor(lang(), rest) : rest;
   }
 
+  function assetUrl(path) {
+    if (!path || /^(?:[a-z]+:)?\/\//i.test(path) || path.charAt(0) === "/") return path;
+    return "/" + path.replace(/^\.?\//, "");
+  }
+
   function catLabel(id) {
     for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return pick(CATEGORIES[i].label);
     return "";
@@ -84,7 +89,7 @@
       var cat = post.category ? catLabel(post.category) : "";
       var html = "";
       if (post.image) {
-        html += '<img class="post-thumb" src="' + esc(post.image) + '" alt="" loading="lazy">';
+        html += '<img class="post-thumb" src="' + esc(assetUrl(post.image)) + '" alt="" loading="lazy">';
       } else {
         html += '<div class="post-thumb post-thumb--ph"><span class="news-ph-word">' + esc(cat || "§") + "</span></div>";
       }
@@ -151,7 +156,7 @@
     modal.querySelector('[data-field="title"]').textContent = pick(post.title);
     var img = modal.querySelector('[data-field="image"]');
     if (post.image) {
-      img.src = post.image; img.style.display = ""; img.alt = pick(post.title);
+      img.src = assetUrl(post.image); img.style.display = ""; img.alt = pick(post.title);
     } else {
       img.removeAttribute("src"); img.alt = ""; img.style.display = "none";
     }

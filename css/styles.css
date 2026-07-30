@@ -65,7 +65,8 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
   margin: 0;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
   font-optical-sizing: auto;
 }
 p { margin: 0 0 1rem; overflow-wrap: anywhere; }
@@ -294,13 +295,23 @@ p:last-child { margin-bottom: 0; }
 .section-head { max-width: 46ch; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .section-sub { color: var(--muted); font-size: 1.1rem; margin-top: 1rem; max-width: 52ch; }
 
-.lede { max-width: 30ch; margin-bottom: 2rem; }
+#fokus > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(21rem, 0.9fr);
+  align-items: end;
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+}
+.lede { max-width: 38rem; margin-bottom: 0; }
 .lede-text {
   font-family: var(--serif); font-weight: 400; font-size: clamp(1.3rem, 2.4vw, 1.85rem);
-  line-height: 1.45; color: var(--ink-2); max-width: 30ch; margin-left: auto;
-  margin-top: -6rem;
+  line-height: 1.45; color: var(--ink-2); max-width: 30ch; margin: 0;
 }
-@media (max-width: 860px) { .lede-text { margin-top: 0; max-width: none; } }
+#fokus .stats { grid-column: 1 / -1; width: 100%; }
+@media (max-width: 860px) {
+  #fokus > .wrap { display: block; }
+  .lede { margin-bottom: 2rem; }
+  .lede-text { max-width: 36ch; }
+}
 
 /* Stats */
 .stats {
@@ -1097,6 +1108,37 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--line); padding-bottom: 1.6rem; }
   .stat:nth-child(3), .stat:nth-child(4) { padding-top: 1.6rem; }
   .cards, .posts, .news-grid, .review-grid, .review-platforms { grid-template-columns: 1fr; }
+
+  /* Mobile content should read as a set of composed objects, not as one
+     uninterrupted wall stretching from gutter to gutter. Full bleed remains
+     reserved for the hero and the dark section backgrounds. */
+  .cards {
+    width: min(96%, 31rem); margin-inline: auto; gap: 0.9rem;
+    border: 0;
+  }
+  .card {
+    padding: 1.45rem 1.35rem; background: var(--bg);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 38px -36px rgba(20, 18, 22, 0.55);
+  }
+  .lawyer {
+    width: min(96%, 31rem); margin-inline: auto;
+    padding-block: clamp(2.2rem, 10vw, 3.4rem);
+  }
+  .lawyer-photo { width: min(88%, 19rem); }
+  .foreign-counsel,
+  .review-platforms,
+  .review-grid,
+  .posts,
+  .news-grid {
+    width: min(96%, 31rem); margin-inline: auto;
+  }
+  .review-platforms {
+    gap: 0.75rem; background: transparent; border: 0;
+  }
+  .review-platform { border: 1px solid var(--line-2); }
+  .review-grid { gap: 0.85rem; }
+  .review-card-skeleton { min-height: 10.75rem; padding: 1.35rem; }
   .foreign-counsel { grid-template-columns: 1fr; }
   .foreign-counsel-photo img { width: min(100%, 280px); height: auto; max-height: none; }
   .review-platform { grid-template-columns: auto minmax(0, 1fr); }
