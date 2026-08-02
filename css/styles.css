@@ -378,31 +378,50 @@ p:last-child { margin-bottom: 0; }
   display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   gap: clamp(2rem, 5vw, 5rem); align-items: stretch;
 }
+/* Base = light background (the /foreign-desk/ page). The dark homepage band
+   re-tints these below — hardcoding white here made the list invisible once
+   the block was reused outside .foreign-section. */
 .foreign-languages {
-  border-top: 1px solid rgba(255,255,255,0.22);
+  border-top: 1px solid var(--line-2);
   padding-top: clamp(1.8rem, 3vw, 2.5rem);
 }
 .foreign-label {
   margin-bottom: 1.3rem; font-size: 0.72rem; font-weight: 700;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-on-dark);
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep);
 }
 .language-list {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0; border-top: 1px solid rgba(255,255,255,0.14);
+  gap: 0; border-top: 1px solid var(--line);
 }
 .language-list span {
   position: relative; padding: 0.9rem 0.6rem 0.9rem 1.1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.14);
-  color: rgba(255,255,255,0.9); overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink); overflow-wrap: anywhere;
 }
+.lang-by {
+  display: block; font-style: normal; margin-top: 0.2rem;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+}
+.foreign-section .lang-by { color: rgba(255,255,255,0.5); }
 .language-list span::before {
   content: ""; position: absolute; left: 0; top: 1.55rem;
-  width: 6px; height: 6px; background: var(--accent-on-dark);
+  width: 6px; height: 6px; background: var(--accent);
 }
 .foreign-note {
-  color: rgba(255,255,255,0.58); font-size: 0.92rem; line-height: 1.65;
+  color: var(--muted); font-size: 0.92rem; line-height: 1.65;
   margin-top: 1.5rem; max-width: 44ch;
 }
+
+/* On the dark homepage band, flip to the light-on-dark palette */
+.foreign-section .foreign-languages { border-top-color: rgba(255,255,255,0.22); }
+.foreign-section .foreign-label { color: var(--accent-on-dark); }
+.foreign-section .language-list { border-top-color: rgba(255,255,255,0.14); }
+.foreign-section .language-list span {
+  border-bottom-color: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9);
+}
+.foreign-section .language-list span::before { background: var(--accent-on-dark); }
+.foreign-section .foreign-note { color: rgba(255,255,255,0.58); }
 .foreign-counsel {
   display: grid; grid-template-columns: minmax(170px, 0.7fr) minmax(0, 1.3fr);
   background: var(--paper); color: var(--ink); border-top: 4px solid var(--accent);

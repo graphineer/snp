@@ -11,6 +11,16 @@
     "profile": "",
     "body": { "de": "Kurzprofil auf Deutsch.", "en": "Short profile in English.", "ru": "Краткий профиль по-русски." }
   },
+  "_sprachen_hinweis": "ACHTUNG — zwei verschiedene Dinge: (1) die SPRACHEN DER WEBSITE (Umschalter oben rechts: DE/EN/RU/UA/BG/MK) und (2) die BERATUNGSSPRACHEN unten — also die Sprachen, in denen tatsächlich ein Anwalt der Kanzlei berät. Bisher wurde versehentlich Liste (1) als Beratungssprachen ausgegeben: Ukrainisch war gelistet, obwohl es derzeit niemand im Team spricht, während Portugiesisch und Spanisch (RA Zhdanov) fehlten. Die Liste unten bildet jetzt den tatsächlichen Stand ab. Sobald der ukrainische Of Counsel dabei ist: Eintrag 'Українська' ergänzen.",
+  "consultationLanguages": [
+    { "label": "Deutsch", "by": "Shalumov · Berov · Zhdanov" },
+    { "label": "English", "by": "Shalumov · Berov · Zhdanov" },
+    { "label": "Русский", "by": "Shalumov · Zhdanov" },
+    { "label": "Български", "by": "Berov" },
+    { "label": "Македонски", "by": "Berov" },
+    { "label": "Português", "by": "Zhdanov" },
+    { "label": "Español", "by": "Zhdanov" }
+  ],
   "desks": [
     {
       "id": "michael-zhdanov",

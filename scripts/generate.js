@@ -512,7 +512,7 @@ function generateNewsListingPages(shell, base) {
 }
 
 /* ---------- Foreign Desk page ( /foreign-desk/ ) ---------- */
-function renderForeignDeskPage(shell, lang, base, desks) {
+function renderForeignDeskPage(shell, lang, base, desks, consultationLanguages) {
   const dict = loadDict(lang);
   const htmlLang = HTML_LANG[lang];
   const subPath = "/foreign-desk/";
@@ -550,8 +550,13 @@ function renderForeignDeskPage(shell, lang, base, desks) {
     }) + "</script>"
   );
 
-  const SITE_LANGS = ["Deutsch", "English", "Русский", "Українська", "Български", "Македонски"];
-  const langChips = SITE_LANGS.map((l) => '<span role="listitem">' + escapeHtml(l) + "</span>").join("");
+  // Beratungssprachen come from content/foreign-desk.json — these are the
+  // languages a lawyer actually advises in, NOT the languages the website UI
+  // is translated into (those two were conflated before).
+  const langChips = consultationLanguages
+    .map((l) => '<span role="listitem">' + escapeHtml(l.label || l) +
+      (l.by ? '<em class="lang-by">' + escapeHtml(l.by) + "</em>" : "") + "</span>")
+    .join("");
 
   const deskCards = desks.map((d, i) => {
     const media = d.image
@@ -611,9 +616,10 @@ function generateForeignDeskPages(shell, base) {
   if (!fs.existsSync(p)) { log("\nNo content/foreign-desk.json — skipping Foreign Desk pages."); return false; }
   const data = readJson(p);
   const desks = (data && data.desks) || [];
+  const consultationLanguages = (data && data.consultationLanguages) || [];
   log("\nForeign Desk page (" + ALL_LANGS.length + " languages, " + desks.length + " contact(s)):");
   ALL_LANGS.forEach((lang) => {
-    const html = renderForeignDeskPage(shell, lang, base, desks);
+    const html = renderForeignDeskPage(shell, lang, base, desks, consultationLanguages);
     const rel = (lang === "de" ? "" : lang + path.sep) + path.join("foreign-desk", "index.html");
     writeFile(rel, html);
   });
