@@ -90,27 +90,40 @@
      the headline into separately animated fragments mid-word. Only the plain
      ASCII "i" is touched: the overlay geometry is measured from Fraunces, and
      accented variants (í, ï) carry a mark of their own. */
-  function markTittles(root) {
+  function wrapChar(root, ch, cls) {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     var nodes = [], n;
     while ((n = walker.nextNode())) {
-      if (n.nodeValue.indexOf("i") !== -1 &&
-          !(n.parentNode.classList && n.parentNode.classList.contains("brand-i"))) nodes.push(n);
+      if (n.nodeValue.indexOf(ch) !== -1 &&
+          !(n.parentNode.classList && n.parentNode.classList.contains(cls))) nodes.push(n);
     }
     nodes.forEach(function (node) {
       var frag = document.createDocumentFragment();
-      node.nodeValue.split("i").forEach(function (part, idx) {
+      node.nodeValue.split(ch).forEach(function (part, idx) {
         if (idx) {
-          var dot = document.createElement("span");
-          dot.className = "brand-i";
-          dot.textContent = "i";
-          frag.appendChild(dot);
+          var mark = document.createElement("span");
+          mark.className = cls;
+          mark.textContent = ch;
+          frag.appendChild(mark);
         }
         if (part) frag.appendChild(document.createTextNode(part));
       });
       node.parentNode.replaceChild(frag, node);
     });
   }
+  function markTittles(root) { wrapChar(root, "i", "brand-i"); }
+
+  /* The middots that separate practice areas, roles and languages carry the
+     brand red as well — same mark, smaller job. Re-run after a language
+     change, because i18n.js resets those elements to plain text. */
+  var SEP_SELECTOR = ".lawyer-role, .desk-role, .stat-l, .lang-by";
+  function markSeparators() {
+    Array.prototype.forEach.call(document.querySelectorAll(SEP_SELECTOR), function (el) {
+      wrapChar(el, "·", "brand-sep");
+    });
+  }
+  markSeparators();
+  document.addEventListener("sp:languagechange", markSeparators);
   function splitHeadline(el) {
     if (el.querySelector(".word")) return; // already split — avoid double-wrapping
     var frag = wrapWords(el);

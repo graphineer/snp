@@ -124,6 +124,14 @@ p:last-child { margin-bottom: 0; }
 }
 /* Italic Fraunces shifts the tittle right, over the slanted stem. */
 em .brand-i::after { left: 0.145em; }
+
+/* The middots between practice areas, roles and languages are the same mark
+   at text size — slightly bolder so the small glyph keeps its weight. */
+.brand-sep { color: var(--accent); font-weight: 700; }
+/* The language list colours its own spans, so the separators need to outrank
+   those rules rather than merely follow them. */
+.language-list .brand-sep { color: var(--accent); }
+.foreign-section .language-list .brand-sep { color: var(--accent-on-dark); }
 /* On the dark bands the deep red disappears into the background — the same
    lightened accent the rest of the site uses on dark keeps it legible. */
 .hero-title .brand-i::after,
