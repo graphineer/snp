@@ -460,7 +460,7 @@ p:last-child { margin-bottom: 0; }
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0; border-top: 1px solid var(--line);
 }
-.language-list span {
+.language-list > span {
   position: relative; padding: 0.9rem 0.6rem 0.9rem 1.1rem;
   border-bottom: 1px solid var(--line);
   color: var(--ink); overflow-wrap: anywhere;
@@ -471,7 +471,7 @@ p:last-child { margin-bottom: 0; }
   text-transform: uppercase; color: var(--muted);
 }
 .foreign-section .lang-by { color: rgba(255,255,255,0.5); }
-.language-list span::before {
+.language-list > span::before {
   content: ""; position: absolute; left: 0; top: 1.5rem;
   width: var(--brand-mark); height: var(--brand-mark); background: var(--accent);
 }
@@ -484,10 +484,10 @@ p:last-child { margin-bottom: 0; }
 .foreign-section .foreign-languages { border-top-color: rgba(255,255,255,0.22); }
 .foreign-section .foreign-label { color: var(--accent-on-dark); }
 .foreign-section .language-list { border-top-color: rgba(255,255,255,0.14); }
-.foreign-section .language-list span {
+.foreign-section .language-list > span {
   border-bottom-color: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9);
 }
-.foreign-section .language-list span::before { background: var(--accent-on-dark); }
+.foreign-section .language-list > span::before { background: var(--accent-on-dark); }
 .foreign-section .foreign-note { color: rgba(255,255,255,0.58); }
 
 /* Now that this band is itself burgundy, the mid-tone accent used on the
@@ -496,7 +496,7 @@ p:last-child { margin-bottom: 0; }
    caption 5.1:1. */
 .foreign-section .eyebrow::before,
 .foreign-section .foreign-label::before,
-.foreign-section .language-list span::before { background: var(--accent-tint); }
+.foreign-section .language-list > span::before { background: var(--accent-tint); }
 .foreign-section .foreign-label { color: var(--accent-tint); }
 .foreign-section .language-list .brand-sep,
 .foreign-section .brand-i::after { color: var(--accent-tint); }
@@ -674,16 +674,18 @@ p:last-child { margin-bottom: 0; }
 }
 .post-cell {
   display: flex; flex-direction: column; background: var(--bg);
-  border: 1px solid var(--line); padding: 0; cursor: pointer;
+  border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 0; cursor: pointer;
   transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
 .section-alt .post-cell { background: var(--bg); }
-.post-cell:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.3); }
+.post-cell:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.3); }
 .post-thumb {
   width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center;
   filter: grayscale(0.12); transition: filter 0.5s ease;
 }
-.post-thumb--ph { display: grid; place-items: center; background: var(--accent-wash); border-bottom: 1px solid rgba(151, 46, 73, 0.14); }
+/* A post without a picture gets a filled brand panel instead of the washed
+   pink one — it was so pale that the category read as a printing fault. */
+.post-thumb--ph { display: grid; place-items: center; background: var(--accent); border-bottom: 0; }
 .post-cell:hover .post-thumb { filter: grayscale(0); }
 .post-cell > :not(.post-thumb) { margin-inline: clamp(1.3rem, 2vw, 1.8rem); }
 .post-date {
@@ -850,8 +852,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .post-meta .post-date { margin: 0; }
 .post-cat {
   font-family: var(--sans); font-size: 0.66rem; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-deep);
-  background: var(--accent-wash); padding: 0.28rem 0.55rem;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+  background: var(--accent); padding: 0.28rem 0.55rem;
 }
 .news-more { margin-top: clamp(2.2rem, 4vw, 3.2rem); text-align: center; }
 
@@ -1066,17 +1068,17 @@ a.contact-line:hover::after { transform: scaleX(1); }
 
 /* Branded tile for posts without a photo — the category word on the accent wash */
 .news-card-media--ph, .news-featured-media--ph {
-  display: grid; place-items: center; background: var(--accent-wash);
-  border-bottom: 1px solid rgba(151, 46, 73, 0.14);
+  display: grid; place-items: center; background: var(--accent);
+  border-bottom: 0;
 }
 .news-card-media--ph { aspect-ratio: 16 / 10; }
-.news-featured-media--ph { min-height: 260px; border-bottom: 0; border-right: 1px solid rgba(151, 46, 73, 0.14); }
+.news-featured-media--ph { min-height: 260px; border-right: 0; }
 .news-ph-word {
-  font-family: var(--serif); font-weight: 500; color: var(--accent);
-  opacity: 0.3; line-height: 1.05; text-align: center; padding: 1rem;
+  font-family: var(--serif); font-weight: 500; color: rgba(255,255,255,0.88);
+  opacity: 1; line-height: 1.05; text-align: center; padding: 1rem;
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
 }
-.news-featured-media--ph .news-ph-word { font-size: clamp(2.2rem, 4vw, 3.4rem); opacity: 0.32; }
+.news-featured-media--ph .news-ph-word { font-size: clamp(2.2rem, 4vw, 3.4rem); }
 
 /* Show more */
 .news-more-wrap { display: flex; justify-content: center; margin-top: clamp(2.2rem, 4vw, 3.2rem); }
