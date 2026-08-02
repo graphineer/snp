@@ -143,7 +143,7 @@ p:last-child { margin-bottom: 0; }
    lightened accent the rest of the site uses on dark keeps it legible. */
 .hero-title .brand-i::after,
 .foreign-section .brand-i::after,
-.contact .brand-i::after { color: var(--accent-on-dark); }
+.contact .brand-i::after { color: var(--accent-tint); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -366,34 +366,33 @@ p:last-child { margin-bottom: 0; }
 }
 
 /* Stats */
-/* Second filled block, same dividers-as-gaps construction as the practice
-   cards — the two of them are what carry the brand colour on the homepage. */
+/* Light strip, burgundy figures — the numbers themselves carry the colour
+   rather than the panel behind them. Dividers are 1px grid gaps. */
 .stats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(3rem, 6vw, 5rem);
-  gap: 1px; background: rgba(255, 255, 255, 0.26);
+  gap: 1px; background: var(--line);
 }
 .stat {
   position: relative; display: flex; flex-direction: column; align-items: center;
   justify-content: center; min-height: 10.5rem;
   padding: clamp(1.6rem, 3vw, 2.4rem) clamp(1rem, 2vw, 1.5rem);
-  text-align: center; background: var(--accent); color: #fff;
+  text-align: center; background: var(--bg);
   transition: background 0.3s var(--ease), color 0.3s var(--ease);
 }
-.stat:hover, .stat:focus-visible { background: var(--accent-deep); }
+.stat:hover, .stat:focus-visible { background: var(--accent-wash); }
 .stat:focus-visible { z-index: 1; }
 .stat-n {
   display: block; font-family: var(--serif); font-weight: 500;
-  font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1; color: #fff;
+  font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1; color: var(--accent);
 }
 .stat-l {
   display: block; margin: 0.7rem auto 0; font-size: 0.8rem; letter-spacing: 0.08em;
-  text-transform: uppercase; color: rgba(255,255,255,0.82); font-weight: 500; max-width: 18ch;
+  text-transform: uppercase; color: var(--muted); font-weight: 500; max-width: 18ch;
 }
-.stats .brand-sep { color: rgba(255,255,255,0.72); }
 .stat-arrow {
   position: absolute; top: 0.8rem; right: 0.9rem;
-  color: rgba(255,255,255,0.75); font-size: 0.9rem; opacity: 0.55;
+  color: var(--accent); font-size: 0.9rem; opacity: 0.55;
   transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
 }
 .stat:hover .stat-arrow, .stat:focus-visible .stat-arrow { opacity: 1; transform: translate(2px, 2px); }
@@ -539,36 +538,19 @@ p:last-child { margin-bottom: 0; }
    resolve and the tallest portrait rendered 72px past the frame, getting its
    chin cut off. `center top` anchors the head, so only shoulders can ever be
    trimmed (max ~11% on the tallest source photo). */
-/* The portraits sit on a burgundy mount instead of a grey box. The sheen is
-   a single soft highlight drifting across the plate very slowly — enough to
-   catch the eye in passing, not enough to compete with the face. It lives
-   under the photo, so only the mount edge shows it. */
+/* No mount around the photo — it fills the frame edge to edge. The burgundy
+   gradient stays as the backdrop the image sits on while it loads. */
 .lawyer-photo {
   margin: 0; overflow: hidden; position: relative;
   aspect-ratio: 3 / 4;
-  --mount: clamp(9px, 1.4vw, 16px);
   background: linear-gradient(142deg, #a8355a 0%, var(--accent) 42%, var(--accent-deep) 100%);
 }
-.lawyer-photo::before {
-  content: ""; position: absolute; inset: -35%; pointer-events: none;
-  background: radial-gradient(ellipse at 32% 28%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 62%);
-  animation: mount-sheen 19s ease-in-out infinite alternate;
-}
 .lawyer-photo img {
-  /* A replaced element ignores the insets when width/height are auto and
-     falls back to its intrinsic size — which is 0 while a lazy image is
-     still unloaded. Size it explicitly instead. */
-  position: absolute; inset: var(--mount);
-  width: calc(100% - var(--mount) * 2); height: calc(100% - var(--mount) * 2);
+  position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center top;
   filter: grayscale(0.2); transition: filter 0.5s ease;
-  box-shadow: 0 10px 26px -14px rgba(20, 18, 22, 0.55);
 }
 .lawyer-photo:hover img { filter: grayscale(0); }
-@keyframes mount-sheen {
-  from { transform: translate3d(-7%, -5%, 0) scale(1); }
-  to   { transform: translate3d(9%, 7%, 0) scale(1.14); }
-}
 .lawyer-name { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.4rem; }
 .lawyer-position {
   display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.55rem;
@@ -603,32 +585,32 @@ p:last-child { margin-bottom: 0; }
 .reviews-section { background: var(--bg); }
 .review-platforms {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px; background: var(--accent); border: 1px solid var(--accent);
+  gap: 1px; background: rgba(255,255,255,0.26); border: 0;
   margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
 }
 .review-platform {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: clamp(0.9rem, 2vw, 1.4rem);
-  padding: clamp(1.2rem, 2.5vw, 1.8rem); background: var(--paper);
+  padding: clamp(1.2rem, 2.5vw, 1.8rem); background: var(--accent); color: #fff;
   transition: background 0.25s var(--ease), color 0.25s var(--ease);
 }
-.review-platform:hover, .review-platform:focus-visible { background: var(--accent-wash); }
+.review-platform:hover, .review-platform:focus-visible { background: var(--accent-deep); }
 .review-platform-mark {
   width: 2.65rem; height: 2.65rem; display: grid; place-items: center;
-  background: var(--accent); color: #fff; font-family: var(--serif);
+  background: #fff; color: var(--accent); font-family: var(--serif);
   font-size: 1.35rem; font-weight: 600;
 }
-.review-platform-mark-anwalt { background: var(--ink); text-transform: lowercase; }
+.review-platform-mark-anwalt { background: #fff; color: var(--accent); text-transform: lowercase; }
 .review-platform-copy { display: flex; flex-direction: column; gap: 0.22rem; line-height: 1.35; }
 .review-platform-copy strong { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .review-platform-metrics {
   display: flex; min-height: 2.35rem; flex-direction: column;
   align-items: flex-start; justify-content: center; gap: 0.38rem;
 }
-.review-score { font-family: var(--serif); color: var(--accent-deep); font-size: 1.35rem; font-weight: 500; }
-.review-platform-count { color: var(--muted); font-size: 0.78rem; }
+.review-score { font-family: var(--serif); color: #fff; font-size: 1.35rem; font-weight: 500; }
+.review-platform-count { color: rgba(255,255,255,0.8); font-size: 0.78rem; }
 .review-platform-cta {
-  color: var(--accent-deep); font-size: 0.78rem; font-weight: 700;
+  color: #fff; font-size: 0.78rem; font-weight: 700;
   text-align: right; white-space: nowrap;
 }
 .review-grid {
@@ -692,32 +674,34 @@ p:last-child { margin-bottom: 0; }
 .posts {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 2.5vw, 2.2rem);
 }
+/* Filled brand cards. The whole news block reads as red rather than as a
+   white grid with a red hairline on top of it. */
 .post-cell {
-  display: flex; flex-direction: column; background: var(--bg);
-  border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; background: var(--accent); color: #fff;
+  border: 0; padding: 0; cursor: pointer;
   transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
-.section-alt .post-cell { background: var(--bg); }
-.post-cell:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.3); }
+.section-alt .post-cell { background: var(--accent); }
+.post-cell:hover { background: var(--accent-deep); transform: translateY(-5px); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.45); }
 .post-thumb {
   width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center;
   filter: grayscale(0.12); transition: filter 0.5s ease;
 }
 /* A post without a picture gets a filled brand panel instead of the washed
    pink one — it was so pale that the category read as a printing fault. */
-.post-thumb--ph { display: grid; place-items: center; background: var(--accent); border-bottom: 0; }
+.post-thumb--ph { display: grid; place-items: center; background: var(--accent-deep); border-bottom: 0; }
 .post-cell:hover .post-thumb { filter: grayscale(0); }
 .post-cell > :not(.post-thumb) { margin-inline: clamp(1.3rem, 2vw, 1.8rem); }
 .post-date {
   font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
-  color: var(--accent-deep); margin: 1.5rem 0 0.7rem;
+  color: rgba(255,255,255,0.82); margin: 1.5rem 0 0.7rem;
 }
-.post-title { font-size: clamp(1.2rem, 1.7vw, 1.55rem); margin-bottom: 0.7rem; }
-.post-excerpt { color: var(--muted); font-size: 0.96rem; margin-bottom: 1.4rem; }
+.post-title { font-size: clamp(1.2rem, 1.7vw, 1.55rem); margin-bottom: 0.7rem; color: #fff; }
+.post-excerpt { color: rgba(255,255,255,0.85); font-size: 0.96rem; margin-bottom: 1.4rem; }
 .post-link {
   appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 0;
   font-family: var(--sans); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.02em;
-  color: var(--accent-deep); cursor: pointer; text-decoration: none;
+  color: #fff; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.45rem; margin: auto 0 1.6rem;
   align-self: flex-start; transition: gap 0.25s var(--ease);
 }
@@ -763,14 +747,14 @@ p:last-child { margin-bottom: 0; }
 /* Contact ------------------------------------------------------------------ */
 .contact {
   display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center; background: var(--ink); color: #fff; padding: clamp(2.2rem, 5vw, 4rem);
+  align-items: center; background: var(--accent-deep); color: #fff; padding: clamp(2.2rem, 5vw, 4rem);
 }
 .contact .eyebrow { color: #fff; }
 .contact .h-lg { color: #fff; margin-bottom: 2rem; max-width: 16ch; }
 .contact-right { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2rem; }
 .contact-k {
   font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--accent-on-dark); margin-bottom: 1rem; font-weight: 600;
+  color: var(--accent-tint); margin-bottom: 1rem; font-weight: 600;
 }
 .contact-line {
   display: block; color: rgba(255,255,255,0.9); margin-bottom: 0.5rem;
@@ -778,7 +762,7 @@ p:last-child { margin-bottom: 0; }
 }
 a.contact-line::after {
   content: ""; position: absolute; left: 0; bottom: -2px; width: 100%; height: 1px;
-  background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease);
+  background: var(--accent-tint); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease);
 }
 a.contact-line:hover::after { transform: scaleX(1); }
 
@@ -872,8 +856,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .post-meta .post-date { margin: 0; }
 .post-cat {
   font-family: var(--sans); font-size: 0.66rem; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
-  background: var(--accent); padding: 0.28rem 0.55rem;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
+  background: #fff; padding: 0.28rem 0.55rem;
 }
 .news-more { margin-top: clamp(2.2rem, 4vw, 3.2rem); text-align: center; }
 
@@ -900,26 +884,14 @@ a.contact-line:hover::after { transform: scaleX(1); }
   transition: box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
 .desk-card:hover { border-color: var(--accent); box-shadow: 0 26px 55px -34px rgba(20, 18, 22, 0.32); }
-/* Same burgundy mount as the lawyer portraits. */
 .desk-photo {
   margin: 0; position: relative; overflow: hidden;
   aspect-ratio: 3 / 4;
-  --mount: clamp(8px, 1.2vw, 13px);
   background: linear-gradient(142deg, #a8355a 0%, var(--accent) 42%, var(--accent-deep) 100%);
 }
-.desk-photo::before {
-  content: ""; position: absolute; inset: -35%; pointer-events: none;
-  background: radial-gradient(ellipse at 32% 28%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 62%);
-  animation: mount-sheen 19s ease-in-out infinite alternate;
-}
 .desk-photo img {
-  /* A replaced element ignores the insets when width/height are auto and
-     falls back to its intrinsic size — which is 0 while a lazy image is
-     still unloaded. Size it explicitly instead. */
-  position: absolute; inset: var(--mount);
-  width: calc(100% - var(--mount) * 2); height: calc(100% - var(--mount) * 2);
+  position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center top; filter: grayscale(0.15);
-  box-shadow: 0 10px 26px -14px rgba(20, 18, 22, 0.55);
 }
 .desk-body { padding: clamp(1.4rem, 2.4vw, 2rem); display: flex; flex-direction: column; }
 .desk-role {
@@ -1051,13 +1023,13 @@ a.contact-line:hover::after { transform: scaleX(1); }
 
 /* Featured lead (newest post), full width above the grid */
 .news-featured {
-  background: var(--paper); border: 1px solid var(--line);
+  background: var(--accent); color: #fff; border: 0;
   margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
   transition: opacity 0.55s var(--ease), transform 0.55s var(--ease),
-    box-shadow 0.35s var(--ease), border-color 0.35s ease;
+    box-shadow 0.35s var(--ease), background 0.35s ease;
 }
 .news-featured-link { display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; }
-.news-featured:hover { border-color: var(--line-2); box-shadow: 0 30px 60px -34px rgba(20, 18, 22, 0.34); }
+.news-featured:hover { background: var(--accent-deep); box-shadow: 0 30px 60px -34px rgba(20, 18, 22, 0.5); }
 .news-featured-media { overflow: hidden; min-height: 260px; }
 .news-featured-img {
   width: 100%; height: 100%; object-fit: cover; object-position: center;
@@ -1065,8 +1037,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-featured:hover .news-featured-img { filter: grayscale(0); }
 .news-featured-body { display: flex; flex-direction: column; padding: clamp(1.8rem, 2.8vw, 2.8rem); }
-.news-featured-title { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 0.85rem; }
-.news-featured-excerpt { color: var(--muted); font-size: 1.02rem; margin-bottom: 1.6rem; }
+.news-featured-title { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 0.85rem; color: #fff; }
+.news-featured-excerpt { color: rgba(255,255,255,0.85); font-size: 1.02rem; margin-bottom: 1.6rem; }
 
 /* Magazine grid of the remaining posts */
 .news-grid {
@@ -1075,12 +1047,12 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-grid:empty { display: none; }
 .news-card {
-  background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+  background: var(--accent); color: #fff; border: 0;
   transition: opacity 0.55s var(--ease), transform 0.55s var(--ease),
-    box-shadow 0.35s var(--ease), border-color 0.35s ease;
+    box-shadow 0.35s var(--ease), background 0.35s ease;
 }
 .news-card-link { display: flex; flex-direction: column; height: 100%; }
-.news-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 24px 50px -30px rgba(20, 18, 22, 0.3); }
+.news-card:hover { background: var(--accent-deep); transform: translateY(-5px); box-shadow: 0 24px 50px -30px rgba(20, 18, 22, 0.45); }
 .news-card-media { overflow: hidden; aspect-ratio: 16 / 10; }
 .news-card-img {
   width: 100%; height: 100%; object-fit: cover; object-position: center;
@@ -1089,19 +1061,19 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .news-card:hover .news-card-img { filter: grayscale(0); }
 .news-card-body { display: flex; flex-direction: column; flex: 1; padding: clamp(1.3rem, 2vw, 1.8rem); }
 .news-card-body .post-meta { margin-top: 0; }
-.news-card-title { font-size: clamp(1.15rem, 1.6vw, 1.4rem); margin-bottom: 0.7rem; }
-.news-card-excerpt { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.4rem; }
+.news-card-title { font-size: clamp(1.15rem, 1.6vw, 1.4rem); margin-bottom: 0.7rem; color: #fff; }
+.news-card-excerpt { color: rgba(255,255,255,0.85); font-size: 0.95rem; margin-bottom: 1.4rem; }
 .news-card-more {
   margin: auto 0 0; align-self: flex-start;
   font-family: var(--sans); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.02em;
-  color: var(--accent-deep); display: inline-flex; align-items: center; gap: 0.45rem;
+  color: #fff; display: inline-flex; align-items: center; gap: 0.45rem;
   transition: gap 0.25s var(--ease);
 }
 .news-card:hover .news-card-more { gap: 0.75rem; }
 
 /* Branded tile for posts without a photo — the category word on the accent wash */
 .news-card-media--ph, .news-featured-media--ph {
-  display: grid; place-items: center; background: var(--accent);
+  display: grid; place-items: center; background: var(--accent-deep);
   border-bottom: 0;
 }
 .news-card-media--ph { aspect-ratio: 16 / 10; }
