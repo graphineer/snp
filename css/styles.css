@@ -539,16 +539,36 @@ p:last-child { margin-bottom: 0; }
    resolve and the tallest portrait rendered 72px past the frame, getting its
    chin cut off. `center top` anchors the head, so only shoulders can ever be
    trimmed (max ~11% on the tallest source photo). */
+/* The portraits sit on a burgundy mount instead of a grey box. The sheen is
+   a single soft highlight drifting across the plate very slowly — enough to
+   catch the eye in passing, not enough to compete with the face. It lives
+   under the photo, so only the mount edge shows it. */
 .lawyer-photo {
-  margin: 0; overflow: hidden; background: rgba(24, 23, 27, 0.06);
-  aspect-ratio: 3 / 4; position: relative;
+  margin: 0; overflow: hidden; position: relative;
+  aspect-ratio: 3 / 4;
+  --mount: clamp(9px, 1.4vw, 16px);
+  background: linear-gradient(142deg, #a8355a 0%, var(--accent) 42%, var(--accent-deep) 100%);
+}
+.lawyer-photo::before {
+  content: ""; position: absolute; inset: -35%; pointer-events: none;
+  background: radial-gradient(ellipse at 32% 28%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 62%);
+  animation: mount-sheen 19s ease-in-out infinite alternate;
 }
 .lawyer-photo img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
+  /* A replaced element ignores the insets when width/height are auto and
+     falls back to its intrinsic size — which is 0 while a lazy image is
+     still unloaded. Size it explicitly instead. */
+  position: absolute; inset: var(--mount);
+  width: calc(100% - var(--mount) * 2); height: calc(100% - var(--mount) * 2);
   object-fit: cover; object-position: center top;
   filter: grayscale(0.2); transition: filter 0.5s ease;
+  box-shadow: 0 10px 26px -14px rgba(20, 18, 22, 0.55);
 }
 .lawyer-photo:hover img { filter: grayscale(0); }
+@keyframes mount-sheen {
+  from { transform: translate3d(-7%, -5%, 0) scale(1); }
+  to   { transform: translate3d(9%, 7%, 0) scale(1.14); }
+}
 .lawyer-name { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.4rem; }
 .lawyer-position {
   display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.55rem;
@@ -880,13 +900,26 @@ a.contact-line:hover::after { transform: scaleX(1); }
   transition: box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
 .desk-card:hover { border-color: var(--accent); box-shadow: 0 26px 55px -34px rgba(20, 18, 22, 0.32); }
+/* Same burgundy mount as the lawyer portraits. */
 .desk-photo {
   margin: 0; position: relative; overflow: hidden;
-  aspect-ratio: 3 / 4; background: rgba(24, 23, 27, 0.06);
+  aspect-ratio: 3 / 4;
+  --mount: clamp(8px, 1.2vw, 13px);
+  background: linear-gradient(142deg, #a8355a 0%, var(--accent) 42%, var(--accent-deep) 100%);
+}
+.desk-photo::before {
+  content: ""; position: absolute; inset: -35%; pointer-events: none;
+  background: radial-gradient(ellipse at 32% 28%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 62%);
+  animation: mount-sheen 19s ease-in-out infinite alternate;
 }
 .desk-photo img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
+  /* A replaced element ignores the insets when width/height are auto and
+     falls back to its intrinsic size — which is 0 while a lazy image is
+     still unloaded. Size it explicitly instead. */
+  position: absolute; inset: var(--mount);
+  width: calc(100% - var(--mount) * 2); height: calc(100% - var(--mount) * 2);
   object-fit: cover; object-position: center top; filter: grayscale(0.15);
+  box-shadow: 0 10px 26px -14px rgba(20, 18, 22, 0.55);
 }
 .desk-body { padding: clamp(1.4rem, 2.4vw, 2rem); display: flex; flex-direction: column; }
 .desk-role {
