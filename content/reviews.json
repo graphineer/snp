@@ -1,0 +1,26 @@
+{
+  "_hinweis": "Bewertungen für den Abschnitt 'Bewertungen'. WICHTIG: Nur echte, selbst von den Profilen übernommene Bewertungen eintragen — nichts erfinden und nichts erfinden lassen. Google und anwalt.de bieten kein frei nutzbares API, deshalb werden Gesamtnote, Anzahl und die ausgewählten Zitate hier von Hand gepflegt. Nach jeder Änderung: 'npm run build' ausführen und committen/pushen.",
+  "_anleitung": {
+    "platforms": "score = Gesamtnote (z. B. 5), count = Anzahl der Bewertungen im Profil. Beides leer lassen (null), solange es nicht gesichert ist — dann wird auf der Seite nichts angezeigt.",
+    "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, maximal drei. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet.",
+    "datenschutz": "Nur den auf der Plattform öffentlich sichtbaren Namen verwenden (z. B. 'M. K.'). Keine Mandatsdetails.",
+    "vorlage": {
+      "id": "google-1",
+      "platform": "google",
+      "source": "Google",
+      "rating": 5,
+      "author": "M. K.",
+      "lang": "de",
+      "text": {
+        "de": "Originaltext der Bewertung auf Deutsch.",
+        "en": "English translation of the same review.",
+        "ru": "Перевод того же отзыва на русский."
+      }
+    }
+  },
+  "platforms": {
+    "google": { "score": null, "count": null },
+    "anwalt": { "score": null, "count": null }
+  },
+  "reviews": []
+}

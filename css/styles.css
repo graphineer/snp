@@ -246,8 +246,10 @@ p:last-child { margin-bottom: 0; }
   isolation: isolate; background: #141216;
 }
 .hero-media { position: absolute; inset: 0; z-index: -2; background: #141216; }
+/* Full-bleed backdrop behind the veil — it must fill the stage. `contain`
+   left ~280px of empty bars beside it on wide screens. */
 .hero-img {
-  width: 100%; height: 100%; object-fit: contain; object-position: center;
+  width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
   filter: grayscale(0.15) contrast(1.02);
 }
 .hero.ready .hero-img { animation: hero-fade 1.2s ease-out both; }
@@ -406,12 +408,12 @@ p:last-child { margin-bottom: 0; }
   background: var(--paper); color: var(--ink); border-top: 4px solid var(--accent);
 }
 .foreign-counsel-photo {
-  margin: 0; min-height: 100%; background: var(--accent-wash);
-  display: grid; place-items: center;
+  margin: 0; position: relative; overflow: hidden;
+  min-height: 100%; background: var(--accent-wash);
 }
 .foreign-counsel-photo img {
-  width: 100%; height: 100%; max-height: 34rem; object-fit: contain;
-  object-position: center top; filter: grayscale(0.12);
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top; filter: grayscale(0.12);
 }
 .foreign-counsel-body {
   display: flex; flex-direction: column; justify-content: center;
@@ -434,12 +436,18 @@ p:last-child { margin-bottom: 0; }
 .lawyer-rev > * { direction: ltr; }
 /* The full portrait remains visible at every viewport; the neutral matte
    absorbs the slightly different source-image ratios without cropping. */
+/* Portrait frame. The image is absolutely positioned so it ALWAYS fills the
+   3:4 box exactly — with `display:grid` + `height:100%` the percentage didn't
+   resolve and the tallest portrait rendered 72px past the frame, getting its
+   chin cut off. `center top` anchors the head, so only shoulders can ever be
+   trimmed (max ~11% on the tallest source photo). */
 .lawyer-photo {
   margin: 0; overflow: hidden; background: rgba(24, 23, 27, 0.06);
-  aspect-ratio: 3 / 4; display: grid; place-items: center;
+  aspect-ratio: 3 / 4; position: relative;
 }
 .lawyer-photo img {
-  width: 100%; height: 100%; object-fit: contain; object-position: center top;
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
   filter: grayscale(0.2); transition: filter 0.5s ease;
 }
 .lawyer-photo:hover img { filter: grayscale(0); }
@@ -569,7 +577,7 @@ p:last-child { margin-bottom: 0; }
 .section-alt .post-cell { background: var(--bg); }
 .post-cell:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: 0 24px 50px -30px rgba(20,18,22,0.3); }
 .post-thumb {
-  width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--accent-wash);
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center;
   filter: grayscale(0.12); transition: filter 0.5s ease;
 }
 .post-thumb--ph { display: grid; place-items: center; background: var(--accent-wash); border-bottom: 1px solid rgba(151, 46, 73, 0.14); }
@@ -744,6 +752,57 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-more { margin-top: clamp(2.2rem, 4vw, 3.2rem); text-align: center; }
 
+/* Foreign Desk page ( /foreign-desk/ — generated ) --------------------------- */
+.foreign-page .foreign-languages { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.foreign-band-cta { margin-top: 1.6rem; }
+.foreign-team-label {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+  padding-bottom: 0.85rem; border-bottom: 2px solid var(--ink);
+  margin: 0 0 clamp(1.6rem, 3vw, 2.2rem);
+}
+.desk-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1.5rem, 3vw, 2.4rem); align-items: start;
+}
+.desk-card {
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+  transition: box-shadow 0.35s var(--ease), border-color 0.35s ease;
+}
+.desk-card:hover { border-color: var(--line-2); box-shadow: 0 26px 55px -34px rgba(20, 18, 22, 0.32); }
+.desk-photo {
+  margin: 0; position: relative; overflow: hidden;
+  aspect-ratio: 3 / 4; background: rgba(24, 23, 27, 0.06);
+}
+.desk-photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top; filter: grayscale(0.15);
+}
+.desk-body { padding: clamp(1.4rem, 2.4vw, 2rem); display: flex; flex-direction: column; }
+.desk-role {
+  font-family: var(--sans); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent-deep); margin-bottom: 0.5rem;
+}
+.desk-name { font-size: clamp(1.25rem, 1.9vw, 1.6rem); margin-bottom: 0.8rem; }
+.desk-body p { color: var(--ink-2); font-size: 0.96rem; }
+.desk-lang-label {
+  font-family: var(--sans); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); margin: 1.2rem 0 0.5rem;
+}
+.desk-langs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.desk-lang {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--accent-deep); background: var(--accent-wash); padding: 0.3rem 0.6rem;
+}
+.desk-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.2rem; margin-top: 1.4rem; }
+.desk-links .link-arrow { margin-top: 0; }
+.foreign-cta { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+@media (max-width: 720px) {
+  .desk-card { grid-template-columns: 1fr; }
+  .desk-photo { aspect-ratio: 4 / 3; }
+}
+
 /* News listing page ( /aktuelles/ — magazine layout, generated ) ------------ */
 /* Toolbar: one "Filter" dropdown (category + calendar range) + search */
 .news-toolbar {
@@ -853,9 +912,9 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-featured-link { display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; }
 .news-featured:hover { border-color: var(--line-2); box-shadow: 0 30px 60px -34px rgba(20, 18, 22, 0.34); }
-.news-featured-media { overflow: hidden; }
+.news-featured-media { overflow: hidden; min-height: 260px; }
 .news-featured-img {
-  width: 100%; height: 100%; min-height: 260px; object-fit: contain; background: var(--accent-wash);
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
   filter: grayscale(0.12); transition: filter 0.5s ease;
 }
 .news-featured:hover .news-featured-img { filter: grayscale(0); }
@@ -878,7 +937,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .news-card:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: 0 24px 50px -30px rgba(20, 18, 22, 0.3); }
 .news-card-media { overflow: hidden; aspect-ratio: 16 / 10; }
 .news-card-img {
-  width: 100%; height: 100%; object-fit: contain; background: var(--accent-wash);
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
   filter: grayscale(0.12); transition: filter 0.5s ease;
 }
 .news-card:hover .news-card-img { filter: grayscale(0); }
@@ -1144,7 +1203,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .review-platform { grid-template-columns: auto minmax(0, 1fr); }
   .review-platform-cta { grid-column: 2; text-align: left; white-space: normal; }
   .news-featured-link { grid-template-columns: 1fr; }
-  .news-featured-media { aspect-ratio: 16 / 9; }
+  .news-featured-media { aspect-ratio: 16 / 9; min-height: 0; }
   /* Filter button + search each take the full row; panel matches the row width */
   .news-toolbar, .news-search, .news-filterbox { width: 100%; }
   .news-filter-trigger { width: 100%; }

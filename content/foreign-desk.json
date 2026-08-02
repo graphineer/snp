@@ -1,0 +1,37 @@
+{
+  "_hinweis": "Foreign Desk — Ansprechpartner für internationale Mandate. Jeder Eintrag erscheint auf /foreign-desk/ (und in allen Sprachversionen). Felder 'role' und 'body' sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'languages' ist eine einfache Liste. Neuen Ansprechpartner ergänzen: Block in 'desks' hinzufügen, Foto nach assets/ legen, danach 'npm run build' ausführen. WICHTIG: Nur real bestätigte Angaben eintragen — dieser Bereich ist öffentlich und berufsrechtlich relevant.",
+  "_todo": "Der von der Kanzlei angekündigte ukrainische Of Counsel ist hier noch NICHT hinterlegt, weil Name, Foto, Sprachen und Kurzprofil noch nicht vorliegen. Sobald die Daten da sind: neuen Block in 'desks' ergänzen (Vorlage siehe '_vorlage').",
+  "_vorlage": {
+    "id": "vorname-nachname",
+    "name": "RA Vorname Nachname",
+    "role": { "de": "Of Counsel · Ukrainian Desk", "en": "Of Counsel · Ukrainian Desk", "ru": "Of Counsel · украинское направление" },
+    "languages": ["Українська", "Deutsch", "English"],
+    "image": "assets/dateiname.jpg",
+    "linkedin": "",
+    "profile": "",
+    "body": { "de": "Kurzprofil auf Deutsch.", "en": "Short profile in English.", "ru": "Краткий профиль по-русски." }
+  },
+  "desks": [
+    {
+      "id": "michael-zhdanov",
+      "name": "RA Michael Zhdanov",
+      "role": {
+        "de": "Of Counsel · Wirtschaftsrecht",
+        "en": "Of Counsel · Business Law",
+        "ru": "Of Counsel · хозяйственное право",
+        "ua": "Of Counsel · господарське право",
+        "bg": "Of Counsel · стопанско право",
+        "mk": "Of Counsel · стопанско право"
+      },
+      "languages": ["Deutsch", "English", "Русский", "Português", "Español"],
+      "image": "assets/zhdanov.jpg",
+      "linkedin": "https://www.linkedin.com/in/michael-zhdanov-94b299192",
+      "profile": "/#michael-zhdanov",
+      "body": {
+        "de": "Als Of Counsel begleitet Michael Zhdanov nationale und internationale Mandanten bei grenzüberschreitenden wirtschaftsrechtlichen Fragestellungen — insbesondere im Gesellschafts-, Vertrags- und Immobilienrecht. Praktische Erfahrung sammelte er unter anderem bei einer internationalen Großkanzlei in Frankfurt am Main sowie in Berlin, Moskau und São Paulo.",
+        "en": "As Of Counsel, Michael Zhdanov advises domestic and international clients on cross-border commercial matters — particularly in corporate, contract and real-estate law. He gained practical experience at an international law firm in Frankfurt am Main as well as in Berlin, Moscow and São Paulo.",
+        "ru": "В качестве Of Counsel Michael Zhdanov сопровождает национальных и международных доверителей по трансграничным вопросам хозяйственного права — прежде всего в корпоративном, договорном и имущественном праве. Практический опыт получил в международной юридической фирме во Франкфурте-на-Майне, а также в Берлине, Москве и Сан-Паулу."
+      }
+    }
+  ]
+}

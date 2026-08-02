@@ -306,7 +306,12 @@
       card.appendChild(author);
       return card;
     }
+    /* Source: a curated static file the firm maintains itself
+       (content/reviews.json) — Google and anwalt.de have no public API that may
+       be scraped into a page, so ratings/quotes are entered by hand from the
+       real profiles. Set data-reviews-endpoint to override with a server proxy. */
     function buildUrl() {
+      if (!endpoint) return "/content/reviews.json";
       var url = new URL(endpoint, window.location.origin);
       var lang = window.SP && window.SP.lang ? window.SP.lang : document.documentElement.lang;
       url.searchParams.set("lang", lang);
@@ -314,19 +319,25 @@
       url.searchParams.set("limit", "3");
       return url.toString();
     }
-    function loadReviews() {
-      if (!endpoint) {
-        setState("placeholder", false);
-        return;
+    // Resolve a review's text for the page language and tell the caller whether
+    // what it got is a translation, so it can never be shown as the original.
+    function resolveText(review) {
+      var lang = (window.SP && window.SP.lang) || document.documentElement.lang || "de";
+      var origin = review.lang || review.originalLang || "de";
+      if (typeof review.text === "string") {
+        return { text: review.text, translated: !!review.translated };
       }
+      var t = review.text || {};
+      if (t[lang] && String(t[lang]).trim()) return { text: t[lang], translated: lang !== origin };
+      var fallback = t[origin] || t.de || t[Object.keys(t)[0]] || "";
+      return { text: fallback, translated: false }; // original shown — never mislabel
+    }
+    function loadReviews() {
       setState("loading", true);
       setStatus("reviews.loading", "Bewertungen werden geladen.");
-      fetch(buildUrl(), {
-        headers: { Accept: "application/json" },
-        credentials: "same-origin",
-      })
+      fetch(buildUrl(), { headers: { Accept: "application/json" }, credentials: "same-origin" })
         .then(function (response) {
-          if (!response.ok) throw new Error("Reviews API returned " + response.status);
+          if (!response.ok) throw new Error("Reviews source returned " + response.status);
           return response.json();
         })
         .then(function (payload) {
@@ -334,25 +345,36 @@
           var platforms = payload.platforms || {};
           renderPlatform("google", platforms.google);
           renderPlatform("anwalt", platforms.anwalt);
-          var reviews = Array.isArray(payload.reviews) ? payload.reviews.filter(function (review) {
-            return Number(review.rating) === 5 && typeof review.text === "string" && review.text.trim();
-          }).slice(0, 3) : [];
+          var reviews = (Array.isArray(payload.reviews) ? payload.reviews : [])
+            .map(function (review) {
+              var r = resolveText(review);
+              return { author: review.author, source: review.source, rating: review.rating,
+                       text: r.text, translated: r.translated, languageLabel: review.languageLabel };
+            })
+            .filter(function (review) { return Number(review.rating) === 5 && review.text && review.text.trim(); })
+            .slice(0, 3);
 
+          // Always drop the loading skeletons — an unfilled section must look
+          // deliberately empty, never permanently "loading".
+          empty(list);
           if (!reviews.length) {
             setState("empty", false);
             setStatus("reviews.empty", "Derzeit sind keine freigegebenen 5-Sterne-Bewertungen verfügbar.");
             return;
           }
-          empty(list);
           reviews.forEach(function (review) { list.appendChild(reviewCard(review)); });
           setState("ready", false);
           setStatus("reviews.ready", "Verifizierte 5-Sterne-Bewertungen aus den angebundenen Profilen.");
         })
         .catch(function () {
+          empty(list);
           setState("error", false);
           setStatus("reviews.error", "Die Bewertungsprofile sind direkt über die Plattformkarten erreichbar.");
         });
     }
+    document.addEventListener("sp:languagechange", function () {
+      if (root.getAttribute("data-reviews-state") !== "loading") loadReviews();
+    });
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadReviews);
     else loadReviews();

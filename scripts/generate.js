@@ -205,7 +205,9 @@ function fixHomepageAnchors(html, lang) {
 // double-prefixes links this generator already localized via pathFor().
 function localizeNewsLinks(html, lang) {
   if (lang === "de") return html;
-  return html.replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles');
+  return html
+    .replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles')
+    .replace(/href="\/foreign-desk/g, 'href="/' + lang + '/foreign-desk');
 }
 
 function catLabelFor(categories, id, lang) {
@@ -509,8 +511,117 @@ function generateNewsListingPages(shell, base) {
   });
 }
 
+/* ---------- Foreign Desk page ( /foreign-desk/ ) ---------- */
+function renderForeignDeskPage(shell, lang, base, desks) {
+  const dict = loadDict(lang);
+  const htmlLang = HTML_LANG[lang];
+  const subPath = "/foreign-desk/";
+  const url = SITE_ORIGIN + pathFor(lang, subPath);
+  const pageTitle = val(dict, base, "foreign.pageTitle");
+  const eyebrow = val(dict, base, "foreign.eyebrow");
+  const title = val(dict, base, "foreign.title");
+  const lead = val(dict, base, "foreign.lead");
+  const languagesLabel = val(dict, base, "foreign.languagesLabel");
+  const note = val(dict, base, "foreign.note");
+  const teamLabel = val(dict, base, "foreign.teamLabel");
+  const langLabel = val(dict, base, "foreign.langLabel");
+  const contactCta = val(dict, base, "foreign.contactCta");
+
+  let head = shell.head;
+  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(pageTitle) + " | Shalumov &amp; Partner</title>");
+  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
+  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(pageTitle) + "$2");
+  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
+  head = head.replace(/data-i18n-title="meta.title"/, "");
+  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
+  head = rewriteSeoTags('<html lang="de">' + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
+  head = rewriteI18nBase(head, base);
+  head = head.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    '<script type="application/ld+json">' + JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: pageTitle,
+      description: lead,
+      url: url,
+      inLanguage: htmlLang,
+      isPartOf: { "@type": "WebSite", name: "Shalumov & Partner", url: SITE_ORIGIN + "/" },
+      about: desks.map((d) => ({ "@type": "Person", name: d.name, jobTitle: pick(d.role, lang), knowsLanguage: d.languages || [] })),
+    }) + "</script>"
+  );
+
+  const SITE_LANGS = ["Deutsch", "English", "Русский", "Українська", "Български", "Македонски"];
+  const langChips = SITE_LANGS.map((l) => '<span role="listitem">' + escapeHtml(l) + "</span>").join("");
+
+  const deskCards = desks.map((d, i) => {
+    const media = d.image
+      ? '<figure class="desk-photo"><img src="/' + escapeAttr(String(d.image).replace(/^\/+/, "")) + '" alt="' + escapeAttr(d.name) + '" loading="lazy" decoding="async"></figure>'
+      : "";
+    const langs = (d.languages || []).map((l) => '<span class="desk-lang">' + escapeHtml(l) + "</span>").join("");
+    let links = "";
+    if (d.profile) links += '<a class="link-arrow" href="' + escapeAttr(d.profile.charAt(0) === "/" ? pathFor(lang, d.profile.replace(/^\/(?=#)/, "/")) : d.profile) + '" data-i18n="foreign.counselCta">' + escapeHtml(val(dict, base, "foreign.counselCta")) + "</a>";
+    if (d.linkedin) links += '<a class="social-link" href="' + escapeAttr(d.linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — LinkedIn"><span>LinkedIn</span></a>';
+    return (
+      '\n            <article class="desk-card reveal" data-reveal-index="' + (i % 2) + '">' + media +
+      '<div class="desk-body">' +
+      '<p class="desk-role">' + escapeHtml(pick(d.role, lang)) + "</p>" +
+      '<h3 class="desk-name">' + escapeHtml(d.name) + "</h3>" +
+      (pick(d.body, lang) ? "<p>" + escapeHtml(pick(d.body, lang)) + "</p>" : "") +
+      (langs ? '<p class="desk-lang-label">' + escapeHtml(langLabel) + '</p><div class="desk-langs">' + langs + "</div>" : "") +
+      (links ? '<div class="desk-links">' + links + "</div>" : "") +
+      "</div></article>"
+    );
+  }).join("");
+
+  const main =
+    '<main id="main">\n' +
+    '      <span id="top"></span>\n' +
+    '      <section class="section foreign-page">\n' +
+    '        <div class="wrap">\n' +
+    '          <div class="section-head reveal">\n' +
+    '            <p class="eyebrow" data-i18n="foreign.eyebrow">' + escapeHtml(eyebrow) + "</p>\n" +
+    '            <h1 class="h-lg" data-i18n="foreign.title">' + escapeHtml(title) + "</h1>\n" +
+    '            <p class="section-sub" data-i18n="foreign.lead">' + escapeHtml(lead) + "</p>\n" +
+    "          </div>\n" +
+    '          <div class="foreign-languages reveal">\n' +
+    '            <p class="foreign-label" data-i18n="foreign.languagesLabel">' + escapeHtml(languagesLabel) + "</p>\n" +
+    '            <div class="language-list" role="list">' + langChips + "</div>\n" +
+    '            <p class="foreign-note" data-i18n="foreign.note">' + escapeHtml(note) + "</p>\n" +
+    "          </div>\n" +
+    '          <h2 class="foreign-team-label reveal" data-i18n="foreign.teamLabel">' + escapeHtml(teamLabel) + "</h2>\n" +
+    '          <div class="desk-grid">' + deskCards + "\n          </div>\n" +
+    '          <div class="foreign-cta reveal">\n' +
+    '            <a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt" data-i18n="foreign.contactCta">' + escapeHtml(contactCta) + "</a>\n" +
+    "          </div>\n" +
+    "        </div>\n" +
+    "      </section>\n" +
+    "    </main>";
+
+  const preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
+  const postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
+
+  return (
+    '<!doctype html>\n<html lang="' + htmlLang + '">\n  <head>' + head + "</head>\n\n  <body>" +
+    preMain + main + postMain + "\n  </body>\n</html>\n"
+  );
+}
+
+function generateForeignDeskPages(shell, base) {
+  const p = path.join(ROOT, "content", "foreign-desk.json");
+  if (!fs.existsSync(p)) { log("\nNo content/foreign-desk.json — skipping Foreign Desk pages."); return false; }
+  const data = readJson(p);
+  const desks = (data && data.desks) || [];
+  log("\nForeign Desk page (" + ALL_LANGS.length + " languages, " + desks.length + " contact(s)):");
+  ALL_LANGS.forEach((lang) => {
+    const html = renderForeignDeskPage(shell, lang, base, desks);
+    const rel = (lang === "de" ? "" : lang + path.sep) + path.join("foreign-desk", "index.html");
+    writeFile(rel, html);
+  });
+  return true;
+}
+
 /* ---------- sitemap.xml ---------- */
-function generateSitemap(postUrlEntries) {
+function generateSitemap(postUrlEntries, hasForeign) {
   const entries = [];
   const seen = new Set();
 
@@ -546,6 +657,7 @@ function generateSitemap(postUrlEntries) {
   }
 
   addLocalizedEntry("/", "1.0", "monthly");
+  if (hasForeign) addLocalizedEntry("/foreign-desk/", "0.8", "monthly");
   addLocalizedEntry("/aktuelles/", "0.8", "weekly");
   postUrlEntries.forEach((e) => addLocalizedEntry(e.subPath, "0.7", "yearly"));
   addSingleEntry(SITE_ORIGIN + "/datenschutz.html", "0.3", "yearly");
@@ -577,9 +689,10 @@ function main() {
   generateLangHomepages(patchedSource, base);
 
   const shell = extractShell(patchedSource);
+  const hasForeign = generateForeignDeskPages(shell, base);
   generateNewsListingPages(shell, base);
   const postUrlEntries = generatePostPages(shell, base);
-  generateSitemap(postUrlEntries);
+  generateSitemap(postUrlEntries, hasForeign);
 
   log("\nDone: " + written + " file(s) written" + (skippedEmpty ? ", " + skippedEmpty + " post(s) skipped (missing id)" : "") + ".");
 }

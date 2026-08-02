@@ -40,11 +40,15 @@ i18n/
   en/ru/ua/bg/mk.json        Übersetzungen
 content/
   posts.json                Beiträge der Sektion „Aktuelles"
+  foreign-desk.json         Ansprechpartner des Foreign Desk (Seite /foreign-desk/)
+  reviews.json              Freigegebene Bewertungen + Gesamtnoten (Abschnitt „Bewertungen")
 assets/                     Logo, Fotos, Schriftdateien (woff2)
 robots.txt sitemap.xml .nojekyll
 
 # Vom Build-Skript erzeugt (eingecheckt, damit der Stand immer im Repo sichtbar ist):
 en/ ru/ ua/ bg/ mk/ index.html        Startseite je Sprache, mit gebackenem Text (kein JS nötig zum Lesen)
+foreign-desk/index.html                Foreign Desk — internationale Mandate (Deutsch)
+<lang>/foreign-desk/index.html        ...und je Sprache
 aktuelles/index.html                   Übersichtsseite „Aktuelles" mit Kategorie-Filter (Deutsch)
 <lang>/aktuelles/index.html            ...und je Sprache
 aktuelles/<slug>/index.html            Eigenständige Beitragsseite je Beitrag (Deutsch)
@@ -159,3 +163,30 @@ Text bekommen.
 - **SEO:** echte URL pro Sprache und pro Beitrag (siehe „Build-Schritt"), Meta-Tags, Open Graph,
   `LegalService`- bzw. `BlogPosting`-Structured-Data (JSON-LD), korrektes `hreflang`, `sitemap.xml`.
 - **Impressum & Datenschutz** bleiben in allen Sprachen auf Deutsch (rechtlich bindend).
+
+
+## Foreign Desk pflegen
+
+Die Seite `/foreign-desk/` wird aus `content/foreign-desk.json` erzeugt (Block `desks`).
+Je Eintrag: `name`, `role` (je Sprache), `languages`, `image`, optional `linkedin` und
+`profile`. Danach `npm run build` ausführen.
+
+> **Offen:** Der angekündigte **ukrainische Of Counsel** ist bewusst noch **nicht**
+> hinterlegt — Name, Foto, Sprachen und Kurzprofil liegen noch nicht vor. Eine
+> ausfüllbare Vorlage steht im selben File unter `_vorlage`. Bitte keine Angaben
+> erfinden: Der Bereich ist öffentlich und berufsrechtlich relevant.
+
+## Bewertungen pflegen
+
+Der Abschnitt „Bewertungen" liest `content/reviews.json`:
+
+- `platforms.google` / `platforms.anwalt`: `score` (Gesamtnote) und `count` (Anzahl).
+  Solange beides `null` ist, wird bei den Plattformkarten keine Zahl angezeigt.
+- `reviews`: nur **echte**, von den Profilen übernommene 5-Sterne-Bewertungen
+  (maximal drei werden angezeigt). `lang` ist die Originalsprache; weitere Sprachen
+  im Feld `text` gelten als Übersetzung und werden auf der Website automatisch als
+  **„Übersetzung"** gekennzeichnet — Übersetzungen erscheinen nie als Original.
+
+Google und anwalt.de bieten keine frei einbindbare Schnittstelle für Bewertungstexte;
+die Auswahl wird deshalb bewusst von Hand gepflegt und verlinkt zusätzlich auf die
+Originalprofile.
