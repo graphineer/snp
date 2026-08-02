@@ -104,26 +104,32 @@ p:last-child { margin-bottom: 0; }
    lowercase "i" in the display headings. Only there: in body copy the letter
    is far too frequent, and three of the six site languages have no dotted i
    at all, so the device would read as noise instead of as the brand.
-   The offsets are measured from Fraunces itself (canvas pixel scan of the
-   glyph): the tittle box sits 0.65em–0.52em above the baseline and
-   0.05em–0.185em from the glyph origin, while the browser's inline content
-   area starts 0.98em above the baseline — hence top: 0.32em. The square is
-   grown ~0.01em per side so it fully covers the original dark tittle.
-   Fraunces draws its own tittle square, so the shape already matches the
-   logo mark. */
+
+   This does NOT paint a square over the tittle. Fraunces is a variable font
+   with an optical-size axis, so the tittle drifts as the heading scales —
+   a fixed patch measured at one size lands beside the dot at another.
+   Instead the letter is drawn a second time, in the accent colour, exactly
+   on top of itself (same font, weight, style and size, inherited), and then
+   clipped to keep only what sits above the x-height. The red therefore
+   replaces the original tittle pixel for pixel at any size, and the stem
+   below the clip line stays untouched ink.
+
+   0.51em is the clip line, in the blank gap between the tittle's underside
+   (0.538em–0.594em above the baseline across 32–78px) and the top of the
+   stem (0.462em–0.475em). top: 0 lands on the inline content area, whose
+   top sits 0.98em above the baseline — the same place line-height: normal
+   puts the copy's own baseline, so the two glyphs coincide. */
 .brand-i { position: relative; }
 .brand-i::after {
-  content: "";
+  content: "i" / "";
   position: absolute;
-  top: 0.32em;
-  left: 0.04em;
-  width: 0.155em;
-  height: 0.15em;
-  background: var(--accent);
+  top: 0;
+  left: 0;
+  line-height: normal;
+  color: var(--accent);
+  clip-path: inset(-0.4em -0.4em calc(100% - 0.47em) -0.4em);
   pointer-events: none;
 }
-/* Italic Fraunces shifts the tittle right, over the slanted stem. */
-em .brand-i::after { left: 0.145em; }
 
 /* The middots between practice areas, roles and languages are the same mark
    at text size — slightly bolder so the small glyph keeps its weight. */
@@ -136,7 +142,7 @@ em .brand-i::after { left: 0.145em; }
    lightened accent the rest of the site uses on dark keeps it legible. */
 .hero-title .brand-i::after,
 .foreign-section .brand-i::after,
-.contact .brand-i::after { background: var(--accent-on-dark); }
+.contact .brand-i::after { color: var(--accent-on-dark); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -371,7 +377,7 @@ em .brand-i::after { left: 0.145em; }
   transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
 }
 .stat:last-child { border-right: 0; }
-.stat:hover, .stat:focus-visible { background: var(--paper); transform: translateY(-3px); }
+.stat:hover, .stat:focus-visible { background: var(--accent-wash); transform: translateY(-3px); }
 .stat:focus-visible { z-index: 1; }
 .stat-n {
   display: block; font-family: var(--serif); font-weight: 500;
@@ -394,21 +400,26 @@ em .brand-i::after { left: 0.145em; }
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--line); border-left: 1px solid var(--line);
 }
+/* The practice-area grid is the block that carries the brand colour: six
+   solid panels in the logo red, which is what makes the accent dominant
+   rather than decorative. White on #972e49 measures 7.5:1, so the body copy
+   stays comfortably above AA. */
 .card {
   min-width: 0; overflow-wrap: anywhere; hyphens: auto;
-  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  padding: clamp(1.8rem, 2.6vw, 2.6rem); background: transparent; position: relative;
+  border-right: 1px solid rgba(255,255,255,0.16); border-bottom: 1px solid rgba(255,255,255,0.16);
+  padding: clamp(1.8rem, 2.6vw, 2.6rem); background: var(--accent); color: #fff; position: relative;
   transition: background 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
+.cards { border-top-color: var(--accent); border-left-color: var(--accent); }
 .card-no {
   font-family: var(--sans); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.1em;
-  color: var(--accent-deep); display: block; margin-bottom: 1.3rem;
+  color: rgba(255,255,255,0.76); display: block; margin-bottom: 1.3rem;
 }
-.card-title { font-size: clamp(1.3rem, 1.9vw, 1.7rem); margin-bottom: 0.85rem; }
-.card-text { color: var(--muted); font-size: 0.97rem; margin: 0; }
+.card-title { font-size: clamp(1.3rem, 1.9vw, 1.7rem); margin-bottom: 0.85rem; color: #fff; }
+.card-text { color: rgba(255,255,255,0.82); font-size: 0.97rem; margin: 0; }
 .card:hover {
-  background: var(--paper); transform: translateY(-4px); z-index: 1;
-  box-shadow: 0 22px 50px -30px rgba(20,18,22,0.35);
+  background: var(--accent-deep); transform: translateY(-4px); z-index: 1;
+  box-shadow: 0 22px 50px -30px rgba(20,18,22,0.55);
 }
 
 /* Foreign Desk ------------------------------------------------------------ */
@@ -533,14 +544,19 @@ em .brand-i::after { left: 0.145em; }
 .lawyer-info .lawyer-position { color: var(--accent-deep); }
 .lawyer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.9rem 1.2rem; margin-top: 1.5rem; }
 .lawyer-actions .link-arrow { margin-top: 0; }
+/* Icon-only social buttons — the name lives in aria-label, so the visible
+   button stays a small uniform square next to the contact link. */
+.social-links { display: inline-flex; align-items: center; gap: 0.45rem; }
+/* An author `display` beats the UA rule for [hidden], so a placeholder button
+   would show up with an empty href. Keep hidden meaning hidden. */
+[hidden] { display: none !important; }
 .social-link {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  min-height: 2.35rem; padding: 0.45rem 0.7rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.1rem; height: 2.1rem; padding: 0; flex: none;
   border: 1px solid var(--line-2); color: var(--graphite);
-  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
   transition: color 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease);
 }
-.social-link svg { width: 1rem; height: 1rem; flex: none; fill: currentColor; }
+.social-link svg { width: 1.05rem; height: 1.05rem; flex: none; fill: currentColor; }
 .social-link:hover, .social-link:focus-visible { color: #fff; background: var(--accent); border-color: var(--accent); }
 
 /* Reviews ------------------------------------------------------------------ */
@@ -841,7 +857,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--accent);
   transition: box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
-.desk-card:hover { border-color: var(--line-2); box-shadow: 0 26px 55px -34px rgba(20, 18, 22, 0.32); }
+.desk-card:hover { border-color: var(--accent); box-shadow: 0 26px 55px -34px rgba(20, 18, 22, 0.32); }
 .desk-photo {
   margin: 0; position: relative; overflow: hidden;
   aspect-ratio: 3 / 4; background: rgba(24, 23, 27, 0.06);
@@ -1004,12 +1020,12 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 .news-grid:empty { display: none; }
 .news-card {
-  background: var(--paper); border: 1px solid var(--line);
+  background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--accent);
   transition: opacity 0.55s var(--ease), transform 0.55s var(--ease),
     box-shadow 0.35s var(--ease), border-color 0.35s ease;
 }
 .news-card-link { display: flex; flex-direction: column; height: 100%; }
-.news-card:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: 0 24px 50px -30px rgba(20, 18, 22, 0.3); }
+.news-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 24px 50px -30px rgba(20, 18, 22, 0.3); }
 .news-card-media { overflow: hidden; aspect-ratio: 16 / 10; }
 .news-card-img {
   width: 100%; height: 100%; object-fit: cover; object-position: center;
@@ -1251,8 +1267,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
     border: 0;
   }
   .card {
-    padding: 1.45rem 1.35rem; background: var(--bg);
-    border: 1px solid var(--line);
+    padding: 1.45rem 1.35rem; background: var(--accent);
+    border: 1px solid var(--accent);
     box-shadow: 0 18px 38px -36px rgba(20, 18, 22, 0.55);
   }
   .lawyer {

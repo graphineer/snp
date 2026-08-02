@@ -168,8 +168,21 @@ Text bekommen.
 ## Foreign Desk pflegen
 
 Die Seite `/foreign-desk/` wird aus `content/foreign-desk.json` erzeugt (Block `desks`).
-Je Eintrag: `name`, `role` (je Sprache), `languages`, `image`, optional `linkedin` und
-`profile`. Danach `npm run build` ausführen.
+Je Eintrag: `name`, `role` (je Sprache), `languages`, `image`, optional `linkedin`,
+`instagram` und `profile`. Danach `npm run build` ausführen.
+
+## Social-Icons (LinkedIn / Instagram)
+
+Pro Anwalt steht ein gleich großes Icon-Paar zur Verfügung. LinkedIn ist überall
+hinterlegt, **Instagram noch nicht** — die Profil-URLs liegen nicht vor.
+
+- **Startseite** (`index.html`, drei Anwaltskarten): Der Instagram-Button ist bereits
+  vorhanden, trägt aber `hidden` und ein leeres `href`. Echte Profil-URL eintragen und
+  `hidden` entfernen — fertig.
+- **Foreign Desk** (`content/foreign-desk.json`): Feld `instagram` füllen und
+  `npm run build` ausführen. Ein leeres Feld rendert gar keinen Button.
+
+Ohne echte URL bleibt der Button aus — bitte keine Profile raten.
 
 > **Offen:** Der angekündigte **ukrainische Of Counsel** ist bewusst noch **nicht**
 > hinterlegt — Name, Foto, Sprachen und Kurzprofil liegen noch nicht vor. Eine

@@ -29,6 +29,10 @@ const HREFLANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
 const OG_LOCALE = { de: "de_DE", en: "en_GB", ru: "ru_RU", ua: "uk_UA", bg: "bg_BG", mk: "mk_MK" };
 const SITE_ORIGIN = "https://shalumov-partner.de";
 
+// Same glyphs as the lawyer cards in index.html — keep the two in sync.
+const LINKEDIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.3V19H3V8.3h3.5ZM4.75 3A2.05 2.05 0 1 1 4.75 7.1 2.05 2.05 0 0 1 4.75 3ZM12 8.3v1.46h.05c.49-.92 1.69-1.9 3.48-1.9 3.72 0 4.41 2.45 4.41 5.64V19h-3.5v-4.88c0-1.16-.02-2.66-1.62-2.66-1.62 0-1.87 1.27-1.87 2.58V19h-3.5V8.3H12Z"/></svg>';
+const INSTAGRAM_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.1c2.57 0 2.88.01 3.89.06.94.04 1.45.2 1.79.33.45.17.77.38 1.11.72.34.34.55.66.72 1.11.13.34.29.85.33 1.79.05 1.01.06 1.32.06 3.89s-.01 2.88-.06 3.89c-.04.94-.2 1.45-.33 1.79-.17.45-.38.77-.72 1.11-.34.34-.66.55-1.11.72-.34.13-.85.29-1.79.33-1.01.05-1.32.06-3.89.06s-2.88-.01-3.89-.06c-.94-.04-1.45-.2-1.79-.33-.45-.17-.77-.38-1.11-.72-.34-.34-.55-.66-.72-1.11-.13-.34-.29-.85-.33-1.79-.05-1.01-.06-1.32-.06-3.89s.01-2.88.06-3.89c.04-.94.2-1.45.33-1.79.17-.45.38-.77.72-1.11.34-.34.66-.55 1.11-.72.34-.13.85-.29 1.79-.33 1.01-.05 1.32-.06 3.89-.06Zm0-1.73c-2.61 0-2.94.01-3.97.06-1.02.05-1.72.21-2.33.45-.63.25-1.17.57-1.7 1.11-.54.53-.86 1.07-1.11 1.7-.24.61-.4 1.31-.45 2.33-.05 1.03-.06 1.36-.06 3.98s.01 2.95.06 3.98c.05 1.02.21 1.72.45 2.33.25.63.57 1.17 1.11 1.7.53.54 1.07.86 1.7 1.11.61.24 1.31.4 2.33.45 1.03.05 1.36.06 3.97.06s2.94-.01 3.97-.06c1.02-.05 1.72-.21 2.33-.45.63-.25 1.17-.57 1.7-1.11.54-.53.86-1.07 1.11-1.7.24-.61.4-1.31.45-2.33.05-1.03.06-1.36.06-3.98s-.01-2.95-.06-3.98c-.05-1.02-.21-1.72-.45-2.33-.25-.63-.57-1.17-1.11-1.7-.53-.54-1.07-.86-1.7-1.11-.61-.24-1.31-.4-2.33-.45-1.03-.05-1.36-.06-3.97-.06Zm0 4.67a4.96 4.96 0 1 0 0 9.92 4.96 4.96 0 0 0 0-9.92Zm0 8.18a3.22 3.22 0 1 1 0-6.44 3.22 3.22 0 0 1 0 6.44Zm6.31-8.38a1.16 1.16 0 1 1-2.32 0 1.16 1.16 0 0 1 2.32 0Z"/></svg>';
+
 const BACK_LABEL = { de: "Zurück zur Übersicht", en: "Back to overview", ru: "Назад к обзору", ua: "Назад до огляду", bg: "Обратно към прегледа", mk: "Назад кон прегледот" };
 const CTA_LABEL = { de: "Kostenfreie Ersteinschätzung vereinbaren", en: "Schedule a Free Initial Assessment", ru: "Записаться на бесплатную первичную оценку", ua: "Записатися на безкоштовну первинну оцінку", bg: "Свържете се с нас сега", mk: "Стапете во контакт сега" };
 
@@ -565,7 +569,12 @@ function renderForeignDeskPage(shell, lang, base, desks, consultationLanguages) 
     const langs = (d.languages || []).map((l) => '<span class="desk-lang">' + escapeHtml(l) + "</span>").join("");
     let links = "";
     if (d.profile) links += '<a class="link-arrow" href="' + escapeAttr(d.profile.charAt(0) === "/" ? pathFor(lang, d.profile.replace(/^\/(?=#)/, "/")) : d.profile) + '" data-i18n="foreign.counselCta">' + escapeHtml(val(dict, base, "foreign.counselCta")) + "</a>";
-    if (d.linkedin) links += '<a class="social-link" href="' + escapeAttr(d.linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — LinkedIn"><span>LinkedIn</span></a>';
+    // Icon-only social buttons, and only for URLs that actually exist in the
+    // data — an empty field simply renders nothing rather than a dead link.
+    let social = "";
+    if (d.linkedin) social += '<a class="social-link" href="' + escapeAttr(d.linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — LinkedIn">' + LINKEDIN_ICON + "</a>";
+    if (d.instagram) social += '<a class="social-link" href="' + escapeAttr(d.instagram) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — Instagram">' + INSTAGRAM_ICON + "</a>";
+    if (social) links += '<span class="social-links">' + social + "</span>";
     return (
       '\n            <article class="desk-card reveal" data-reveal-index="' + (i % 2) + '">' + media +
       '<div class="desk-body">' +

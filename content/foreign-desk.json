@@ -8,6 +8,7 @@
     "languages": ["Українська", "Deutsch", "English"],
     "image": "assets/dateiname.jpg",
     "linkedin": "",
+    "instagram": "",
     "profile": "",
     "body": { "de": "Kurzprofil auf Deutsch.", "en": "Short profile in English.", "ru": "Краткий профиль по-русски." }
   },
@@ -36,6 +37,7 @@
       "languages": ["Deutsch", "English", "Русский", "Português", "Español"],
       "image": "assets/zhdanov.jpg",
       "linkedin": "https://www.linkedin.com/in/michael-zhdanov-94b299192",
+      "instagram": "",
       "profile": "/#michael-zhdanov",
       "body": {
         "de": "Als Of Counsel begleitet Michael Zhdanov nationale und internationale Mandanten bei grenzüberschreitenden wirtschaftsrechtlichen Fragestellungen — insbesondere im Gesellschafts-, Vertrags- und Immobilienrecht. Praktische Erfahrung sammelte er unter anderem bei einer internationalen Großkanzlei in Frankfurt am Main sowie in Berlin, Moskau und São Paulo.",
