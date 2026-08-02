@@ -100,6 +100,36 @@ p:last-child { margin-bottom: 0; }
 
 .h-lg { font-size: clamp(2rem, 4vw, 3.2rem); }
 
+/* Brand tittle — the red mark from the logo returns as the dot on every
+   lowercase "i" in the display headings. Only there: in body copy the letter
+   is far too frequent, and three of the six site languages have no dotted i
+   at all, so the device would read as noise instead of as the brand.
+   The offsets are measured from Fraunces itself (canvas pixel scan of the
+   glyph): the tittle box sits 0.65em–0.52em above the baseline and
+   0.05em–0.185em from the glyph origin, while the browser's inline content
+   area starts 0.98em above the baseline — hence top: 0.32em. The square is
+   grown ~0.01em per side so it fully covers the original dark tittle.
+   Fraunces draws its own tittle square, so the shape already matches the
+   logo mark. */
+.brand-i { position: relative; }
+.brand-i::after {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  left: 0.04em;
+  width: 0.155em;
+  height: 0.15em;
+  background: var(--accent);
+  pointer-events: none;
+}
+/* Italic Fraunces shifts the tittle right, over the slanted stem. */
+em .brand-i::after { left: 0.145em; }
+/* On the dark bands the deep red disappears into the background — the same
+   lightened accent the rest of the site uses on dark keeps it legible. */
+.hero-title .brand-i::after,
+.foreign-section .brand-i::after,
+.contact .brand-i::after { background: var(--accent-on-dark); }
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;

@@ -84,11 +84,39 @@
     });
     return frag;
   }
+  /* Brand tittle: the red square from the logo becomes the dot on every
+     lowercase "i" in a display heading (CSS .brand-i). Runs AFTER word
+     wrapping — wrapping first would make each "i" its own .word and break
+     the headline into separately animated fragments mid-word. Only the plain
+     ASCII "i" is touched: the overlay geometry is measured from Fraunces, and
+     accented variants (í, ï) carry a mark of their own. */
+  function markTittles(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.indexOf("i") !== -1 &&
+          !(n.parentNode.classList && n.parentNode.classList.contains("brand-i"))) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment();
+      node.nodeValue.split("i").forEach(function (part, idx) {
+        if (idx) {
+          var dot = document.createElement("span");
+          dot.className = "brand-i";
+          dot.textContent = "i";
+          frag.appendChild(dot);
+        }
+        if (part) frag.appendChild(document.createTextNode(part));
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
   function splitHeadline(el) {
     if (el.querySelector(".word")) return; // already split — avoid double-wrapping
     var frag = wrapWords(el);
     while (el.firstChild) el.removeChild(el.firstChild);
     el.appendChild(frag);
+    markTittles(el);
   }
   function revealHeadline(el, baseDelay) {
     splitHeadline(el);
