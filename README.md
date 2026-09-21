@@ -171,6 +171,29 @@ Die Seite `/foreign-desk/` wird aus `content/foreign-desk.json` erzeugt (Block `
 Je Eintrag: `name`, `role` (je Sprache), `languages`, `image`, optional `linkedin`,
 `instagram` und `profile`. Danach `npm run build` ausführen.
 
+**Eigene Profilseite statt kompakter Karte:** Trägt ein Eintrag zusätzlich einen Block
+`fullProfile` UND zeigt sein `profile`-Feld exakt auf `/foreign-desk/<id>/`, erzeugt
+`scripts/generate.js` (`renderDeskProfilePage`) automatisch eine eigene, mehrsprachige
+Profilseite unter dieser Adresse (die kompakte Karte auf `/foreign-desk/` bleibt zusätzlich
+bestehen und verlinkt dorthin). Gedacht für Fälle mit erklärungsbedürftigem Berufsstatus —
+aktuell Andrii Krasovytskyi, ukrainischer Advokat und Of Counsel für ukrainisches Recht:
+eine kompakte Karte reicht nicht für Zuständigkeitsgrenzen, Tätigkeitsschwerpunkte als
+Liste und einen Mandatsbegründungs-Hinweis. `fullProfile`-Felder (alle als
+`{de, en, ru, ua, bg, mk}`, siehe die bestehende Struktur als Vorlage): `disclaimer`
+(Kurzhinweis direkt unter dem Namen), `headline`, `intro` (Absätze durch Leerzeile
+getrennt), `focusLabel` + `focusItems` (Array), `jurisdictionHeading`/`-Body`,
+`cooperationHeading`/`-Body`, `languagesHeading`/`-Body`, `contactHeading`/`-Body`,
+`mandateNote`, `impressumLinkLabel`, `ctaLabel`, sowie `phone`/`email` (nicht
+sprachabhängig). Ein Eintrag ohne `fullProfile` bekommt weiterhin nur die kompakte Karte.
+
+**Wichtig bei berufsrechtlich heiklen Profilen:** Nur Formulierungen verwenden, die die
+Kanzlei/der Mandant ausdrücklich freigegeben hat — bei Andrii Krasovytskyi ist das
+`Website_Texte_Andrii_Krasovytskyi_Endfassung.docx` (Teil A/B im Wortlaut übernommen,
+Teil C bindend: nie „Rechtsanwalt"/„RA"/„Fachanwalt"/„Partner" für ihn, „Of Counsel"
+nie ohne den Zusatz „für ukrainisches Recht", kein Namens-Präfix „RA"). Bei jeder neuen
+Person mit ausländischer Zulassung dieselbe Sorgfalt: eher fragen als selbst
+formulieren.
+
 ## Social-Icons (LinkedIn / Instagram)
 
 Pro Anwalt steht ein gleich großes Icon-Paar zur Verfügung. LinkedIn ist überall
@@ -184,10 +207,8 @@ hinterlegt, **Instagram noch nicht** — die Profil-URLs liegen nicht vor.
 
 Ohne echte URL bleibt der Button aus — bitte keine Profile raten.
 
-> **Offen:** Der angekündigte **ukrainische Of Counsel** ist bewusst noch **nicht**
-> hinterlegt — Name, Foto, Sprachen und Kurzprofil liegen noch nicht vor. Eine
-> ausfüllbare Vorlage steht im selben File unter `_vorlage`. Bitte keine Angaben
-> erfinden: Der Bereich ist öffentlich und berufsrechtlich relevant.
+Andrii Krasovytskyi hat noch keine LinkedIn/Instagram-URL angegeben — `linkedin`/
+`instagram` bleiben deshalb leer, bis eine echte Adresse vorliegt.
 
 ## Bewertungen pflegen
 

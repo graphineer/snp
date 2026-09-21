@@ -1,9 +1,8 @@
 {
-  "_hinweis": "Foreign Desk — Ansprechpartner für internationale Mandate. Jeder Eintrag erscheint auf /foreign-desk/ (und in allen Sprachversionen). Felder 'role' und 'body' sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'languages' ist eine einfache Liste. Neuen Ansprechpartner ergänzen: Block in 'desks' hinzufügen, Foto nach assets/ legen, danach 'npm run build' ausführen. WICHTIG: Nur real bestätigte Angaben eintragen — dieser Bereich ist öffentlich und berufsrechtlich relevant.",
-  "_todo": "Der von der Kanzlei angekündigte ukrainische Of Counsel ist hier noch NICHT hinterlegt, weil Name, Foto, Sprachen und Kurzprofil noch nicht vorliegen. Sobald die Daten da sind: neuen Block in 'desks' ergänzen (Vorlage siehe '_vorlage').",
+  "_hinweis": "Foreign Desk — Ansprechpartner für internationale Mandate. Jeder Eintrag erscheint auf /foreign-desk/ (und in allen Sprachversionen). Felder 'role' und 'body' sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'languages' ist eine einfache Liste, Sprachnamen bleiben in der eigenen Schreibweise (kein Übersetzen). Namen von Personen bleiben in JEDER Sprache in lateinischer Schrift (Konvention der ganzen Website, siehe lawyers.*.name in i18n/*.json) — auch wenn eine vom Mandanten gelieferte Übersetzung den Namen kyrillisiert. Neuen Ansprechpartner ergänzen: Block in 'desks' hinzufügen, Foto nach assets/ legen, danach 'npm run build' ausführen. WICHTIG: Nur real bestätigte Angaben eintragen — dieser Bereich ist öffentlich und berufsrechtlich relevant.",
   "_vorlage": {
     "id": "vorname-nachname",
-    "name": "RA Vorname Nachname",
+    "name": "Vorname Nachname",
     "role": { "de": "Of Counsel · Ukrainian Desk", "en": "Of Counsel · Ukrainian Desk", "ru": "Of Counsel · украинское направление" },
     "languages": ["Українська", "Deutsch", "English"],
     "image": "assets/dateiname.jpg",
@@ -12,13 +11,188 @@
     "profile": "",
     "body": { "de": "Kurzprofil auf Deutsch.", "en": "Short profile in English.", "ru": "Краткий профиль по-русски." }
   },
-  "_sprachen_hinweis": "ACHTUNG — zwei verschiedene Dinge: (1) die SPRACHEN DER WEBSITE (Umschalter oben rechts: DE/EN/RU/UA/BG/MK) und (2) die BERATUNGSSPRACHEN unten — also die Sprachen, in denen tatsächlich ein Anwalt der Kanzlei berät. Die Liste unten bildet den tatsächlichen Stand ab. Sobald der ukrainische Of Counsel dabei ist: Eintrag 'Українська' ergänzen.",
+  "_sprachen_hinweis": "ACHTUNG — zwei verschiedene Dinge: (1) die SPRACHEN DER WEBSITE (Umschalter oben rechts: DE/EN/RU/UA/BG/MK) und (2) die BERATUNGSSPRACHEN unten — also die Sprachen, in denen tatsächlich ein Anwalt der Kanzlei berät. Seit 2026-09-21 mit Andrii Krasovytskyi vollständig: er deckt Ukrainisch ab und verstärkt Deutsch/Russisch.",
   "consultationLanguages": [
-    { "label": "Deutsch", "by": "Shalumov · Berov" },
+    { "label": "Deutsch", "by": "Shalumov · Berov · Krasovytskyi" },
     { "label": "English", "by": "Shalumov · Berov" },
-    { "label": "Русский", "by": "Shalumov" },
+    { "label": "Русский", "by": "Shalumov · Krasovytskyi" },
     { "label": "Български", "by": "Berov" },
-    { "label": "Македонски", "by": "Berov" }
+    { "label": "Македонски", "by": "Berov" },
+    { "label": "Українська", "by": "Krasovytskyi" }
   ],
-  "desks": []
+  "desks": [
+    {
+      "id": "andrii-krasovytskyi",
+      "name": "Andrii Krasovytskyi",
+      "_quelle": "Website_Texte_Andrii_Krasovytskyi_Endfassung.docx, vom Auftraggeber am 2026-09-21 als freigabereife Endfassung übermittelt. DE und RU sind der wörtliche Text aus dem Dokument (Teil A / Teil B); EN/UA/BG/MK sind eigene, inhaltlich treue Übersetzungen. Verbindliche Vorgaben aus Teil C 'Hinweise für die technische und rechtliche Umsetzung' wurden befolgt: niemals 'Rechtsanwalt'/'RA'/'Fachanwalt'/'Partner' für ihn verwenden, 'Of Counsel' nie ohne den Zusatz 'für ukrainisches Recht' (bzw. das sprachliche Äquivalent), kein 'RA'-Namenspräfix.",
+      "role": {
+        "de": "Ukrainischer Advokat · Of Counsel für ukrainisches Recht",
+        "en": "Ukrainian Advocate · Of Counsel for Ukrainian Law",
+        "ru": "Украинский адвокат · Of Counsel по украинскому праву",
+        "ua": "Український адвокат · Of Counsel з українського права",
+        "bg": "Украински адвокат · Of Counsel по украинско право",
+        "mk": "Украински адвокат · Of Counsel за украинско право"
+      },
+      "languages": ["Українська", "Русский", "Deutsch"],
+      "image": "assets/krasovytskyi.jpg",
+      "linkedin": "",
+      "instagram": "",
+      "profile": "/foreign-desk/andrii-krasovytskyi/",
+      "body": {
+        "de": "Andrii Krasovytskyi berät Privatpersonen und Unternehmen im ukrainischen Recht. Seine Tätigkeitsschwerpunkte liegen im ukrainischen Familienrecht, Zivilrecht und Strafrecht sowie in der Vertretung vor ukrainischen Gerichten und Behörden. In grenzüberschreitenden Mandaten arbeitet er eng mit den in Deutschland zugelassenen Rechtsanwältinnen und Rechtsanwälten der Kanzlei zusammen.",
+        "en": "Andrii Krasovytskyi advises private individuals and companies on Ukrainian law. His practice focuses on Ukrainian family law, civil law and criminal law, as well as representation before Ukrainian courts and authorities. In cross-border matters, he works closely with the firm's German-licensed attorneys.",
+        "ru": "Андрий Красовицкий консультирует частных лиц и компании по вопросам украинского права. Основные направления его деятельности - украинское семейное, гражданское и уголовное право, а также представительство в украинских судах и органах власти. По трансграничным делам он тесно взаимодействует с допущенными к адвокатской деятельности в Германии адвокатами канцелярии.",
+        "ua": "Andrii Krasovytskyi консультує приватних осіб та компанії з питань українського права. Основні напрями його діяльності — українське сімейне право, цивільне право та кримінальне право, а також представництво в українських судах і органах влади. У транскордонних справах він тісно співпрацює з адвокатами канцелярії, допущеними до адвокатської діяльності в Німеччині.",
+        "bg": "Andrii Krasovytskyi консултира физически лица и дружества по въпроси на украинското право. Основните му области на дейност са украинското семейно право, гражданско право и наказателно право, както и представителство пред украински съдилища и органи. По трансгранични дела той работи в тясно сътрудничество с адвокатите на кантората, допуснати до адвокатска дейност в Германия.",
+        "mk": "Andrii Krasovytskyi советува физички лица и компании за прашања од украинското право. Неговите главни подрачја на дејност се украинското семејно право, граѓанското право и кривичното право, како и застапување пред украински судови и органи. Во прекугранични предмети тој блиску соработува со адвокатите на канцеларијата овластени за адвокатска дејност во Германија."
+      },
+      "fullProfile": {
+        "disclaimer": {
+          "de": "Andrii Krasovytskyi ist ukrainischer Advokat und beim Bundesamt für Justiz gemäß § 10 Abs. 1 Satz 1 Nr. 3 RDG für Rechtsdienstleistungen im ukrainischen Recht registriert. Er ist nicht als deutscher Rechtsanwalt zugelassen.",
+          "en": "Andrii Krasovytskyi is a Ukrainian Advocate, registered with the German Federal Office of Justice under § 10 (1) sentence 1 no. 3 RDG for legal services in Ukrainian law. He is not admitted as a German Rechtsanwalt.",
+          "ru": "Андрий Красовицкий является украинским адвокатом и зарегистрирован Федеральным ведомством юстиции Германии согласно § 10 абз. 1 предл. 1 № 3 RDG для оказания юридических услуг по украинскому праву. Он не имеет статуса немецкого Rechtsanwalt.",
+          "ua": "Andrii Krasovytskyi є українським адвокатом і зареєстрований Федеральним відомством юстиції Німеччини згідно з § 10 абз. 1 речення 1 № 3 RDG для надання юридичних послуг з українського права. Він не має статусу німецького Rechtsanwalt.",
+          "bg": "Andrii Krasovytskyi е украински адвокат и е регистриран във Федералната служба по правосъдие на Германия съгласно § 10, ал. 1, изр. 1, № 3 RDG за правни услуги по украинско право. Той не е допуснат като германски Rechtsanwalt.",
+          "mk": "Andrii Krasovytskyi е украински адвокат и е регистриран кај Федералната служба за правда на Германија согласно § 10 став 1 реченица 1 бр. 3 RDG за правни услуги од украинското право. Тој не е овластен како германски Rechtsanwalt."
+        },
+        "headline": {
+          "de": "Ukrainisches Recht kompetent begleitet in Deutschland und der Ukraine",
+          "en": "Ukrainian law, competently handled in Germany and Ukraine",
+          "ru": "Украинское право - компетентное сопровождение в Германии и Украине",
+          "ua": "Компетентний супровід з українського права в Німеччині та Україні",
+          "bg": "Компетентно съдействие по украинско право в Германия и Украйна",
+          "mk": "Компетентна поддршка за украинско право во Германија и Украина"
+        },
+        "intro": {
+          "de": "Rechtliche Fragen mit Bezug zur Ukraine erfordern nicht nur Sprachkenntnisse, sondern vor allem eine verlässliche Einordnung nach ukrainischem Recht und eine klare Abstimmung mit den deutschen Beratern. Andrii Krasovytskyi ist seit 2011 als Advokat in der Ukraine tätig und beim Bundesamt für Justiz für Rechtsdienstleistungen im ukrainischen Recht registriert.\n\nEr begleitet Privatpersonen und Unternehmen bei ukrainischen Rechtsfragen, vertritt Mandanten nach Maßgabe des ukrainischen Rechts vor ukrainischen Gerichten und Behörden und koordiniert grenzüberschreitende Sachverhalte mit den deutschen Rechtsanwältinnen und Rechtsanwälten der Kanzlei. Ziel ist eine verständliche, praktische und auf den konkreten Fall zugeschnittene Beratung.",
+          "en": "Legal matters connected to Ukraine call for more than language skills — above all, they require a reliable assessment under Ukrainian law and close coordination with the German-side advisers. Andrii Krasovytskyi has practised as an Advocate in Ukraine since 2011 and is registered with the Federal Office of Justice for legal services in Ukrainian law.\n\nHe advises private individuals and companies on Ukrainian legal matters, represents clients before Ukrainian courts and authorities under Ukrainian law, and coordinates cross-border matters with the firm's German-licensed attorneys. The aim is advice that is understandable, practical and tailored to the specific case.",
+          "ru": "Правовые вопросы, связанные с Украиной, требуют не только знания языка, но прежде всего надежной правовой оценки по украинскому праву и четкой координации с немецкими консультантами. Андрий Красовицкий работает адвокатом в Украине с 2011 года и зарегистрирован Федеральным ведомством юстиции Германии для оказания юридических услуг по украинскому праву.\n\nОн сопровождает частных лиц и компании по вопросам украинского права, представляет доверителей в украинских судах и органах власти в соответствии с украинским правом и координирует трансграничные дела с немецкими адвокатами канцелярии. Цель работы - понятная, практичная и адаптированная к конкретной ситуации юридическая помощь.",
+          "ua": "Правові питання, пов'язані з Україною, потребують не лише знання мови, а насамперед надійної правової оцінки за українським правом та чіткої координації з німецькими консультантами. Andrii Krasovytskyi працює адвокатом в Україні з 2011 року та зареєстрований Федеральним відомством юстиції Німеччини для надання юридичних послуг з українського права.\n\nВін супроводжує приватних осіб та компанії з питань українського права, представляє довірителів в українських судах і органах влади відповідно до українського права та координує транскордонні справи з німецькими адвокатами канцелярії. Мета — зрозуміла, практична та адаптована до конкретної ситуації консультація.",
+          "bg": "Правните въпроси, свързани с Украйна, изискват не само езикови познания, а преди всичко надеждна правна оценка според украинското право и ясна координация с германските консултанти. Andrii Krasovytskyi упражнява адвокатска дейност в Украйна от 2011 г. и е регистриран във Федералната служба по правосъдие за правни услуги по украинско право.\n\nТой съдейства на физически лица и дружества по украински правни въпроси, представлява доверители съгласно украинското право пред украински съдилища и органи и координира трансгранични случаи с германските адвокати на кантората. Целта е разбираема, практична и съобразена с конкретния случай консултация.",
+          "mk": "Правните прашања поврзани со Украина бараат не само јазично познавање, туку пред сè сигурна правна проценка според украинското право и јасна координација со германските советници. Andrii Krasovytskyi работи како адвокат во Украина од 2011 година и е регистриран кај Федералната служба за правда за правни услуги од украинското право.\n\nТој ги придружува физичките лица и компаниите за украински правни прашања, ги застапува доверителите според украинското право пред украински судови и органи и ги координира прекуграничните предмети со германските адвокати на канцеларијата. Целта е разбирлив, практичен и на конкретниот случај прилагоден совет."
+        },
+        "focusLabel": {
+          "de": "Tätigkeitsschwerpunkte", "en": "Focus areas", "ru": "Основные направления деятельности",
+          "ua": "Основні напрями діяльності", "bg": "Основни области на дейност", "mk": "Главни подрачја на дејност"
+        },
+        "focusItems": {
+          "de": [
+            "Ukrainisches Familienrecht, insbesondere Trennung und Scheidung, Unterhalt, elterliche Sorge, Umgang und vermögensrechtliche Folgen nach ukrainischem Recht",
+            "Ukrainisches Zivil- und Vertragsrecht, insbesondere Prüfung und Gestaltung von Verträgen sowie Durchsetzung und Abwehr zivilrechtlicher Ansprüche",
+            "Ukrainisches Strafrecht, insbesondere Beratung, Verteidigung und Vertretung in ukrainischen Strafverfahren im Rahmen der jeweils geltenden Verfahrensvorschriften",
+            "Vertretung vor ukrainischen Gerichten und Behörden, einschließlich der Teilnahme an Verhandlungen per Videokonferenz, soweit dies rechtlich und technisch zulässig ist",
+            "Grenzüberschreitende Sachverhalte zwischen Deutschland und der Ukraine in abgestimmter Zusammenarbeit mit den zuständigen deutschen Rechtsanwältinnen und Rechtsanwälten der Kanzlei"
+          ],
+          "en": [
+            "Ukrainian family law, in particular separation and divorce, maintenance, parental custody, contact rights and the financial consequences under Ukrainian law",
+            "Ukrainian civil and contract law, in particular reviewing and drafting contracts as well as asserting and defending against civil-law claims",
+            "Ukrainian criminal law, in particular advice, defence and representation in Ukrainian criminal proceedings within the applicable procedural rules",
+            "Representation before Ukrainian courts and authorities, including participation in hearings by video conference where this is legally and technically permitted",
+            "Cross-border matters between Germany and Ukraine, in coordinated cooperation with the firm's responsible German-licensed attorneys"
+          ],
+          "ru": [
+            "Украинское семейное право, в частности раздельное проживание и развод, алименты, родительская опека, порядок общения с ребенком и имущественные последствия по украинскому праву",
+            "Украинское гражданское и договорное право, в частности проверка и подготовка договоров, предъявление и защита от гражданско-правовых требований",
+            "Украинское уголовное право, в частности консультирование, защита и представительство в украинских уголовных производствах в рамках применимых процессуальных норм",
+            "Представительство в украинских судах и органах власти, включая участие в заседаниях по видеоконференции, если это юридически и технически допустимо",
+            "Трансграничные дела между Германией и Украиной в согласованном взаимодействии с ответственными немецкими адвокатами канцелярии"
+          ],
+          "ua": [
+            "Українське сімейне право, зокрема роздільне проживання та розлучення, аліменти, батьківська опіка, порядок спілкування з дитиною та майнові наслідки за українським правом",
+            "Українське цивільне та договірне право, зокрема перевірка та підготовка договорів, а також пред'явлення та захист від цивільно-правових вимог",
+            "Українське кримінальне право, зокрема консультування, захист і представництво в українських кримінальних провадженнях у межах чинних процесуальних норм",
+            "Представництво в українських судах і органах влади, включно з участю в засіданнях у режимі відеоконференції, якщо це юридично та технічно допустимо",
+            "Транскордонні справи між Німеччиною та Україною в узгодженій співпраці з відповідальними німецькими адвокатами канцелярії"
+          ],
+          "bg": [
+            "Украинско семейно право, по-специално разделно съжителство и развод, издръжка, родителски права, режим на лични отношения и имуществени последици съгласно украинското право",
+            "Украинско гражданско и договорно право, по-специално проверка и изготвяне на договори, както и предявяване и защита срещу гражданскоправни претенции",
+            "Украинско наказателно право, по-специално консултиране, защита и представителство в украински наказателни производства в рамките на приложимите процесуални правила",
+            "Представителство пред украински съдилища и органи, включително участие в заседания чрез видеоконферентна връзка, доколкото това е правно и технически допустимо",
+            "Трансгранични случаи между Германия и Украйна в съгласувано сътрудничество с отговорните германски адвокати на кантората"
+          ],
+          "mk": [
+            "Украинско семејно право, особено раздвојување и развод, издршка, родителско старателство, режим на контакт и имотни последици според украинското право",
+            "Украинско граѓанско и договорно право, особено проверка и изработка на договори, како и остварување и одбрана од граѓанскоправни барања",
+            "Украинско кривично право, особено советување, одбрана и застапување во украински кривични постапки во рамки на важечките процесни прописи",
+            "Застапување пред украински судови и органи, вклучувајќи учество на рочишта преку видеоконференција, доколку тоа е правно и технички дозволено",
+            "Прекугранични предмети меѓу Германија и Украина во усогласена соработка со надлежните германски адвокати на канцеларијата"
+          ]
+        },
+        "jurisdictionHeading": {
+          "de": "Klare Zuständigkeit bei grenzüberschreitenden Fällen",
+          "en": "Clear division of responsibility in cross-border cases",
+          "ru": "Четкое распределение компетенции в трансграничных делах",
+          "ua": "Чіткий розподіл компетенції у транскордонних справах",
+          "bg": "Ясно разграничаване на компетентността при трансгранични случаи",
+          "mk": "Јасна надлежност кај прекугранични случаи"
+        },
+        "jurisdictionBody": {
+          "de": "Andrii Krasovytskyi erbringt eigene Rechtsdienstleistungen ausschließlich zum ukrainischen Recht und innerhalb seiner Registrierung nach dem Rechtsdienstleistungsgesetz. Er ist nicht als deutscher Rechtsanwalt zugelassen. Rechtsberatung zum deutschen Recht sowie die Vertretung vor deutschen Gerichten und deutschen Behörden erfolgen ausschließlich durch die in Deutschland zugelassenen Rechtsanwältinnen und Rechtsanwälte der Kanzlei.\n\nBei Mandaten mit Bezug zu beiden Rechtsordnungen werden die Aufgaben und Verantwortlichkeiten zu Beginn transparent festgelegt. So erhalten Mandanten für jeden Teil des Falles die jeweils zuständige rechtliche Betreuung.",
+          "en": "Andrii Krasovytskyi provides his own legal services exclusively on Ukrainian law and within the scope of his registration under the German Legal Services Act. He is not admitted as a German Rechtsanwalt. Advice on German law and representation before German courts and authorities are provided exclusively by the firm's German-licensed attorneys.\n\nIn matters touching both legal systems, tasks and responsibilities are set out transparently from the outset, so that clients receive the appropriate legal support for each part of the case.",
+          "ru": "Андрий Красовицкий самостоятельно оказывает юридические услуги исключительно по украинскому праву и в пределах своей регистрации по Закону Германии о юридических услугах. Он не имеет статуса немецкого Rechtsanwalt. Консультирование по немецкому праву, а также представительство в немецких судах и органах власти осуществляют исключительно допущенные к адвокатской деятельности в Германии адвокаты канцелярии.\n\nВ делах, затрагивающих обе правовые системы, задачи и ответственность заранее распределяются прозрачным образом. Благодаря этому каждую часть дела ведет специалист с соответствующей компетенцией.",
+          "ua": "Andrii Krasovytskyi самостійно надає юридичні послуги виключно з українського права та в межах своєї реєстрації згідно із Законом Німеччини про юридичні послуги. Він не має статусу німецького Rechtsanwalt. Консультування з німецького права, а також представництво в німецьких судах і органах влади здійснюють виключно адвокати канцелярії, допущені до адвокатської діяльності в Німеччині.\n\nУ справах, що стосуються обох правових систем, завдання та відповідальність заздалегідь чітко розподіляються. Завдяки цьому кожну частину справи веде фахівець із відповідною компетенцією.",
+          "bg": "Andrii Krasovytskyi предоставя собствени правни услуги изключително по украинско право и в рамките на регистрацията си съгласно германския Закон за правните услуги. Той не е допуснат като германски Rechtsanwalt. Консултации по германско право, както и представителство пред германски съдилища и органи, се извършват изключително от адвокатите на кантората, допуснати до адвокатска дейност в Германия.\n\nПри случаи, засягащи и двете правни системи, задачите и отговорностите се определят прозрачно още в началото. По този начин доверителите получават компетентно правно съдействие за всяка част от случая.",
+          "mk": "Andrii Krasovytskyi обезбедува сопствени правни услуги исклучиво за украинско право и во рамки на неговата регистрација според германскиот Закон за правни услуги. Тој не е овластен како германски Rechtsanwalt. Правни совети за германско право, како и застапување пред германски судови и органи, вршат исклучиво адвокатите на канцеларијата овластени за адвокатска дејност во Германија.\n\nКај предмети што се однесуваат на двата правни системи, задачите и одговорностите се утврдуваат транспарентно уште на почетокот. На тој начин доверителите добиваат соодветна правна поддршка за секој дел од случајот."
+        },
+        "cooperationHeading": {
+          "de": "Zusammenarbeit mit der Kanzlei", "en": "Cooperation with the firm", "ru": "Сотрудничество с канцелярией",
+          "ua": "Співпраця з канцелярією", "bg": "Сътрудничество с кантората", "mk": "Соработка со канцеларијата"
+        },
+        "cooperationBody": {
+          "de": "Andrii Krasovytskyi arbeitet als selbständiger Of Counsel für ukrainisches Recht mit Shalumov & Partner zusammen. Die Bezeichnung „Of Counsel“ beschreibt eine dauerhafte fachliche Kooperation. Sie begründet weder eine Zulassung als deutscher Rechtsanwalt noch eine gesellschaftsrechtliche Beteiligung an der Partnerschaft oder ein Arbeitsverhältnis mit der Kanzlei.",
+          "en": "Andrii Krasovytskyi cooperates with Shalumov & Partner as an independent Of Counsel for Ukrainian law. The title \"Of Counsel\" describes an ongoing professional cooperation. It does not constitute admission as a German Rechtsanwalt, an equity stake in the partnership, or an employment relationship with the firm.",
+          "ru": "Андрий Красовицкий сотрудничает с Shalumov & Partner как самостоятельный Of Counsel по украинскому праву. Обозначение Of Counsel означает постоянное профессиональное сотрудничество. Оно не предоставляет статуса немецкого Rechtsanwalt, не означает участия в партнерстве и не создает трудовых отношений с канцелярией.",
+          "ua": "Andrii Krasovytskyi співпрацює з Shalumov & Partner як самостійний Of Counsel з українського права. Позначення «Of Counsel» означає постійну фахову співпрацю. Воно не надає статусу німецького Rechtsanwalt, не означає участі в партнерстві та не створює трудових відносин із канцелярією.",
+          "bg": "Andrii Krasovytskyi си сътрудничи с Shalumov & Partner като самостоятелен Of Counsel по украинско право. Обозначението „Of Counsel“ описва трайно професионално сътрудничество. То не поражда нито допускане като германски Rechtsanwalt, нито дялово участие в партньорството, нито трудово правоотношение с кантората.",
+          "mk": "Andrii Krasovytskyi соработува со Shalumov & Partner како самостоен Of Counsel за украинско право. Ознаката „Of Counsel“ опишува трајна стручна соработка. Таа не претставува ниту овластување како германски Rechtsanwalt, ниту сопственички удел во партнерството, ниту работен однос со канцеларијата."
+        },
+        "languagesHeading": {
+          "de": "Sprachen", "en": "Languages", "ru": "Языки", "ua": "Мови", "bg": "Езици", "mk": "Јазици"
+        },
+        "languagesBody": {
+          "de": "Beratung ist auf Ukrainisch, Russisch und Deutsch möglich.",
+          "en": "Advice is available in Ukrainian, Russian and German.",
+          "ru": "Консультации возможны на украинском, русском и немецком языках.",
+          "ua": "Консультації можливі українською, російською та німецькою мовами.",
+          "bg": "Консултации са възможни на украински, руски и немски език.",
+          "mk": "Совети се можни на украински, руски и германски јазик."
+        },
+        "contactHeading": {
+          "de": "Kontakt und Mandatsannahme", "en": "Contact and taking on a matter", "ru": "Контакт и принятие поручения",
+          "ua": "Контакт і прийняття доручення", "bg": "Контакт и приемане на поръчение", "mk": "Контакт и прифаќање на предметот"
+        },
+        "contactBody": {
+          "de": "Sie benötigen Unterstützung in einer Angelegenheit des ukrainischen Rechts oder in einem grenzüberschreitenden Fall zwischen Deutschland und der Ukraine? Nehmen Sie Kontakt auf, damit Zuständigkeit, Beratungsbedarf und das weitere Vorgehen geklärt werden können.",
+          "en": "Do you need support with a matter of Ukrainian law or a cross-border case between Germany and Ukraine? Get in touch so that responsibility, the scope of advice needed and next steps can be clarified.",
+          "ru": "Вам нужна помощь по украинскому праву или по трансграничному делу между Германией и Украиной? Свяжитесь с нами, чтобы определить компетенцию, объем необходимой консультации и дальнейшие шаги.",
+          "ua": "Вам потрібна допомога з питання українського права або транскордонної справи між Німеччиною та Україною? Зв'яжіться з нами, щоб визначити компетенцію, обсяг необхідної консультації та подальші кроки.",
+          "bg": "Нуждаете ли се от съдействие по въпрос на украинското право или по трансграничен случай между Германия и Украйна? Свържете се с нас, за да изясним компетентността, обхвата на необходимата консултация и следващите стъпки.",
+          "mk": "Ви е потребна поддршка во предмет од украинското право или во прекуграничен случај меѓу Германија и Украина? Контактирајте нè за да се разјасни надлежноста, потребниот обем на совети и понатамошните чекори."
+        },
+        "mandateNote": {
+          "de": "Die Informationen auf dieser Website und eine Kontaktaufnahme begründen noch kein Mandatsverhältnis. Ein Mandat kommt erst nach Prüfung möglicher Interessenkonflikte, Klärung des zuständigen Vertragspartners und ausdrücklicher Bestätigung der Mandatsannahme zustande.",
+          "en": "The information on this website and getting in touch do not yet establish a client relationship. A mandate only comes into existence after a conflict-of-interest check, clarification of the contracting party, and express confirmation that the mandate has been accepted.",
+          "ru": "Информация на сайте и обращение сами по себе еще не создают отношений адвокат-клиент. Поручение считается принятым только после проверки возможного конфликта интересов, определения стороны договора и прямого подтверждения принятия поручения.",
+          "ua": "Інформація на цьому сайті та звернення самі собою ще не створюють відносин адвокат-клієнт. Доручення вважається прийнятим лише після перевірки можливого конфлікту інтересів, визначення сторони договору та прямого підтвердження прийняття доручення.",
+          "bg": "Информацията на този уебсайт и осъществяването на контакт сами по себе си все още не пораждат правоотношение по поръчение. Поръчение възниква едва след проверка за евентуален конфликт на интереси, изясняване на страната по договора и изрично потвърждение за приемане на поръчението.",
+          "mk": "Информациите на оваа веб-страница и самото контактирање сè уште не создаваат однос на застапување. Предметот се смета за прифатен дури по проверка на можен судир на интереси, разјаснување на договорната страна и изречно потврдување на прифаќањето."
+        },
+        "impressumLinkLabel": {
+          "de": "Ergänzende Pflichtangaben im Impressum",
+          "en": "Supplementary mandatory disclosures in the legal notice",
+          "ru": "Дополнительные обязательные сведения в разделе Impressum",
+          "ua": "Додаткові обов'язкові відомості в розділі Impressum",
+          "bg": "Допълнителни задължителни данни в раздел Impressum",
+          "mk": "Дополнителни задолжителни податоци во делот Impressum"
+        },
+        "ctaLabel": {
+          "de": "Erstgespräch anfragen", "en": "Request an initial consultation", "ru": "Запросить первичную консультацию",
+          "ua": "Запросити первинну консультацію", "bg": "Запитване за първоначален разговор", "mk": "Побарајте прв разговор"
+        },
+        "phone": "+49 176 77616782",
+        "email": "13dagas@gmail.com"
+      }
+    }
+  ]
 }

@@ -921,6 +921,71 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .desk-photo { aspect-ratio: 4 / 3; }
 }
 
+/* Foreign Desk — individual profile page ( /foreign-desk/<id>/, generated ) -
+   Built for content whose legal precision matters (jurisdiction boundaries,
+   a mandate-formation notice) and doesn't fit a compact desk-card. */
+.desk-profile-header {
+  display: flex; align-items: flex-start; gap: clamp(1.2rem, 3vw, 2rem);
+  margin: 1.4rem 0 1.6rem;
+}
+.desk-profile-photo {
+  margin: 0; flex: none; width: clamp(88px, 16vw, 132px); aspect-ratio: 3 / 4;
+  overflow: hidden; position: relative;
+  background: linear-gradient(142deg, #a8355a 0%, var(--accent) 42%, var(--accent-deep) 100%);
+}
+.desk-profile-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.desk-profile-headtext { min-width: 0; padding-top: 0.2rem; }
+.desk-profile-headtext .h-lg { margin-bottom: 0.4rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.desk-profile-role {
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--accent-deep);
+  margin-bottom: 0.7rem;
+}
+/* The compact legal notice mandated directly under the name — set apart as
+   a quiet, bordered aside rather than folded into the running prose, so it
+   reads as boilerplate rather than as part of the pitch. */
+.desk-profile-disclaimer {
+  font-size: 0.85rem; line-height: 1.55; color: var(--muted);
+  border-left: 2px solid var(--line-2); padding-left: 0.9rem;
+  margin: 0 0 2rem; max-width: 60ch;
+}
+.desk-profile-lead {
+  font-family: var(--serif); font-weight: 500; font-size: clamp(1.2rem, 2vw, 1.5rem);
+  margin: 0 0 1.2rem; max-width: 32ch;
+}
+.desk-profile-heading {
+  font-family: var(--sans); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink); margin: 2.2rem 0 0.9rem;
+}
+.desk-profile-section:first-of-type .desk-profile-heading { margin-top: 0; }
+.desk-profile-section p { color: var(--ink-2); font-size: 1rem; line-height: 1.7; max-width: 62ch; }
+.desk-profile-section p + p { margin-top: 1em; }
+.focus-list {
+  margin: 0 0 2.2rem; padding: 0; list-style: none; max-width: 62ch;
+  display: flex; flex-direction: column; gap: 0.8rem;
+}
+.focus-list li {
+  position: relative; padding-left: 1.3rem; color: var(--ink-2); font-size: 1rem; line-height: 1.6;
+}
+.focus-list li::before {
+  content: ""; position: absolute; left: 0; top: 0.5em;
+  width: var(--brand-mark); height: var(--brand-mark); background: var(--accent);
+}
+.desk-profile-mandate-note {
+  color: var(--muted); font-size: 0.88rem; line-height: 1.6; max-width: 62ch; margin-top: 1.2rem;
+}
+.desk-profile-contact-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 1.2rem 0 1.4rem; }
+/* This page sits on the light background, unlike .contact-line (built for
+   the dark contact band) — reusing that class here left the phone/email
+   links white-on-off-white, invisible. */
+.desk-profile-contact-link { color: var(--accent-deep); font-weight: 600; }
+.desk-profile-contact-link:hover, .desk-profile-contact-link:focus-visible { text-decoration: underline; }
+.desk-profile-impressum-link { margin-top: 2.5rem; font-size: 0.88rem; }
+.desk-profile-impressum-link a { color: var(--accent-deep); font-weight: 600; }
+@media (max-width: 560px) {
+  .desk-profile-header { flex-direction: column; }
+  .desk-profile-photo { width: min(52vw, 168px); }
+}
+
 /* News listing page ( /aktuelles/ — magazine layout, generated ) ------------ */
 /* Toolbar: one "Filter" dropdown (category + calendar range) + search */
 .news-toolbar {
