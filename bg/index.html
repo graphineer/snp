@@ -333,10 +333,13 @@
       </section>
 
       <!-- BEWERTUNGEN
-           Until an API is connected this section shows honest placeholders,
-           while the platform tiles remain useful direct links. To activate the
-           loader later, set data-reviews-endpoint to the reviews API URL. -->
-      <section id="bewertungen" class="section reviews-section" data-reviews-root data-reviews-endpoint="" data-reviews-state="empty">
+           Google reviews load live from /api/reviews (see that file — a
+           Vercel serverless function wrapping the Places API; it answers
+           500 without GOOGLE_PLACES_API_KEY configured, and the loader in
+           js/main.js falls back to its honest "reachable directly via the
+           cards" message rather than breaking anything). anwalt.de has no
+           public API; see README.md "Bewertungen pflegen" for that platform. -->
+      <section id="bewertungen" class="section reviews-section" data-reviews-root data-reviews-endpoint="/api/reviews" data-reviews-state="empty">
         <div class="wrap">
           <div class="section-head reveal">
             <p class="eyebrow" data-i18n="reviews.eyebrow">§ 05 — Отзиви</p>

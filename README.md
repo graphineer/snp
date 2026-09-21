@@ -191,15 +191,49 @@ Ohne echte URL bleibt der Button aus — bitte keine Profile raten.
 
 ## Bewertungen pflegen
 
-Der Abschnitt „Bewertungen" liest `content/reviews.json`:
+### Google — lädt live, aktualisiert sich selbst
 
-- `platforms.google` / `platforms.anwalt`: `score` (Gesamtnote) und `count` (Anzahl).
-  Solange beides `null` ist, wird bei den Plattformkarten keine Zahl angezeigt.
-- `reviews`: nur **echte**, von den Profilen übernommene 5-Sterne-Bewertungen
-  (maximal drei werden angezeigt). `lang` ist die Originalsprache; weitere Sprachen
-  im Feld `text` gelten als Übersetzung und werden auf der Website automatisch als
-  **„Übersetzung"** gekennzeichnet — Übersetzungen erscheinen nie als Original.
+Der Abschnitt „Bewertungen" ruft für Google `/api/reviews` auf (`api/reviews.js`,
+eine Vercel-Funktion, die die Google **Places API (New)** abfragt und passend zur
+gerade angezeigten Sprache Gesamtnote, Anzahl und bis zu drei 5-Sterne-Bewertungen
+liefert — inklusive Original/Übersetzung-Kennzeichnung, siehe Kommentar im Dateikopf).
 
-Google und anwalt.de bieten keine frei einbindbare Schnittstelle für Bewertungstexte;
-die Auswahl wird deshalb bewusst von Hand gepflegt und verlinkt zusätzlich auf die
-Originalprofile.
+**Einmalige Einrichtung (im Vercel-Dashboard, nicht im Code):**
+
+1. Google-Cloud-Projekt anlegen, „Places API (New)" aktivieren, Abrechnung
+   hinterlegen (Google verlangt eine Zahlungsmethode, auch wenn die Kosten hier
+   sehr gering bleiben — bei wöchentlichem Caching über alle 6 Sprachen realistisch
+   **rund 1–2 € im Monat**, nicht pro Website-Besuch).
+2. API-Key erzeugen und sinnvoll einschränken (auf „Places API" und idealerweise
+   auf die Place-ID der Kanzlei).
+3. In Vercel: Project → Settings → Environment Variables →
+   `GOOGLE_PLACES_API_KEY` = der Key. Danach neu deployen.
+
+Ohne diese Variable antwortet `/api/reviews` mit 500 — die Seite bricht dadurch
+**nicht**, sondern zeigt denselben ehrlichen Hinweis wie bisher („Die
+Bewertungsprofile sind direkt über die Plattformkarten erreichbar."). Die Antwort
+wird serverseitig eine Woche lang zwischengespeichert (Cache-Control), damit nicht
+bei jedem Seitenaufruf ein kostenpflichtiger Google-Aufruf ausgelöst wird.
+
+Die Place-ID steht sowohl im Google-Link der Plattformkarte in `index.html` als
+auch am Anfang von `api/reviews.js` (`PLACE_ID`) — beide müssen bei einem Umzug
+des Google-Profils zusammen aktualisiert werden.
+
+### anwalt.de — kein öffentliches API, dafür ein offizielles Widget
+
+anwalt.de blockiert automatisierten Zugriff (Cloudflare-Bot-Schutz); ein Scraper
+wäre unzuverlässig und wird hier bewusst nicht gebaut. Stattdessen bietet
+anwalt.de registrierten Anwälten fertige **Profil-Widgets** zum Einbetten:
+im eigenen anwalt.de-Konto unter „Profil-Widgets" das Widget „aktuelle
+Bewertungsdurchschnitt" konfigurieren, den erzeugten HTML/JS-Code kopieren und
+mir schicken — der lässt sich direkt neben oder anstelle der jetzigen
+anwalt.de-Kachel einsetzen und aktualisiert sich danach von selbst, ganz ohne
+eigene Serverfunktion.
+
+### content/reviews.json — nur noch Fallback-Dokumentation
+
+Die Datei bleibt als von Hand geprüfter Datensatz stehen (zuletzt live von
+Google Maps abgelesen am 2026-09-21, siehe `_quelle`), wird aber von der Seite
+selbst nicht mehr automatisch geladen, sobald `/api/reviews` erreichbar ist. Bei
+Bedarf lässt sie sich jederzeit wieder als Quelle nutzen, indem
+`data-reviews-endpoint` in `index.html` auf `""` zurückgesetzt wird.

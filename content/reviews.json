@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Bewertungen für den Abschnitt 'Bewertungen'. WICHTIG: Nur echte, selbst von den Profilen übernommene Bewertungen eintragen — nichts erfinden und nichts erfinden lassen. Google und anwalt.de bieten kein frei nutzbares API, deshalb werden Gesamtnote, Anzahl und die ausgewählten Zitate hier von Hand gepflegt. Nach jeder Änderung: 'npm run build' ausführen und committen/pushen.",
+  "_hinweis": "ACHTUNG, seit 2026-09-21 NICHT MEHR die aktive Quelle für Google: solange /api/reviews erreichbar ist (siehe api/reviews.js + README.md 'Bewertungen pflegen'), lädt der Google-Teil live von der Places API und ignoriert diese Datei. Hier drin steht nur noch der zuletzt von Hand geprüfte Stand als Fallback/Dokumentation — WICHTIG bleibt trotzdem: nur echte, selbst von den Profilen übernommene Bewertungen eintragen, nichts erfinden.",
   "_anleitung": {
     "platforms": "score = Gesamtnote (z. B. 5), count = Anzahl der Bewertungen im Profil. Beides leer lassen (null), solange es nicht gesichert ist — dann wird auf der Seite nichts angezeigt.",
     "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, maximal drei. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet.",
