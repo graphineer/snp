@@ -1,9 +1,39 @@
 {
   "_hinweis": "Beiträge für 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen (am einfachsten über admin.html). Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'category' verweist auf eine id aus 'categories'. Ohne 'image' bekommt der Beitrag eine dezente Kategorie-Kachel. Nach jeder Änderung: npm run build ausführen und committen/pushen.",
   "categories": [
-    { "id": "kanzlei", "label": { "de": "Kanzlei", "en": "Firm", "ru": "Бюро", "ua": "Бюро", "bg": "Кантора", "mk": "Канцеларија" } },
-    { "id": "strafrecht", "label": { "de": "Strafrecht", "en": "Criminal Law", "ru": "Уголовное право", "ua": "Кримінальне право", "bg": "Наказателно право", "mk": "Казнено право" } },
-    { "id": "wirtschaftsrecht", "label": { "de": "Wirtschaftsrecht", "en": "Business Law", "ru": "Хозяйственное право", "ua": "Господарське право", "bg": "Стопанско право", "mk": "Стопанско право" } }
+    {
+      "id": "kanzlei",
+      "label": {
+        "de": "Kanzlei",
+        "en": "Firm",
+        "ru": "Бюро",
+        "ua": "Бюро",
+        "bg": "Кантора",
+        "mk": "Канцеларија"
+      }
+    },
+    {
+      "id": "strafrecht",
+      "label": {
+        "de": "Strafrecht",
+        "en": "Criminal Law",
+        "ru": "Уголовное право",
+        "ua": "Кримінальне право",
+        "bg": "Наказателно право",
+        "mk": "Казнено право"
+      }
+    },
+    {
+      "id": "wirtschaftsrecht",
+      "label": {
+        "de": "Wirtschaftsrecht",
+        "en": "Business Law",
+        "ru": "Хозяйственное право",
+        "ua": "Господарське право",
+        "bg": "Стопанско право",
+        "mk": "Стопанско право"
+      }
+    }
   ],
   "posts": [
     {
@@ -25,27 +55,6 @@
         "de": "Wir freuen uns, unsere neue Kanzleipräsenz vorzustellen. Im Mittelpunkt stehen klare Information, schnelle Erreichbarkeit und mehrsprachige Beratung in Deutsch, Englisch, Russisch, Ukrainisch, Bulgarisch und Mazedonisch.\n\nMandantinnen und Mandanten finden hier einen Überblick über unsere Rechtsgebiete sowie die direkte Möglichkeit, eine kostenfreie Ersteinschätzung zu vereinbaren. In dringenden strafrechtlichen Fällen erreichen Sie uns rund um die Uhr.",
         "en": "We are pleased to present our new online presence. The focus is on clear information, fast access and multilingual advice in German, English, Russian, Ukrainian, Bulgarian and Macedonian.\n\nClients will find an overview of our practice areas here, along with a direct option to arrange a free initial assessment. In urgent criminal matters we are available around the clock.",
         "ru": "Мы рады представить новый сайт нашего адвокатского бюро. В центре внимания — ясная информация, быстрая связь и консультации на немецком, английском, русском, украинском, болгарском и македонском языках.\n\nЗдесь доверители найдут обзор наших областей права и смогут напрямую договориться о бесплатной первичной оценке. По срочным уголовным делам мы доступны круглосуточно."
-      }
-    },
-    {
-      "id": "team-waechst",
-      "date": "2026-06-10",
-      "category": "kanzlei",
-      "image": "",
-      "title": {
-        "de": "Shalumov & Partner wächst: Verstärkung im Team",
-        "en": "Shalumov & Partner is growing: new strength in the team",
-        "ru": "Shalumov & Partner растёт: усиление команды"
-      },
-      "excerpt": {
-        "de": "Unsere Kanzlei wächst weiter — mit zusätzlicher Expertise im Wirtschafts- und Immobilienrecht für eine noch breitere Beratung.",
-        "en": "Our firm continues to grow — with added expertise in commercial and real-estate law for even broader advice.",
-        "ru": "Наше бюро продолжает расти — с дополнительной экспертизой в хозяйственном и имущественном праве для ещё более широкого спектра консультаций."
-      },
-      "body": {
-        "de": "Wir freuen uns, unser Team weiter zu verstärken. Mit zusätzlicher Erfahrung im Wirtschafts-, Handels- und Immobilienrecht können wir Mandantinnen und Mandanten noch umfassender und interdisziplinär beraten.\n\nFür Sie bedeutet das kürzere Wege, gebündelte Kompetenz und eine Beratung, die juristische Präzision mit wirtschaftlichem Verständnis verbindet — von der ersten Einschätzung bis zur Umsetzung.",
-        "en": "We are pleased to further strengthen our team. With additional experience in commercial, corporate and real-estate law, we can advise our clients even more comprehensively and across disciplines.\n\nFor you this means shorter routes, bundled expertise and advice that combines legal precision with commercial understanding — from the first assessment to implementation.",
-        "ru": "Мы рады усилить нашу команду. Благодаря дополнительному опыту в хозяйственном, торговом и имущественном праве мы можем консультировать доверителей ещё более комплексно и междисциплинарно.\n\nДля вас это означает более короткие пути, объединённую компетенцию и консультацию, сочетающую юридическую точность с экономическим пониманием — от первой оценки до реализации."
       }
     },
     {

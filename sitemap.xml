@@ -50,18 +50,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://shalumov-partner.de/aktuelles/team-waechst/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/aktuelles/team-waechst/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/aktuelles/team-waechst/" />
-    <changefreq>yearly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://shalumov-partner.de/aktuelles/selbstanzeige-steuerhinterziehung/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/selbstanzeige-steuerhinterziehung/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/selbstanzeige-steuerhinterziehung/" />

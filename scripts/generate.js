@@ -587,6 +587,13 @@ function renderForeignDeskPage(shell, lang, base, desks, consultationLanguages) 
     );
   }).join("");
 
+  // With no confirmed contact yet, skip the "Ansprechpartner" heading and
+  // grid entirely rather than show a heading over empty space.
+  const teamBlock = desks.length
+    ? '          <h2 class="foreign-team-label reveal" data-i18n="foreign.teamLabel">' + escapeHtml(teamLabel) + "</h2>\n" +
+      '          <div class="desk-grid">' + deskCards + "\n          </div>\n"
+    : "";
+
   const main =
     '<main id="main">\n' +
     '      <span id="top"></span>\n' +
@@ -602,8 +609,7 @@ function renderForeignDeskPage(shell, lang, base, desks, consultationLanguages) 
     '            <div class="language-list" role="list">' + langChips + "</div>\n" +
     '            <p class="foreign-note" data-i18n="foreign.note">' + escapeHtml(note) + "</p>\n" +
     "          </div>\n" +
-    '          <h2 class="foreign-team-label reveal" data-i18n="foreign.teamLabel">' + escapeHtml(teamLabel) + "</h2>\n" +
-    '          <div class="desk-grid">' + deskCards + "\n          </div>\n" +
+    teamBlock +
     '          <div class="foreign-cta reveal">\n' +
     '            <a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt" data-i18n="foreign.contactCta">' + escapeHtml(contactCta) + "</a>\n" +
     "          </div>\n" +

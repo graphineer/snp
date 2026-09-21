@@ -12,38 +12,13 @@
     "profile": "",
     "body": { "de": "Kurzprofil auf Deutsch.", "en": "Short profile in English.", "ru": "Краткий профиль по-русски." }
   },
-  "_sprachen_hinweis": "ACHTUNG — zwei verschiedene Dinge: (1) die SPRACHEN DER WEBSITE (Umschalter oben rechts: DE/EN/RU/UA/BG/MK) und (2) die BERATUNGSSPRACHEN unten — also die Sprachen, in denen tatsächlich ein Anwalt der Kanzlei berät. Bisher wurde versehentlich Liste (1) als Beratungssprachen ausgegeben: Ukrainisch war gelistet, obwohl es derzeit niemand im Team spricht, während Portugiesisch und Spanisch (RA Zhdanov) fehlten. Die Liste unten bildet jetzt den tatsächlichen Stand ab. Sobald der ukrainische Of Counsel dabei ist: Eintrag 'Українська' ergänzen.",
+  "_sprachen_hinweis": "ACHTUNG — zwei verschiedene Dinge: (1) die SPRACHEN DER WEBSITE (Umschalter oben rechts: DE/EN/RU/UA/BG/MK) und (2) die BERATUNGSSPRACHEN unten — also die Sprachen, in denen tatsächlich ein Anwalt der Kanzlei berät. Die Liste unten bildet den tatsächlichen Stand ab. Sobald der ukrainische Of Counsel dabei ist: Eintrag 'Українська' ergänzen.",
   "consultationLanguages": [
-    { "label": "Deutsch", "by": "Shalumov · Berov · Zhdanov" },
-    { "label": "English", "by": "Shalumov · Berov · Zhdanov" },
-    { "label": "Русский", "by": "Shalumov · Zhdanov" },
+    { "label": "Deutsch", "by": "Shalumov · Berov" },
+    { "label": "English", "by": "Shalumov · Berov" },
+    { "label": "Русский", "by": "Shalumov" },
     { "label": "Български", "by": "Berov" },
-    { "label": "Македонски", "by": "Berov" },
-    { "label": "Português", "by": "Zhdanov" },
-    { "label": "Español", "by": "Zhdanov" }
+    { "label": "Македонски", "by": "Berov" }
   ],
-  "desks": [
-    {
-      "id": "michael-zhdanov",
-      "name": "RA Michael Zhdanov",
-      "role": {
-        "de": "Of Counsel · Wirtschaftsrecht",
-        "en": "Of Counsel · Business Law",
-        "ru": "Of Counsel · хозяйственное право",
-        "ua": "Of Counsel · господарське право",
-        "bg": "Of Counsel · стопанско право",
-        "mk": "Of Counsel · стопанско право"
-      },
-      "languages": ["Deutsch", "English", "Русский", "Português", "Español"],
-      "image": "assets/zhdanov.jpg",
-      "linkedin": "https://www.linkedin.com/in/michael-zhdanov-94b299192",
-      "instagram": "",
-      "profile": "/#michael-zhdanov",
-      "body": {
-        "de": "Als Of Counsel begleitet Michael Zhdanov nationale und internationale Mandanten bei grenzüberschreitenden wirtschaftsrechtlichen Fragestellungen — insbesondere im Gesellschafts-, Vertrags- und Immobilienrecht. Praktische Erfahrung sammelte er unter anderem bei einer internationalen Großkanzlei in Frankfurt am Main sowie in Berlin, Moskau und São Paulo.",
-        "en": "As Of Counsel, Michael Zhdanov advises domestic and international clients on cross-border commercial matters — particularly in corporate, contract and real-estate law. He gained practical experience at an international law firm in Frankfurt am Main as well as in Berlin, Moscow and São Paulo.",
-        "ru": "В качестве Of Counsel Michael Zhdanov сопровождает национальных и международных доверителей по трансграничным вопросам хозяйственного права — прежде всего в корпоративном, договорном и имущественном праве. Практический опыт получил в международной юридической фирме во Франкфурте-на-Майне, а также в Берлине, Москве и Сан-Паулу."
-      }
-    }
-  ]
+  "desks": []
 }
