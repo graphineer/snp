@@ -18,9 +18,50 @@
       }
     }
   },
+  "_quelle": "Google-Werte am 2026-09-21 live von Google Maps abgelesen (Profil 'Shalumov & Partner Rechtsanwälte', Görresstraße 24 — Adresse und Telefonnummer stimmen mit der Kanzlei überein). anwalt.de blockiert automatisierten Zugriff (Cloudflare-Bot-Schutz) — dort konnte nichts verifiziert werden, Werte bleiben deshalb null, bis jemand von der Kanzlei sie von Hand aus dem eigenen anwalt.de-Profil einträgt.",
   "platforms": {
-    "google": { "score": null, "count": null },
+    "google": { "score": 5, "count": 12 },
     "anwalt": { "score": null, "count": null }
   },
-  "reviews": []
+  "reviews": [
+    {
+      "id": "google-1",
+      "platform": "google",
+      "source": "Google",
+      "rating": 5,
+      "author": "Tobias Weber",
+      "lang": "de",
+      "text": {
+        "de": "Sehr gute und extrem schnelle Bearbeitung. Herr Shalumov hat mir eine präzise und wirklich hilfreiche schriftliche Stellungnahme erstellt. Die gesamte Abwicklung war unkompliziert und sehr kundenorientiert. Klare Weiterempfehlung!",
+        "en": "Excellent and extremely fast service. Mr. Shalumov provided me with a precise and truly helpful written statement. The entire process was straightforward and very customer-oriented. Highly recommended!",
+        "ru": "Очень хорошая и предельно быстрая работа. Господин Шалумов подготовил для меня точное и по-настоящему полезное письменное заключение. Всё оформление прошло без сложностей и было очень клиентоориентированным. Однозначно рекомендую!"
+      }
+    },
+    {
+      "id": "google-2",
+      "platform": "google",
+      "source": "Google",
+      "rating": 5,
+      "author": "Luca Schumann",
+      "lang": "de",
+      "text": {
+        "de": "Ich habe mich bei Rechtsanwalt Shalumov hervorragend beraten und vertreten gefühlt. Er war kompetent, freundlich, immer schnell erreichbar und hat meinen Fall mit großem Engagement bearbeitet. Am Ende kam ein besseres Ergebnis raus, als ich gehofft hatte. Absolut empfehlenswert!",
+        "en": "I felt exceptionally well advised and represented by attorney Shalumov. He was competent, friendly, always readily available, and handled my case with great dedication. In the end, the outcome was better than I had hoped. Highly recommended!",
+        "ru": "У адвоката Шалумова я почувствовал себя превосходно проконсультированным и представленным. Он был компетентен, доброжелателен, всегда быстро на связи и вёл моё дело с большой отдачей. В итоге результат оказался лучше, чем я надеялся. Однозначно рекомендую!"
+      }
+    },
+    {
+      "id": "google-3",
+      "platform": "google",
+      "source": "Google",
+      "rating": 5,
+      "author": "Maximilian Vogel",
+      "lang": "de",
+      "text": {
+        "de": "Herr Shalumov hat mich in meinem Anliegen hervorragend beraten und sich mit großem Engagement für meinen Fall eingesetzt. Ich bin sehr dankbar, mich an ihn gewandt zu haben, und kann ihn uneingeschränkt weiterempfehlen.",
+        "en": "Mr. Shalumov provided me with excellent advice regarding my matter and championed my case with great dedication. I am very grateful that I contacted him and can recommend him without reservation.",
+        "ru": "Господин Шалумов превосходно проконсультировал меня по моему вопросу и с большой отдачей занимался моим делом. Я очень благодарен, что обратился к нему, и могу без всяких оговорок рекомендовать его."
+      }
+    }
+  ]
 }

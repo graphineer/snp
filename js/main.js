@@ -295,21 +295,25 @@
     function renderPlatform(name, data) {
       var host = root.querySelector('[data-review-platform="' + name + '"]');
       if (!host || !data) return;
-      var score = Number(data.score);
-      var count = Number(data.count);
-      if (!isFinite(score) && !isFinite(count)) return;
+      // Number(null) is 0, and isFinite(0) is true — an unverified platform
+      // (score/count left null in the JSON on purpose) would otherwise render
+      // as "0.0 / 5 · 0 reviews", asserting a fact nobody confirmed. Require
+      // an actual number before treating either value as present.
+      var hasScore = typeof data.score === "number" && isFinite(data.score);
+      var hasCount = typeof data.count === "number" && isFinite(data.count);
+      if (!hasScore && !hasCount) return;
       empty(host);
       host.removeAttribute("aria-hidden");
-      if (isFinite(score)) {
+      if (hasScore) {
         var scoreEl = document.createElement("span");
         scoreEl.className = "review-score";
-        scoreEl.textContent = data.scoreLabel || (number(score, 1) + " / 5");
+        scoreEl.textContent = data.scoreLabel || (number(data.score, 1) + " / 5");
         host.appendChild(scoreEl);
       }
-      if (isFinite(count)) {
+      if (hasCount) {
         var countEl = document.createElement("span");
         countEl.className = "review-platform-count";
-        countEl.textContent = data.countLabel || (number(count, 0) + " " + tr("reviews.countNoun", "Bewertungen"));
+        countEl.textContent = data.countLabel || (number(data.count, 0) + " " + tr("reviews.countNoun", "Bewertungen"));
         host.appendChild(countEl);
       }
     }
