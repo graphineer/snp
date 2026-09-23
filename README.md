@@ -40,15 +40,12 @@ i18n/
   en/ru/ua/bg/mk.json        Übersetzungen
 content/
   posts.json                Beiträge der Sektion „Aktuelles"
-  foreign-desk.json         Ansprechpartner des Foreign Desk (Seite /foreign-desk/)
   reviews.json              Freigegebene Bewertungen + Gesamtnoten (Abschnitt „Bewertungen")
 assets/                     Logo, Fotos, Schriftdateien (woff2)
 robots.txt sitemap.xml .nojekyll
 
 # Vom Build-Skript erzeugt (eingecheckt, damit der Stand immer im Repo sichtbar ist):
 en/ ru/ ua/ bg/ mk/ index.html        Startseite je Sprache, mit gebackenem Text (kein JS nötig zum Lesen)
-foreign-desk/index.html                Foreign Desk — internationale Mandate (Deutsch)
-<lang>/foreign-desk/index.html        ...und je Sprache
 aktuelles/index.html                   Übersichtsseite „Aktuelles" mit Kategorie-Filter (Deutsch)
 <lang>/aktuelles/index.html            ...und je Sprache
 aktuelles/<slug>/index.html            Eigenständige Beitragsseite je Beitrag (Deutsch)
@@ -167,32 +164,23 @@ Text bekommen.
 
 ## Foreign Desk pflegen
 
-Die Seite `/foreign-desk/` wird aus `content/foreign-desk.json` erzeugt (Block `desks`).
-Je Eintrag: `name`, `role` (je Sprache), `languages`, `image`, optional `linkedin`,
-`instagram` und `profile`. Danach `npm run build` ausführen.
+Der Foreign Desk ist bewusst **keine eigene Seite** mehr, sondern eine kompakte,
+aufklappbare Zeile am Ende des Abschnitts „Anwälte" (`index.html`, `#foreign-desk`) —
+er soll nicht stärker hervorgehoben sein als die Anwälte. Alte Adressen `/foreign-desk/…`
+leiten per `vercel.json` dorthin weiter. Die Texte stehen als `foreign.andrii.*` in
+`i18n/*.json` (Deutsch zusätzlich direkt in `index.html`); danach `npm run build`.
 
-**Eigene Profilseite statt kompakter Karte:** Trägt ein Eintrag zusätzlich einen Block
-`fullProfile` UND zeigt sein `profile`-Feld exakt auf `/foreign-desk/<id>/`, erzeugt
-`scripts/generate.js` (`renderDeskProfilePage`) automatisch eine eigene, mehrsprachige
-Profilseite unter dieser Adresse (die kompakte Karte auf `/foreign-desk/` bleibt zusätzlich
-bestehen und verlinkt dorthin). Gedacht für Fälle mit erklärungsbedürftigem Berufsstatus —
-aktuell Andrii Krasovytskyi, ukrainischer Advokat und Of Counsel für ukrainisches Recht:
-eine kompakte Karte reicht nicht für Zuständigkeitsgrenzen, Tätigkeitsschwerpunkte als
-Liste und einen Mandatsbegründungs-Hinweis. `fullProfile`-Felder (alle als
-`{de, en, ru, ua, bg, mk}`, siehe die bestehende Struktur als Vorlage): `disclaimer`
-(Kurzhinweis direkt unter dem Namen), `headline`, `intro` (Absätze durch Leerzeile
-getrennt), `focusLabel` + `focusItems` (Array), `jurisdictionHeading`/`-Body`,
-`cooperationHeading`/`-Body`, `languagesHeading`/`-Body`, `contactHeading`/`-Body`,
-`mandateNote`, `impressumLinkLabel`, `ctaLabel`, sowie `phone`/`email` (nicht
-sprachabhängig). Ein Eintrag ohne `fullProfile` bekommt weiterhin nur die kompakte Karte.
-
-**Wichtig bei berufsrechtlich heiklen Profilen:** Nur Formulierungen verwenden, die die
+**Wichtig — berufsrechtlich heikles Profil:** Nur Formulierungen verwenden, die die
 Kanzlei/der Mandant ausdrücklich freigegeben hat — bei Andrii Krasovytskyi ist das
-`Website_Texte_Andrii_Krasovytskyi_Endfassung.docx` (Teil A/B im Wortlaut übernommen,
-Teil C bindend: nie „Rechtsanwalt"/„RA"/„Fachanwalt"/„Partner" für ihn, „Of Counsel"
-nie ohne den Zusatz „für ukrainisches Recht", kein Namens-Präfix „RA"). Bei jeder neuen
-Person mit ausländischer Zulassung dieselbe Sorgfalt: eher fragen als selbst
-formulieren.
+`Website_Texte_Andrii_Krasovytskyi_Endfassung.docx` (Teil A = Deutsch und Teil B =
+Russisch im Wortlaut übernommen; EN/UA/BG/MK eigene, inhaltlich treue Übersetzungen).
+Teil C ist bindend: nie „Rechtsanwalt"/„RA"/„Fachanwalt"/„Partner" für ihn, „Of Counsel"
+nie ohne den Zusatz „für ukrainisches Recht", kein Namens-Präfix „RA", der kurze
+Registrierungshinweis (`foreign.andrii.note`) bleibt direkt unter dem Namen sichtbar, und
+die Zeile verlinkt auf seine ergänzenden Pflichtangaben im Impressum
+(`#impressum-krasovytskyi`). Nicht veröffentlichen: persönliche Steuernummer und
+Versicherungsscheinnummer. Bei jeder neuen Person mit ausländischer Zulassung dieselbe
+Sorgfalt: eher fragen als selbst formulieren.
 
 ## Social-Icons (LinkedIn / Instagram)
 
@@ -202,13 +190,11 @@ hinterlegt, **Instagram noch nicht** — die Profil-URLs liegen nicht vor.
 - **Startseite** (`index.html`, drei Anwaltskarten): Der Instagram-Button ist bereits
   vorhanden, trägt aber `hidden` und ein leeres `href`. Echte Profil-URL eintragen und
   `hidden` entfernen — fertig.
-- **Foreign Desk** (`content/foreign-desk.json`): Feld `instagram` füllen und
-  `npm run build` ausführen. Ein leeres Feld rendert gar keinen Button.
 
 Ohne echte URL bleibt der Button aus — bitte keine Profile raten.
 
-Andrii Krasovytskyi hat noch keine LinkedIn/Instagram-URL angegeben — `linkedin`/
-`instagram` bleiben deshalb leer, bis eine echte Adresse vorliegt.
+Andrii Krasovytskyi hat noch keine LinkedIn/Instagram-URL angegeben; seine Zeile
+im Foreign Desk hat deshalb (noch) keine Social-Icons.
 
 ## Bewertungen pflegen
 

@@ -29,10 +29,6 @@ const HREFLANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
 const OG_LOCALE = { de: "de_DE", en: "en_GB", ru: "ru_RU", ua: "uk_UA", bg: "bg_BG", mk: "mk_MK" };
 const SITE_ORIGIN = "https://shalumov-partner.de";
 
-// Same glyphs as the lawyer cards in index.html — keep the two in sync.
-const LINKEDIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.3V19H3V8.3h3.5ZM4.75 3A2.05 2.05 0 1 1 4.75 7.1 2.05 2.05 0 0 1 4.75 3ZM12 8.3v1.46h.05c.49-.92 1.69-1.9 3.48-1.9 3.72 0 4.41 2.45 4.41 5.64V19h-3.5v-4.88c0-1.16-.02-2.66-1.62-2.66-1.62 0-1.87 1.27-1.87 2.58V19h-3.5V8.3H12Z"/></svg>';
-const INSTAGRAM_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.1c2.57 0 2.88.01 3.89.06.94.04 1.45.2 1.79.33.45.17.77.38 1.11.72.34.34.55.66.72 1.11.13.34.29.85.33 1.79.05 1.01.06 1.32.06 3.89s-.01 2.88-.06 3.89c-.04.94-.2 1.45-.33 1.79-.17.45-.38.77-.72 1.11-.34.34-.66.55-1.11.72-.34.13-.85.29-1.79.33-1.01.05-1.32.06-3.89.06s-2.88-.01-3.89-.06c-.94-.04-1.45-.2-1.79-.33-.45-.17-.77-.38-1.11-.72-.34-.34-.55-.66-.72-1.11-.13-.34-.29-.85-.33-1.79-.05-1.01-.06-1.32-.06-3.89s.01-2.88.06-3.89c.04-.94.2-1.45.33-1.79.17-.45.38-.77.72-1.11.34-.34.66-.55 1.11-.72.34-.13.85-.29 1.79-.33 1.01-.05 1.32-.06 3.89-.06Zm0-1.73c-2.61 0-2.94.01-3.97.06-1.02.05-1.72.21-2.33.45-.63.25-1.17.57-1.7 1.11-.54.53-.86 1.07-1.11 1.7-.24.61-.4 1.31-.45 2.33-.05 1.03-.06 1.36-.06 3.98s.01 2.95.06 3.98c.05 1.02.21 1.72.45 2.33.25.63.57 1.17 1.11 1.7.53.54 1.07.86 1.7 1.11.61.24 1.31.4 2.33.45 1.03.05 1.36.06 3.97.06s2.94-.01 3.97-.06c1.02-.05 1.72-.21 2.33-.45.63-.25 1.17-.57 1.7-1.11.54-.53.86-1.07 1.11-1.7.24-.61.4-1.31.45-2.33.05-1.03.06-1.36.06-3.98s-.01-2.95-.06-3.98c-.05-1.02-.21-1.72-.45-2.33-.25-.63-.57-1.17-1.11-1.7-.53-.54-1.07-.86-1.7-1.11-.61-.24-1.31-.4-2.33-.45-1.03-.05-1.36-.06-3.97-.06Zm0 4.67a4.96 4.96 0 1 0 0 9.92 4.96 4.96 0 0 0 0-9.92Zm0 8.18a3.22 3.22 0 1 1 0-6.44 3.22 3.22 0 0 1 0 6.44Zm6.31-8.38a1.16 1.16 0 1 1-2.32 0 1.16 1.16 0 0 1 2.32 0Z"/></svg>';
-
 const BACK_LABEL = { de: "Zurück zur Übersicht", en: "Back to overview", ru: "Назад к обзору", ua: "Назад до огляду", bg: "Обратно към прегледа", mk: "Назад кон прегледот" };
 const CTA_LABEL = { de: "Kostenfreie Ersteinschätzung vereinbaren", en: "Schedule a Free Initial Assessment", ru: "Записаться на бесплатную первичную оценку", ua: "Записатися на безкоштовну первинну оцінку", bg: "Свържете се с нас сега", mk: "Стапете во контакт сега" };
 
@@ -210,8 +206,7 @@ function fixHomepageAnchors(html, lang) {
 function localizeNewsLinks(html, lang) {
   if (lang === "de") return html;
   return html
-    .replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles')
-    .replace(/href="\/foreign-desk/g, 'href="/' + lang + '/foreign-desk');
+    .replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles');
 }
 
 function catLabelFor(categories, id, lang) {
@@ -515,267 +510,8 @@ function generateNewsListingPages(shell, base) {
   });
 }
 
-/* ---------- Foreign Desk page ( /foreign-desk/ ) ---------- */
-function renderForeignDeskPage(shell, lang, base, desks, consultationLanguages) {
-  const dict = loadDict(lang);
-  const htmlLang = HTML_LANG[lang];
-  const subPath = "/foreign-desk/";
-  const url = SITE_ORIGIN + pathFor(lang, subPath);
-  const pageTitle = val(dict, base, "foreign.pageTitle");
-  const eyebrow = val(dict, base, "foreign.eyebrow");
-  const title = val(dict, base, "foreign.title");
-  const lead = val(dict, base, "foreign.lead");
-  const languagesLabel = val(dict, base, "foreign.languagesLabel");
-  const note = val(dict, base, "foreign.note");
-  const teamLabel = val(dict, base, "foreign.teamLabel");
-  const langLabel = val(dict, base, "foreign.langLabel");
-  const contactCta = val(dict, base, "foreign.contactCta");
-
-  let head = shell.head;
-  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(pageTitle) + " | Shalumov &amp; Partner</title>");
-  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
-  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(pageTitle) + "$2");
-  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
-  head = head.replace(/data-i18n-title="meta.title"/, "");
-  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
-  head = rewriteSeoTags('<html lang="de">' + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
-  head = rewriteI18nBase(head, base);
-  head = head.replace(
-    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    '<script type="application/ld+json">' + JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: pageTitle,
-      description: lead,
-      url: url,
-      inLanguage: htmlLang,
-      isPartOf: { "@type": "WebSite", name: "Shalumov & Partner", url: SITE_ORIGIN + "/" },
-      about: desks.map((d) => ({ "@type": "Person", name: d.name, jobTitle: pick(d.role, lang), knowsLanguage: d.languages || [] })),
-    }) + "</script>"
-  );
-
-  // Beratungssprachen come from content/foreign-desk.json — these are the
-  // languages a lawyer actually advises in, NOT the languages the website UI
-  // is translated into (those two were conflated before).
-  const langChips = consultationLanguages
-    .map((l) => '<span role="listitem">' + escapeHtml(l.label || l) +
-      (l.by ? '<em class="lang-by">' + escapeHtml(l.by) + "</em>" : "") + "</span>")
-    .join("");
-
-  const deskCards = desks.map((d, i) => {
-    const media = d.image
-      ? '<figure class="desk-photo"><img src="/' + escapeAttr(String(d.image).replace(/^\/+/, "")) + '" alt="' + escapeAttr(d.name) + '" loading="lazy" decoding="async"></figure>'
-      : "";
-    const langs = (d.languages || []).map((l) => '<span class="desk-lang">' + escapeHtml(l) + "</span>").join("");
-    let links = "";
-    if (d.profile) links += '<a class="link-arrow" href="' + escapeAttr(d.profile.charAt(0) === "/" ? pathFor(lang, d.profile.replace(/^\/(?=#)/, "/")) : d.profile) + '" data-i18n="foreign.counselCta">' + escapeHtml(val(dict, base, "foreign.counselCta")) + "</a>";
-    // Icon-only social buttons, and only for URLs that actually exist in the
-    // data — an empty field simply renders nothing rather than a dead link.
-    let social = "";
-    if (d.linkedin) social += '<a class="social-link" href="' + escapeAttr(d.linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — LinkedIn">' + LINKEDIN_ICON + "</a>";
-    if (d.instagram) social += '<a class="social-link" href="' + escapeAttr(d.instagram) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeAttr(d.name) + ' — Instagram">' + INSTAGRAM_ICON + "</a>";
-    if (social) links += '<span class="social-links">' + social + "</span>";
-    return (
-      '\n            <article class="desk-card reveal" data-reveal-index="' + (i % 2) + '">' + media +
-      '<div class="desk-body">' +
-      '<p class="desk-role">' + escapeHtml(pick(d.role, lang)) + "</p>" +
-      '<h3 class="desk-name">' + escapeHtml(d.name) + "</h3>" +
-      (pick(d.body, lang) ? "<p>" + escapeHtml(pick(d.body, lang)) + "</p>" : "") +
-      (langs ? '<p class="desk-lang-label">' + escapeHtml(langLabel) + '</p><div class="desk-langs">' + langs + "</div>" : "") +
-      (links ? '<div class="desk-links">' + links + "</div>" : "") +
-      "</div></article>"
-    );
-  }).join("");
-
-  // With no confirmed contact yet, skip the "Ansprechpartner" heading and
-  // grid entirely rather than show a heading over empty space.
-  const teamBlock = desks.length
-    ? '          <h2 class="foreign-team-label reveal" data-i18n="foreign.teamLabel">' + escapeHtml(teamLabel) + "</h2>\n" +
-      '          <div class="desk-grid">' + deskCards + "\n          </div>\n"
-    : "";
-
-  const main =
-    '<main id="main">\n' +
-    '      <span id="top"></span>\n' +
-    '      <section class="section foreign-page">\n' +
-    '        <div class="wrap">\n' +
-    '          <div class="section-head reveal">\n' +
-    '            <p class="eyebrow" data-i18n="foreign.eyebrow">' + escapeHtml(eyebrow) + "</p>\n" +
-    '            <h1 class="h-lg" data-i18n="foreign.title">' + escapeHtml(title) + "</h1>\n" +
-    '            <p class="section-sub" data-i18n="foreign.lead">' + escapeHtml(lead) + "</p>\n" +
-    "          </div>\n" +
-    '          <div class="foreign-languages reveal">\n' +
-    '            <p class="foreign-label" data-i18n="foreign.languagesLabel">' + escapeHtml(languagesLabel) + "</p>\n" +
-    '            <div class="language-list" role="list">' + langChips + "</div>\n" +
-    '            <p class="foreign-note" data-i18n="foreign.note">' + escapeHtml(note) + "</p>\n" +
-    "          </div>\n" +
-    teamBlock +
-    '          <div class="foreign-cta reveal">\n' +
-    '            <a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt" data-i18n="foreign.contactCta">' + escapeHtml(contactCta) + "</a>\n" +
-    "          </div>\n" +
-    "        </div>\n" +
-    "      </section>\n" +
-    "    </main>";
-
-  const preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
-  const postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
-
-  return (
-    '<!doctype html>\n<html lang="' + htmlLang + '">\n  <head>' + head + "</head>\n\n  <body>" +
-    preMain + main + postMain + "\n  </body>\n</html>\n"
-  );
-}
-
-/* ---------- Foreign Desk individual profile page ( /foreign-desk/<id>/ ) ---
-   For a desk entry with a `fullProfile` block (currently only needed for
-   Andrii Krasovytskyi's legally-reviewed, multi-section profile — a compact
-   desk-card cannot hold a jurisdiction-boundary section, a focus-area list
-   and a mandate-formation notice without either overflowing or getting cut).
-   Everything here is read straight from content/foreign-desk.json — no
-   wording is invented here, since this content is legally reviewed text. */
-function renderDeskProfilePage(shell, lang, base, desk) {
-  const dict = loadDict(lang);
-  const htmlLang = HTML_LANG[lang];
-  const fp = desk.fullProfile || {};
-  const roleTitle = pick(desk.role, lang);
-  const subPath = "/foreign-desk/" + desk.id + "/";
-  const url = SITE_ORIGIN + pathFor(lang, subPath);
-  const headline = pick(fp.headline, lang) || roleTitle;
-  const backLabel = BACK_LABEL[lang] || BACK_LABEL.de;
-
-  let head = shell.head;
-  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(desk.name) + " — " + escapeHtml(roleTitle) + " | Shalumov &amp; Partner</title>");
-  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(headline) + "$2");
-  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(desk.name) + "$2");
-  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(headline) + "$2");
-  head = head.replace(/data-i18n-title="meta.title"/, "");
-  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
-  head = rewriteSeoTags('<html lang="de">' + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
-  head = rewriteI18nBase(head, base);
-  const personLd = {
-    "@type": "Person",
-    name: desk.name,
-    jobTitle: roleTitle,
-    knowsLanguage: desk.languages || [],
-    url: url,
-  };
-  if (desk.image) personLd.image = SITE_ORIGIN + "/" + String(desk.image).replace(/^\/+/, "");
-  head = head.replace(
-    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    '<script type="application/ld+json">' + JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "ProfilePage",
-      mainEntity: personLd,
-      inLanguage: htmlLang,
-      isPartOf: { "@type": "WebSite", name: "Shalumov & Partner", url: SITE_ORIGIN + "/" },
-    }) + "</script>"
-  );
-
-  const media = desk.image
-    ? '<figure class="desk-profile-photo"><img src="/' + escapeAttr(String(desk.image).replace(/^\/+/, "")) +
-      '" alt="' + escapeAttr(desk.name) + '" loading="lazy" decoding="async"></figure>'
-    : "";
-  const langs = (desk.languages || []).map((l) => '<span class="desk-lang">' + escapeHtml(l) + "</span>").join("");
-  const focusList = fp.focusItems ? (fp.focusItems[lang] || fp.focusItems.de || []) : [];
-  const focusHtml = focusList.map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
-
-  // One heading+body pair, skipped entirely if the data has neither.
-  function section(headingField, bodyField, extraClass) {
-    const heading = headingField ? pick(headingField, lang) : "";
-    const body = bodyField ? pick(bodyField, lang) : "";
-    if (!heading && !body) return "";
-    return (
-      '<div class="desk-profile-section' + (extraClass ? " " + extraClass : "") + '">' +
-      (heading ? '<h2 class="desk-profile-heading">' + escapeHtml(heading) + "</h2>" : "") +
-      (body ? paragraphsHtml(body) : "") +
-      "</div>\n"
-    );
-  }
-
-  const contactActions =
-    (fp.phone ? '<a class="desk-profile-contact-link" href="tel:' + escapeAttr(fp.phone.replace(/\s+/g, "")) + '">' + escapeHtml(fp.phone) + "</a>" : "") +
-    (fp.email ? '<a class="desk-profile-contact-link" href="mailto:' + escapeAttr(fp.email) + '">' + escapeHtml(fp.email) + "</a>" : "");
-  const contactSection = (fp.contactHeading || fp.contactBody)
-    ? '<div class="desk-profile-section">' +
-      (fp.contactHeading ? '<h2 class="desk-profile-heading">' + escapeHtml(pick(fp.contactHeading, lang)) + "</h2>" : "") +
-      (fp.contactBody ? paragraphsHtml(pick(fp.contactBody, lang)) : "") +
-      (fp.mandateNote ? '<p class="desk-profile-mandate-note">' + escapeHtml(pick(fp.mandateNote, lang)) + "</p>" : "") +
-      (contactActions ? '<div class="desk-profile-contact-actions">' + contactActions + "</div>" : "") +
-      (fp.ctaLabel ? '<a class="btn btn-primary" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(pick(fp.ctaLabel, lang)) + "</a>" : "") +
-      "</div>\n"
-    : "";
-
-  const impressumLink = fp.impressumLinkLabel
-    ? '<p class="desk-profile-impressum-link reveal"><a href="' + pathFor(lang, "/") + "#impressum-" + escapeAttr(desk.id.split("-").pop()) + '">' +
-      escapeHtml(pick(fp.impressumLinkLabel, lang)) + " &rarr;</a></p>\n"
-    : "";
-
-  const main =
-    '<main id="main">\n' +
-    '      <span id="top"></span>\n' +
-    '      <article class="section desk-profile-page">\n' +
-    '        <div class="wrap post-page-wrap">\n' +
-    '          <p class="eyebrow reveal"><a class="post-back" href="' + pathFor(lang, "/foreign-desk/") + '">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
-    '          <div class="desk-profile-header reveal">' + media +
-    '<div class="desk-profile-headtext">' +
-    '<h1 class="h-lg">' + escapeHtml(desk.name) + "</h1>" +
-    '<p class="desk-profile-role">' + escapeHtml(roleTitle) + "</p>" +
-    (langs ? '<div class="desk-langs">' + langs + "</div>" : "") +
-    "</div></div>\n" +
-    (fp.disclaimer ? '<p class="desk-profile-disclaimer reveal">' + escapeHtml(pick(fp.disclaimer, lang)) + "</p>\n" : "") +
-    (headline ? '<h2 class="desk-profile-lead reveal">' + escapeHtml(headline) + "</h2>\n" : "") +
-    (fp.intro ? '<div class="post-body reveal">' + paragraphsHtml(pick(fp.intro, lang)) + "</div>\n" : "") +
-    (fp.focusLabel ? '<h2 class="desk-profile-heading reveal">' + escapeHtml(pick(fp.focusLabel, lang)) + "</h2>\n" : "") +
-    (focusHtml ? '<ul class="focus-list reveal">' + focusHtml + "</ul>\n" : "") +
-    section(fp.jurisdictionHeading, fp.jurisdictionBody) +
-    section(fp.cooperationHeading, fp.cooperationBody) +
-    section(fp.languagesHeading, fp.languagesBody) +
-    contactSection +
-    impressumLink +
-    "        </div>\n" +
-    "      </article>\n" +
-    "    </main>";
-
-  const preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
-  const postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
-
-  return (
-    '<!doctype html>\n<html lang="' + htmlLang + '">\n  <head>' + head + "</head>\n\n  <body>" +
-    preMain + main + postMain + "\n  </body>\n</html>\n"
-  );
-}
-
-function generateForeignDeskPages(shell, base) {
-  const p = path.join(ROOT, "content", "foreign-desk.json");
-  if (!fs.existsSync(p)) { log("\nNo content/foreign-desk.json — skipping Foreign Desk pages."); return { hasForeign: false, deskProfileUrls: [] }; }
-  const data = readJson(p);
-  const desks = (data && data.desks) || [];
-  const consultationLanguages = (data && data.consultationLanguages) || [];
-  log("\nForeign Desk page (" + ALL_LANGS.length + " languages, " + desks.length + " contact(s)):");
-  ALL_LANGS.forEach((lang) => {
-    const html = renderForeignDeskPage(shell, lang, base, desks, consultationLanguages);
-    const rel = (lang === "de" ? "" : lang + path.sep) + path.join("foreign-desk", "index.html");
-    writeFile(rel, html);
-  });
-
-  const deskProfileUrls = [];
-  const withProfile = desks.filter((d) => d.fullProfile && d.profile === "/foreign-desk/" + d.id + "/");
-  if (withProfile.length) {
-    log("Foreign Desk profile pages (" + withProfile.length + " × " + ALL_LANGS.length + " languages):");
-    withProfile.forEach((desk) => {
-      ALL_LANGS.forEach((lang) => {
-        const html = renderDeskProfilePage(shell, lang, base, desk);
-        const rel = (lang === "de" ? "" : lang + path.sep) + path.join("foreign-desk", desk.id, "index.html");
-        writeFile(rel, html);
-      });
-      deskProfileUrls.push({ lang: "de", subPath: "/foreign-desk/" + desk.id + "/" });
-    });
-  }
-  return { hasForeign: true, deskProfileUrls };
-}
-
 /* ---------- sitemap.xml ---------- */
-function generateSitemap(postUrlEntries, hasForeign, deskProfileUrls) {
+function generateSitemap(postUrlEntries) {
   const entries = [];
   const seen = new Set();
 
@@ -811,8 +547,6 @@ function generateSitemap(postUrlEntries, hasForeign, deskProfileUrls) {
   }
 
   addLocalizedEntry("/", "1.0", "monthly");
-  if (hasForeign) addLocalizedEntry("/foreign-desk/", "0.8", "monthly");
-  (deskProfileUrls || []).forEach((e) => addLocalizedEntry(e.subPath, "0.6", "yearly"));
   addLocalizedEntry("/aktuelles/", "0.8", "weekly");
   postUrlEntries.forEach((e) => addLocalizedEntry(e.subPath, "0.7", "yearly"));
   addSingleEntry(SITE_ORIGIN + "/datenschutz.html", "0.3", "yearly");
@@ -844,10 +578,9 @@ function main() {
   generateLangHomepages(patchedSource, base);
 
   const shell = extractShell(patchedSource);
-  const { hasForeign, deskProfileUrls } = generateForeignDeskPages(shell, base);
   generateNewsListingPages(shell, base);
   const postUrlEntries = generatePostPages(shell, base);
-  generateSitemap(postUrlEntries, hasForeign, deskProfileUrls);
+  generateSitemap(postUrlEntries);
 
   log("\nDone: " + written + " file(s) written" + (skippedEmpty ? ", " + skippedEmpty + " post(s) skipped (missing id)" : "") + ".");
 }

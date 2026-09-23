@@ -751,6 +751,44 @@
       if (animating) return;          // ignore rapid re-clicks mid-animation
       if (details.open) closePanel(); else openPanel();
     });
+
+    // In-page links into the Impressum (e.g. Andrii Krasovytskyi's
+    // supplementary disclosures) must open the collapsed panel first — a
+    // plain jump would land on hidden content.
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#impressum"]') : null;
+      if (!a) return;
+      var target = document.getElementById(a.getAttribute("href").slice(1));
+      if (!target || !details.contains(target)) return;
+      e.preventDefault();
+      if (history.replaceState) history.replaceState(null, "", "#" + target.id);
+      if (!details.open) openPanel();
+      if (target === details) return;
+      setTimeout(function () {
+        var pad = parseInt(getComputedStyle(document.documentElement).scrollPaddingTop, 10) || 24;
+        smoothScrollTo(target.getBoundingClientRect().top + window.scrollY - pad - 16, 550);
+      }, DUR + 40);
+    });
+  })();
+
+  /* Foreign Desk row (inside the lawyers section) — a compact entry whose
+     details open in place. The label's data-i18n key is swapped too, so a
+     language switch while it's open keeps the right wording. */
+  (function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".desk-item"), function (item) {
+      var btn = item.querySelector(".desk-toggle");
+      var label = btn && btn.querySelector("[data-i18n]");
+      if (!btn || !label) return;
+      btn.addEventListener("click", function () {
+        var open = !item.classList.contains("is-open");
+        item.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        var key = open ? "services.less" : "services.more";
+        var text = window.SP && typeof window.SP.t === "function" ? window.SP.t(key) : "";
+        label.setAttribute("data-i18n", key);
+        label.textContent = text && text !== key ? text : (open ? "Weniger anzeigen" : "Mehr erfahren");
+      });
+    });
   })();
 
   /* Back to top */

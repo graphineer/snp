@@ -14,30 +14,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://shalumov-partner.de/foreign-desk/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/foreign-desk/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/foreign-desk/" />
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://shalumov-partner.de/foreign-desk/andrii-krasovytskyi/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://shalumov-partner.de/ru/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="uk" href="https://shalumov-partner.de/ua/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="bg" href="https://shalumov-partner.de/bg/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="mk" href="https://shalumov-partner.de/mk/foreign-desk/andrii-krasovytskyi/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://shalumov-partner.de/foreign-desk/andrii-krasovytskyi/" />
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://shalumov-partner.de/aktuelles/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://shalumov-partner.de/en/aktuelles/" />
