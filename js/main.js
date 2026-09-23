@@ -203,6 +203,111 @@
   var header = document.getElementById("header");
   if (header) scrollFns.push(function () { header.classList.toggle("stuck", window.scrollY > 30); });
 
+  /* The hero slides up underneath the translucent header, so it needs the
+     header's live height (it changes with the logo size and breakpoints). */
+  if (header) {
+    var setHeaderH = function () {
+      document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    };
+    setHeaderH();
+    window.addEventListener("resize", setHeaderH);
+    if (window.ResizeObserver) new ResizeObserver(setHeaderH).observe(header);
+  }
+
+  /* On phones — and any short viewport, e.g. a phone held sideways — the
+     header gets out of the way while scrolling down and returns on the
+     first scroll up. Never while the menu is open. */
+  if (header) {
+    var shortMQ = window.matchMedia("(max-width: 1120px), (max-height: 560px)");
+    var lastY = window.scrollY;
+    var headerAway = function (y) {
+      if (!shortMQ.matches || y <= header.offsetHeight || header.classList.contains("menu-open")) {
+        lastY = y;
+        return false;
+      }
+      var dy = y - lastY;
+      // Ignore finger jitter; lastY stays put so small moves still add up.
+      if (Math.abs(dy) < 6) return header.classList.contains("header-away");
+      lastY = y;
+      return dy > 0 && y > header.offsetHeight * 2;
+    };
+    scrollFns.push(function () {
+      header.classList.toggle("header-away", headerAway(window.scrollY));
+    });
+  }
+
+  /* Practice areas: one short sentence stays visible, the rest of the
+     description becomes a bullet list behind a toggle. Built from the card's
+     own (translated) paragraph, which stays as the no-JS fallback, and
+     rebuilt after every language switch since i18n.js rewrites that text. */
+  (function () {
+    var cards = document.querySelectorAll(".card");
+    if (!cards.length) return;
+    function tr(key, fallback) {
+      var v = window.SP && typeof window.SP.t === "function" ? window.SP.t(key) : "";
+      return v && v !== key ? v : fallback;
+    }
+    // Sentence ends followed by an upper-case letter — so abbreviations like
+    // "z. B." or "т. е." (next word lower-case) never split a point in two.
+    var SPLIT = /(?<=[.!?])\s+(?=\p{Lu})/u;
+    function build(card, i) {
+      var src = card.querySelector(".card-text");
+      if (!src) return;
+      var old = card.querySelectorAll(".card-lead, .card-toggle, .card-more");
+      Array.prototype.forEach.call(old, function (n) { n.remove(); });
+      var parts = src.textContent.trim().split(SPLIT).filter(Boolean);
+      if (parts.length < 2) { src.hidden = false; return; }
+      src.hidden = true;
+
+      var lead = document.createElement("p");
+      lead.className = "card-lead";
+      lead.textContent = parts[0];
+
+      var id = "card-more-" + i;
+      var more = document.createElement("div");
+      more.className = "card-more";
+      more.id = id;
+      var inner = document.createElement("div");
+      inner.className = "card-more-inner";
+      var ul = document.createElement("ul");
+      ul.className = "card-points";
+      parts.slice(1).forEach(function (s) {
+        var li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      inner.appendChild(ul);
+      more.appendChild(inner);
+
+      var open = card.classList.contains("is-open");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "card-toggle";
+      btn.setAttribute("aria-controls", id);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      var label = document.createElement("span");
+      label.textContent = open ? tr("services.less", "Weniger anzeigen") : tr("services.more", "Mehr erfahren");
+      var icon = document.createElement("span");
+      icon.className = "card-toggle-icon";
+      icon.setAttribute("aria-hidden", "true");
+      btn.appendChild(label);
+      btn.appendChild(icon);
+      btn.addEventListener("click", function () {
+        var nowOpen = !card.classList.contains("is-open");
+        card.classList.toggle("is-open", nowOpen);
+        btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        label.textContent = nowOpen ? tr("services.less", "Weniger anzeigen") : tr("services.more", "Mehr erfahren");
+      });
+
+      src.insertAdjacentElement("afterend", lead);
+      lead.insertAdjacentElement("afterend", more);
+      more.insertAdjacentElement("afterend", btn);
+    }
+    function buildAll() { Array.prototype.forEach.call(cards, build); }
+    buildAll();
+    document.addEventListener("sp:languagechange", buildAll);
+  })();
+
   /* Count-up */
   (function () {
     var nums = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));

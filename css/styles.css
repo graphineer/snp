@@ -16,7 +16,12 @@
   --accent-wash: #f7f1f3;
   --graphite: #5d5d5c;
 
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Display face: a sharp, strict grotesk — the client asked for something
+     "more German, angular" than the Fraunces serif, and the old site set its
+     headlines in a Helvetica-type sans. Inter is already self-hosted (latin +
+     cyrillic, so Cyrillic headlines no longer fall back to Georgia). The
+     token keeps its old name so every existing use switches at once. */
+  --serif: "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --sans: "Inter", "Segoe UI", system-ui, sans-serif;
 
   --wrap: 1200px;
@@ -65,9 +70,9 @@ img { display: block; max-width: 100%; height: auto; }
 
 h1, h2, h3 {
   font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
   margin: 0;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -106,20 +111,19 @@ p:last-child { margin-bottom: 0; }
    is far too frequent, and three of the six site languages have no dotted i
    at all, so the device would read as noise instead of as the brand.
 
-   This does NOT paint a square over the tittle. Fraunces is a variable font
-   with an optical-size axis, so the tittle drifts as the heading scales —
-   a fixed patch measured at one size lands beside the dot at another.
-   Instead the letter is drawn a second time, in the accent colour, exactly
-   on top of itself (same font, weight, style and size, inherited), and then
-   clipped to keep only what sits above the x-height. The red therefore
-   replaces the original tittle pixel for pixel at any size, and the stem
-   below the clip line stays untouched ink.
+   This does NOT paint a square over the tittle: the letter is drawn a
+   second time, in the accent colour, exactly on top of itself (same font,
+   weight, style and size, inherited), then clipped to keep only what sits
+   above the x-height. The red replaces the original tittle pixel for pixel
+   at any size, and the stem below the clip line stays untouched ink.
 
-   0.51em is the clip line, in the blank gap between the tittle's underside
-   (0.538em–0.594em above the baseline across 32–78px) and the top of the
-   stem (0.462em–0.475em). top: 0 lands on the inline content area, whose
-   top sits 0.98em above the baseline — the same place line-height: normal
-   puts the copy's own baseline, so the two glyphs coincide. */
+   Measured for Inter 600 (canvas scan, 28–120px): the tittle's underside
+   sits 0.633em–0.646em above the baseline, the top of the stem
+   0.536em–0.556em. The clip line goes in that gap at 0.587em. top: 0 lands
+   on the inline content area, whose top is 0.967em above the baseline —
+   the same place line-height: normal puts the copy's own baseline (checked:
+   0px offset) — so the cut is 0.967 − 0.587 = 0.38em below the box top.
+   Changing the display font means re-measuring these numbers. */
 .brand-i { position: relative; }
 .brand-i::after {
   content: "i" / "";
@@ -128,7 +132,7 @@ p:last-child { margin-bottom: 0; }
   left: 0;
   line-height: normal;
   color: var(--accent);
-  clip-path: inset(-0.4em -0.4em calc(100% - 0.47em) -0.4em);
+  clip-path: inset(-0.4em -0.4em calc(100% - 0.38em) -0.4em);
   pointer-events: none;
 }
 
@@ -187,18 +191,26 @@ p:last-child { margin-bottom: 0; }
 }
 
 /* Header ------------------------------------------------------------------- */
-.header { position: sticky; top: 0; z-index: 200; }
+/* Translucent at all times, the way the client knew it from the old site —
+   frosted light glass that lets the hero photo show through underneath. */
+.header {
+  position: sticky; top: 0; z-index: 200;
+  transition: transform 0.35s var(--ease);
+}
+/* Slides out while scrolling down on phones / short screens (main.js). */
+.header.header-away { transform: translateY(-100%); }
 /* The blur lives on a pseudo-element: backdrop-filter on .header itself would
    become the containing block for the fixed mobile drawer and clip it. */
 .header::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: rgba(245, 242, 236, 0);
-  transition: background 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(24, 23, 27, 0.08);
+  transition: background 0.35s ease, box-shadow 0.35s ease;
 }
 .header.stuck::before {
-  background: rgba(245, 242, 236, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 1px 0 var(--line);
 }
 .header.menu-open::before { background: var(--bg); }
@@ -291,9 +303,14 @@ p:last-child { margin-bottom: 0; }
 .burger span:nth-child(2) { top: 1.55rem; }
 
 /* Hero --------------------------------------------------------------------- */
+/* The hero runs up underneath the translucent header (--header-h is the
+   header's live height, set in main.js) and is shorter than before — the
+   client wanted less empty space on the first screen. */
 .hero {
-  position: relative; min-height: min(90vh, 880px); display: grid; align-items: center;
+  position: relative; min-height: min(78vh, 760px); display: grid; align-items: center;
   isolation: isolate; background: #141216;
+  margin-top: calc(-1 * var(--header-h, 0px));
+  padding-top: var(--header-h, 0px);
 }
 .hero-media { position: absolute; inset: 0; z-index: -2; background: #141216; }
 /* Full-bleed backdrop behind the veil — it must fill the stage. `contain`
@@ -310,12 +327,16 @@ p:last-child { margin-bottom: 0; }
     linear-gradient(100deg, rgba(20,18,22,0.86) 0%, rgba(20,18,22,0.5) 46%, rgba(20,18,22,0.25) 100%),
     linear-gradient(0deg, rgba(20,18,22,0.5), rgba(20,18,22,0.1));
 }
-.hero-inner { position: relative; z-index: 1; color: #fff; padding-block: clamp(6rem, 12vw, 8rem); }
+.hero-inner { position: relative; z-index: 1; color: #fff; padding-block: clamp(3rem, 7vw, 5rem); }
+/* Full width of the page, per the client — no line-length cap on the title. */
 .hero-title {
-  color: #fff; font-size: clamp(2.5rem, 5.4vw, 4.9rem); line-height: 1.03;
-  max-width: 17ch; margin: 0.2rem 0 1.5rem;
+  color: #fff; font-size: clamp(2.5rem, 7.4vw, 6.8rem); line-height: 1;
+  max-width: none; margin: 0.2rem 0 1.5rem;
+  text-wrap: wrap; /* balance would pull the lines in to equal, narrow halves */
 }
-.hero-title em { font-style: italic; color: var(--accent-on-dark); }
+/* Upright: the strict grotesk has no drawn italic, and a slanted fake would
+   undercut the sharper look. Colour alone carries the emphasis. */
+.hero-title em { font-style: normal; color: var(--accent-on-dark); }
 .hero-lead {
   color: rgba(255,255,255,0.9); font-size: clamp(1.05rem, 1.7vw, 1.35rem);
   line-height: 1.55; max-width: 52ch; margin: 0 0 2.2rem;
@@ -365,25 +386,35 @@ p:last-child { margin-bottom: 0; }
   .lede-text { max-width: 36ch; }
 }
 
-/* Stats */
-/* Light strip, burgundy figures — the numbers themselves carry the colour
-   rather than the panel behind them. Dividers are 1px grid gaps. */
+/* The first text band is burgundy too (client: "the one on the white
+   background should also be bordeaux"). Type goes light; the stats become
+   separate light boxes sitting on the red, so their figures can stay in the
+   brand colour the client asked to keep. */
+#fokus { background: var(--accent); border-top: 0; }
+#fokus .eyebrow { color: #fff; }
+#fokus .eyebrow::before { background: var(--accent-tint); }
+#fokus .h-lg { color: #fff; }
+#fokus .brand-i::after { color: var(--accent-tint); }
+#fokus .lede-text { color: rgba(255, 255, 255, 0.9); }
+
+/* Stats — a row of separate boxes ("more boxy"), figures in the brand red. */
 .stats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: clamp(3rem, 6vw, 5rem);
-  gap: 1px; background: var(--line);
+  gap: clamp(0.6rem, 1.4vw, 1rem);
 }
 .stat {
   position: relative; display: flex; flex-direction: column; align-items: center;
   justify-content: center; min-height: 10.5rem;
   padding: clamp(1.6rem, 3vw, 2.4rem) clamp(1rem, 2vw, 1.5rem);
   text-align: center; background: var(--bg);
-  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  box-shadow: 0 18px 40px -30px rgba(20, 18, 22, 0.6);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
 }
-.stat:hover, .stat:focus-visible { background: var(--accent-wash); }
+.stat:hover, .stat:focus-visible { background: #fff; transform: translateY(-3px); }
 .stat:focus-visible { z-index: 1; }
 .stat-n {
-  display: block; font-family: var(--serif); font-weight: 500;
+  display: block; font-family: var(--serif); font-weight: 600; letter-spacing: -0.03em;
   font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1; color: var(--accent);
 }
 .stat-l {
@@ -426,6 +457,64 @@ p:last-child { margin-bottom: 0; }
 /* No lift here — raising one tile out of a solid block would expose the
    divider colour underneath it. Deepening the fill reads better anyway. */
 .card:hover { background: var(--accent-deep); }
+
+/* One short sentence up front, the rest as points behind a toggle (built in
+   main.js from .card-text, which stays as the no-JS fallback). The toggle
+   sits at the foot of every card so a row's buttons line up. */
+.card { display: flex; flex-direction: column; }
+.card-lead { color: rgba(255, 255, 255, 0.92); font-size: 1rem; line-height: 1.55; margin: 0; }
+.card-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
+.card.is-open .card-more { grid-template-rows: 1fr; }
+.card-more-inner { overflow: hidden; min-height: 0; }
+.card-points {
+  list-style: none; margin: 1.1rem 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: 0.7rem;
+}
+.card-points li {
+  position: relative; padding-left: 1.25rem;
+  color: rgba(255, 255, 255, 0.86); font-size: 0.95rem; line-height: 1.55;
+}
+.card-points li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 0.45rem; height: 0.45rem; background: var(--accent-tint);
+}
+.card-toggle {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  margin-top: auto; padding: 1.3rem 0 0; background: none; border: 0; color: #fff;
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 0.65rem;
+  font-family: var(--sans); font-weight: 600; font-size: 0.78rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.card-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.card-toggle-icon { position: relative; width: 0.75rem; height: 0.75rem; flex: none; }
+.card-toggle-icon::before, .card-toggle-icon::after {
+  content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px;
+  background: currentColor; transform: translateY(-50%); transition: transform 0.35s var(--ease);
+}
+.card-toggle-icon::after { transform: translateY(-50%) rotate(90deg); }
+.card.is-open .card-toggle-icon::after { transform: translateY(-50%) rotate(0deg); }
+
+/* Consultation languages, now part of Leistungen — boxed, like the language
+   chips on the Foreign Desk card, only large enough to carry who speaks it. */
+.lang-panel { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.lang-boxes {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem; margin: 1.1rem 0 1.2rem;
+}
+.lang-box {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  background: var(--accent-wash); border-top: 3px solid var(--accent);
+  padding: 0.95rem 1rem 1rem;
+}
+.lang-box strong { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--accent-deep); }
+.lang-box .lang-by { margin: 0; }
+
+/* Foreign Desk on the homepage — one card, Andrii Krasovytskyi. */
+.desk-card-home { max-width: 62rem; }
+.desk-body .desk-note {
+  font-size: 0.82rem; line-height: 1.5; color: var(--muted);
+  border-left: 2px solid var(--line-2); padding-left: 0.8rem; margin-bottom: 1rem;
+}
 
 /* Foreign Desk ------------------------------------------------------------ */
 /* The one dark band that carries the brand colour instead of neutral ink —
@@ -1318,7 +1407,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
   }
 
   /* Hero emergency line flows under the CTAs instead of floating */
-  .hero-phone { position: static; justify-self: start; margin: 0 var(--gut) 2.2rem; }
+  .hero-phone { position: static; justify-self: start; margin: 0 var(--gut) 1.8rem; }
+  .hero-inner { padding-block: clamp(2rem, 5vw, 3.5rem) 1.6rem; }
 
   /* Layout collapses */
   .lawyer, .lawyer-rev { grid-template-columns: 1fr; direction: ltr; }
@@ -1335,7 +1425,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 @media (max-width: 620px) {
   :root { --sy: clamp(3.4rem, 11vw, 5rem); }
-  .hero { display: block; min-height: 0; }
+  /* Photo stacked on top here — let it run right up under the frosted header. */
+  .hero { display: block; min-height: 0; padding-top: 0; }
   .hero-media { position: relative; inset: auto; z-index: 0; aspect-ratio: 3 / 2; }
   .hero-veil {
     background:
@@ -1343,7 +1434,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
       linear-gradient(90deg, rgba(20,18,22,0.12), transparent);
   }
   .hero-title { max-width: none; font-size: clamp(2.15rem, 11vw, 3rem); }
-  .hero-inner { padding-block: 2.8rem 7.5rem; }
+  /* The emergency line flows in the document here, so no reserved gap for it. */
+  .hero-inner { padding-block: 1.8rem 1.4rem; }
   .hero-phone { flex-wrap: wrap; max-width: calc(100% - var(--gut) - var(--gut)); overflow-wrap: anywhere; }
   /* Two columns; the 1px gaps keep drawing the dividers, so the old
      per-cell borders are gone. */
