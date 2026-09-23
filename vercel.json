@@ -3,8 +3,8 @@
   "outputDirectory": ".",
   "redirects": [
     { "source": "/foreign-desk", "destination": "/#foreign-desk", "permanent": true },
-    { "source": "/foreign-desk/:path*", "destination": "/#foreign-desk", "permanent": true },
+    { "source": "/foreign-desk/(.*)", "destination": "/#foreign-desk", "permanent": true },
     { "source": "/:lang(en|ru|ua|bg|mk)/foreign-desk", "destination": "/:lang/#foreign-desk", "permanent": true },
-    { "source": "/:lang(en|ru|ua|bg|mk)/foreign-desk/:path*", "destination": "/:lang/#foreign-desk", "permanent": true }
+    { "source": "/:lang(en|ru|ua|bg|mk)/foreign-desk/(.*)", "destination": "/:lang/#foreign-desk", "permanent": true }
   ]
 }
