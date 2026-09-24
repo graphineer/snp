@@ -12,7 +12,6 @@
   "brand.sub": "Attorneys at Law · Munich",
   "nav.about": "About Us",
   "nav.services": "Practice Areas",
-  "nav.foreign": "Foreign Desk",
   "nav.lawyers": "Attorneys",
   "nav.news": "News",
   "nav.contact": "Contact",
@@ -94,7 +93,6 @@
   "news.to": "To",
   "news.reset": "Reset",
   "news.filter": "Filter",
-  "foreign.eyebrow": "Foreign Desk",
   "foreign.languagesLabel": "Consultation languages",
   "foreign.note": "Correspondence and the initial consultation are available in your selected language. For other language regions, we work with an international network.",
   "lawyers.shalumov.position": "Partner",
@@ -117,7 +115,6 @@
   "reviews.starsAria": "5 out of 5 stars",
   "services.more": "Learn more",
   "services.less": "Show less",
-  "foreign.andrii.role": "Ukrainian Advocate · Of Counsel for Ukrainian Law",
   "foreign.andrii.body": "Andrii Krasovytskyi advises private individuals and companies on Ukrainian law. His practice focuses on Ukrainian family law, civil law and criminal law, as well as representation before Ukrainian courts and authorities. In cross-border matters, he works closely with the firm's German-licensed attorneys.",
   "foreign.andrii.note": "Andrii Krasovytskyi is a Ukrainian Advocate, registered with the German Federal Office of Justice under § 10 (1) sentence 1 no. 3 RDG for legal services in Ukrainian law. He is not admitted as a German Rechtsanwalt.",
   "foreign.andrii.focusLabel": "Focus areas",
@@ -136,5 +133,7 @@
   "foreign.andrii.contactHead": "Contact and taking on a matter",
   "foreign.andrii.contact": "Do you need support with a matter of Ukrainian law or a cross-border case between Germany and Ukraine? Get in touch so that responsibility, the scope of advice needed and next steps can be clarified.",
   "foreign.andrii.mandate": "The information on this website and getting in touch do not yet establish a client relationship. A mandate only comes into existence after a conflict-of-interest check, clarification of the contracting party, and express confirmation that the mandate has been accepted.",
-  "foreign.andrii.impressum": "Supplementary mandatory disclosures in the legal notice"
+  "foreign.andrii.impressum": "Supplementary mandatory disclosures in the legal notice",
+  "foreign.andrii.position": "Of Counsel for Ukrainian Law",
+  "foreign.andrii.meta": "Ukrainian Advocate · Ukrainian family, civil and criminal law · Ukrainian / Russian / German"
 }

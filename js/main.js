@@ -116,7 +116,7 @@
   /* The middots that separate practice areas, roles and languages carry the
      brand red as well — same mark, smaller job. Re-run after a language
      change, because i18n.js resets those elements to plain text. */
-  var SEP_SELECTOR = ".lawyer-role, .desk-role, .stat-l, .lang-by";
+  var SEP_SELECTOR = ".lawyer-role, .stat-l, .lang-by";
   function markSeparators() {
     Array.prototype.forEach.call(document.querySelectorAll(SEP_SELECTOR), function (el) {
       wrapChar(el, "·", "brand-sep");
@@ -771,11 +771,11 @@
     });
   })();
 
-  /* Foreign Desk row (inside the lawyers section) — a compact entry whose
-     details open in place. The label's data-i18n key is swapped too, so a
-     language switch while it's open keeps the right wording. */
+  /* Lawyer cards with extra detail behind a toggle (currently Andrii
+     Krasovytskyi's). The label's data-i18n key is swapped too, so a language
+     switch while it's open keeps the right wording. */
   (function () {
-    Array.prototype.forEach.call(document.querySelectorAll(".desk-item"), function (item) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-expand]"), function (item) {
       var btn = item.querySelector(".desk-toggle");
       var label = btn && btn.querySelector("[data-i18n]");
       if (!btn || !label) return;
