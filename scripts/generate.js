@@ -192,7 +192,7 @@ function extractShell(sourceHtml) {
 
 // Anchors that only exist on the homepage (not on a standalone post page) —
 // header/footer nav must point back at the homepage, not scroll-to-nowhere.
-const HOMEPAGE_ONLY_ANCHORS = ["fokus", "leistungen", "foreign-desk", "anwaelte", "bewertungen", "aktuelles", "kontakt", "impressum"];
+const HOMEPAGE_ONLY_ANCHORS = ["fokus", "leistungen", "anwaelte", "of-counsel", "bewertungen", "aktuelles", "kontakt", "impressum"];
 function fixHomepageAnchors(html, lang) {
   const home = pathFor(lang, "/");
   const re = new RegExp('href="#(' + HOMEPAGE_ONLY_ANCHORS.join("|") + ')"', "g");
