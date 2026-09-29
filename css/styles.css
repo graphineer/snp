@@ -26,7 +26,7 @@
 
   --wrap: 1200px;
   --gut: clamp(1.25rem, 5vw, 4.5rem);
-  --sy: clamp(4.5rem, 9vw, 8rem);
+  --sy: clamp(2.75rem, 5vw, 4.5rem); /* section padding — tightened on request, was up to 8rem */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The square accent from the logo (the mark over the "i", #972e49) reused as
@@ -363,7 +363,7 @@ p:last-child { margin-bottom: 0; }
    column (client request) — no line-length cap and no balanced wrapping,
    which would pull a two-line title into two narrow halves. Running text
    underneath keeps a readable measure. */
-.section-head { max-width: none; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.section-head { max-width: none; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .h-lg { text-wrap: pretty; max-width: none; }
 .section-sub { color: var(--muted); font-size: 1.1rem; margin-top: 1rem; max-width: 60ch; }
 
@@ -390,7 +390,7 @@ p:last-child { margin-bottom: 0; }
 /* Stats — a row of separate boxes ("more boxy"), figures in the brand red. */
 .stats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: clamp(3rem, 6vw, 5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
   gap: clamp(0.6rem, 1.4vw, 1rem);
 }
 .stat {
@@ -486,7 +486,7 @@ p:last-child { margin-bottom: 0; }
 
 /* Consultation languages, now part of Leistungen — boxed, like the language
    chips on the Foreign Desk card, only large enough to carry who speaks it. */
-.lang-panel { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.lang-panel { margin-top: clamp(1.8rem, 3.5vw, 2.6rem); }
 .lang-boxes {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
   gap: 0.6rem; margin: 1.1rem 0 1.2rem;
@@ -605,8 +605,10 @@ p:last-child { margin-bottom: 0; }
 /* Lawyers ------------------------------------------------------------------ */
 .lawyer {
   display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(1.8rem, 4vw, 4rem);
-  align-items: center; padding-block: clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid var(--line);
+  align-items: start; padding-block: clamp(1.75rem, 3vw, 2.75rem); border-bottom: 1px solid var(--line);
 }
+/* The first card follows the section title directly — no double gap. */
+.section-head + .lawyer { padding-top: 0; }
 .lawyer:last-child { border-bottom: 0; }
 .lawyer-rev { direction: rtl; }
 .lawyer-rev > * { direction: ltr; }
@@ -1288,7 +1290,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .hero-title .word-inner, .h-lg .word-inner { transition-duration: 0.4s; }
 }
 @media (max-width: 620px) {
-  :root { --sy: clamp(3.4rem, 11vw, 5rem); }
+  :root { --sy: clamp(2.4rem, 8vw, 3.4rem); }
   /* Photo stacked on top here — let it run right up under the frosted header. */
   .hero { display: block; min-height: 0; padding-top: 0; }
   .hero-media { position: relative; inset: auto; z-index: 0; aspect-ratio: 3 / 2; }
@@ -1320,7 +1322,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   }
   .lawyer {
     width: min(96%, 31rem); margin-inline: auto;
-    padding-block: clamp(2.2rem, 10vw, 3.4rem);
+    padding-block: clamp(1.6rem, 7vw, 2.4rem);
   }
   .lawyer-photo { width: min(88%, 19rem); }
   .review-platforms,
