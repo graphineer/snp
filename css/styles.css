@@ -559,6 +559,40 @@ p:last-child { margin-bottom: 0; }
 .desk-contact-link:hover, .desk-impressum a:hover { text-decoration: underline; }
 .lawyer-info p.desk-mandate { font-size: 0.85rem; color: var(--muted); }
 .desk-impressum { font-size: 0.88rem; }
+
+/* Of Counsel section — deliberately a step below the partners: a smaller
+   section title, a smaller name and a narrower portrait column. */
+#of-counsel .section-head { margin-bottom: clamp(1.2rem, 2.5vw, 1.8rem); }
+#of-counsel .h-lg { font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
+#of-counsel .lawyer { padding-top: 0; }
+@media (min-width: 1121px) {
+  #of-counsel .lawyer { grid-template-columns: 0.62fr 1.38fr; }
+}
+@media (max-width: 1120px) {
+  #of-counsel .lawyer-photo { max-width: 240px; }
+}
+#of-counsel .lawyer-name { font-size: clamp(1.4rem, 2.3vw, 1.9rem); }
+
+/* The expanded details are reference text, not a second bio: set small and
+   tight, and on wide screens flowed into two columns so the panel stays
+   short instead of running over a full screen of large type. */
+.desk-more-inner p, .focus-list li { font-size: 0.86rem; line-height: 1.55; }
+.desk-more-inner p { margin-bottom: 0.6rem; }
+.focus-list { gap: 0.35rem; }
+.focus-list li { padding-left: 1.05rem; }
+.focus-list li::before { width: 0.4rem; height: 0.4rem; top: 0.55em; }
+.desk-sub { font-size: 0.66rem; margin: 1.1rem 0 0.45rem; }
+.desk-more-inner > .desk-sub:first-child { margin-top: 0.3rem; }
+.desk-more-inner .desk-langs { display: none; } /* languages already listed in the meta line */
+.desk-contact { margin: 0.1rem 0 0.6rem; font-size: 0.86rem; }
+.lawyer-info p.desk-mandate { font-size: 0.78rem; }
+.desk-impressum { font-size: 0.8rem; }
+@media (min-width: 1000px) {
+  .desk-more-inner { columns: 2; column-gap: 2rem; }
+  .desk-sub { break-after: avoid; }
+  .desk-more-inner p, .focus-list li, .desk-contact { break-inside: avoid; }
+  .desk-more-inner > .desk-sub:first-child { margin-top: 0.3rem; }
+}
 .desk-toggle {
   appearance: none; -webkit-appearance: none; cursor: pointer;
   padding: 0; background: none; border: 0; color: var(--accent-deep);
