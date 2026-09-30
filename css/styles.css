@@ -395,7 +395,7 @@ p:last-child { margin-bottom: 0; }
 
 /* Stats — a row of separate boxes ("more boxy"), figures in the brand red. */
 .stats {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: clamp(2rem, 4vw, 3rem);
   gap: clamp(0.6rem, 1.4vw, 1rem);
 }
@@ -1313,9 +1313,6 @@ a.contact-line:hover::after { transform: scaleX(1); }
   /* The emergency line flows in the document here, so no reserved gap for it. */
   .hero-inner { padding-block: 1.8rem 1.4rem; }
   .hero-phone { flex-wrap: wrap; max-width: calc(100% - var(--gut) - var(--gut)); overflow-wrap: anywhere; }
-  /* Two columns; the 1px gaps keep drawing the dividers, so the old
-     per-cell borders are gone. */
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards, .posts, .news-grid, .review-grid, .review-platforms { grid-template-columns: 1fr; }
 
   /* Mobile content should read as a set of composed objects, not as one
