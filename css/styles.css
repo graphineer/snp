@@ -751,6 +751,20 @@ p:last-child { margin-bottom: 0; }
 .review-skeleton-copy { display: grid; gap: 0.72rem; margin-bottom: 1.8rem; }
 .review-skeleton-copy .review-skeleton-short { width: 72%; }
 .review-skeleton-author { width: min(48%, 8rem); height: 0.58rem; margin-top: auto; }
+/* anwalt.de widget: sits under the anwalt.de card (right column) and is
+   restyled to the site — square, brand red, site type. Content, stars and
+   the anwalt.de notice/logo stay as the platform delivers them. */
+.anwalt-widget { width: calc(50% - 0.5px); margin-left: auto; }
+.anwalt-widget:empty, .anwalt-widget > div:empty { display: none; }
+.anwalt-widget #widgetAnwaltde {
+  max-width: none !important; border: 1px solid var(--line) !important;
+  border-radius: 0 !important; background: var(--paper); color: var(--ink-2);
+  font-family: inherit; font-size: 0.92rem;
+}
+.anwalt-widget .widgetHeadingContainer { border-radius: 0 !important; background: var(--accent) !important; }
+.anwalt-widget #widgetAnwaltde a { color: var(--accent-deep); }
+[data-anwalt-ready][data-reviews-state="error"] .reviews-status,
+[data-anwalt-ready][data-reviews-state="empty"] .reviews-status { display: none; }
 .reviews-status {
   margin-top: 1.35rem; color: var(--muted); font-size: 0.75rem;
   letter-spacing: 0.025em; text-align: right;
@@ -1314,6 +1328,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
   .hero-inner { padding-block: 1.8rem 1.4rem; }
   .hero-phone { flex-wrap: wrap; max-width: calc(100% - var(--gut) - var(--gut)); overflow-wrap: anywhere; }
   .cards, .posts, .news-grid, .review-grid, .review-platforms { grid-template-columns: 1fr; }
+  .anwalt-widget { width: 100%; }
 
   /* Mobile content should read as a set of composed objects, not as one
      uninterrupted wall stretching from gutter to gutter. Full bleed remains

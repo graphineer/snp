@@ -527,6 +527,43 @@
           setStatus("reviews.error", "Die Bewertungsprofile sind direkt über die Plattformkarten erreichbar.");
         });
     }
+    /* anwalt.de: the firm's official review widget. Its script is only
+       requested once the section is near the viewport (a third-party call),
+       and the average/count it prints are copied into the anwalt.de card so
+       the card never shows a figure the platform itself does not. */
+    (function () {
+      var host = root.querySelector("[data-anwalt-widget]");
+      if (!host) return;
+      var loaded = false;
+      function readScore() {
+        var m = (host.textContent || "").match(/(\d+[.,]\d)\s+aus\s+(\d+)/);
+        if (!m) return false;
+        renderPlatform("anwalt", { score: parseFloat(m[1].replace(",", ".")), count: parseInt(m[2], 10) });
+        root.setAttribute("data-anwalt-ready", "");
+        return true;
+      }
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        new MutationObserver(function (records, observer) {
+          if (readScore()) observer.disconnect();
+        }).observe(host, { childList: true, subtree: true });
+        var script = document.createElement("script");
+        script.async = true;
+        script.src = host.getAttribute("data-anwalt-widget");
+        document.body.appendChild(script);
+      }
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+        }, { rootMargin: "600px 0px" });
+        io.observe(host);
+      } else {
+        load();
+      }
+      document.addEventListener("sp:languagechange", readScore); // re-label the count
+    })();
+
     document.addEventListener("sp:languagechange", function () {
       if (root.getAttribute("data-reviews-state") !== "loading") loadReviews();
     });
