@@ -401,7 +401,7 @@ p:last-child { margin-bottom: 0; }
 }
 .stat {
   position: relative; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; min-height: 10.5rem;
+  justify-content: flex-start; min-height: 10.5rem;
   padding: clamp(1.6rem, 3vw, 2.4rem) clamp(1rem, 2vw, 1.5rem);
   text-align: center; background: var(--bg);
   box-shadow: 0 18px 40px -30px rgba(20, 18, 22, 0.6);
@@ -413,6 +413,7 @@ p:last-child { margin-bottom: 0; }
   display: block; font-family: var(--serif); font-weight: 600; letter-spacing: -0.03em;
   font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1; color: var(--accent);
 }
+.stat-star { font-size: 0.5em; margin-left: 0.12em; vertical-align: 0.62em; }
 .stat-l {
   display: block; margin: 0.7rem auto 0; font-size: 0.8rem; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--muted); font-weight: 500; max-width: 18ch;

@@ -407,6 +407,11 @@
       var hasScore = typeof data.score === "number" && isFinite(data.score);
       var hasCount = typeof data.count === "number" && isFinite(data.count);
       if (!hasScore && !hasCount) return;
+      // Keep the Google figure in the Fokus stats in step with the live rating.
+      if (name === "google" && hasScore) {
+        var statScore = document.querySelector("[data-stat-google]");
+        if (statScore) statScore.textContent = number(data.score, 1);
+      }
       empty(host);
       host.removeAttribute("aria-hidden");
       if (hasScore) {
