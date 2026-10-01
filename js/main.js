@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var mobileMQ = window.matchMedia("(max-width: 1120px)");
-  function unit() { return mobileMQ.matches ? 55 : 90; }
+  function unit() { return mobileMQ.matches ? 30 : 45; } // stagger step; kept short so the first screen is readable within ~1s
 
   var scrollFns = [], ticking = false;
   function runScroll() { for (var i = 0; i < scrollFns.length; i++) scrollFns[i](); ticking = false; }
@@ -59,7 +59,7 @@
      reads fresh, correctly-translated text. splitHeadline is idempotent (it
      bails if .word spans already exist) so it's always safe to call.
      ----------------------------------------------------------------------- */
-  var HERO_WORD_STAGGER = 55, SECTION_WORD_STAGGER = 35;
+  var HERO_WORD_STAGGER = 30, SECTION_WORD_STAGGER = 25;
 
   function wrapWords(node) {
     var frag = document.createDocumentFragment();
@@ -160,7 +160,7 @@
       if (el.classList.contains("hero-title")) revealHeadline(el, baseDelay);
       else { el.style.transitionDelay = baseDelay + "ms"; el.classList.add("in"); }
     });
-  }, 60);
+  }, 0);
 
   /* Scroll reveals (position-based — never depends on IO) */
   function revealCheck(gen) {

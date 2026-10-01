@@ -908,7 +908,7 @@ a.contact-line:hover::after { transform: scaleX(1); }
 /* Reveal / load animations ------------------------------------------------- */
 .reveal, .load {
   opacity: 0; transform: translateY(24px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
   will-change: opacity, transform;
 }
 .reveal.in, .load.in { opacity: 1; transform: none; }
@@ -1132,8 +1132,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 .hero-title .word-inner, .h-lg .word-inner { display: inline-block; will-change: transform, filter; }
 
 .hero-title .word-inner {
-  transform: translateY(115%); filter: blur(10px);
-  transition: transform 0.9s var(--ease), filter 0.7s ease;
+  transform: translateY(115%); filter: blur(6px);
+  transition: transform 0.6s var(--ease), filter 0.45s ease;
 }
 .hero-title.split-in .word-inner { transform: translateY(0); filter: blur(0); }
 
