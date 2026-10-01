@@ -116,7 +116,7 @@
   /* The middots that separate practice areas, roles and languages carry the
      brand red as well — same mark, smaller job. Re-run after a language
      change, because i18n.js resets those elements to plain text. */
-  var SEP_SELECTOR = ".lawyer-role, .stat-l, .lang-by";
+  var SEP_SELECTOR = ".lawyer-role, .lang-by";
   function markSeparators() {
     Array.prototype.forEach.call(document.querySelectorAll(SEP_SELECTOR), function (el) {
       wrapChar(el, "·", "brand-sep");
@@ -308,31 +308,6 @@
     document.addEventListener("sp:languagechange", buildAll);
   })();
 
-  /* Count-up */
-  (function () {
-    var nums = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));
-    if (!nums.length) return;
-    function run(el) {
-      var target = parseFloat(el.getAttribute("data-count")) || 0, dur = 1300, start = null;
-      el.textContent = "0";
-      function step(ts) {
-        if (start === null) start = ts;
-        var p = Math.min((ts - start) / dur, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-      setTimeout(function () { el.textContent = target; }, dur + 400); // safety: always land on target
-    }
-    function check() {
-      nums = nums.filter(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.85 && r.bottom > 0) { run(el); return false; }
-        return true;
-      });
-    }
-    scrollFns.push(check);
-  })();
 
   /* Review placeholders + future API loader.
      The static HTML deliberately contains no copied ratings or testimonials.
@@ -407,11 +382,6 @@
       var hasScore = typeof data.score === "number" && isFinite(data.score);
       var hasCount = typeof data.count === "number" && isFinite(data.count);
       if (!hasScore && !hasCount) return;
-      // Keep the Google figure in the Fokus stats in step with the live rating.
-      if (name === "google" && hasScore) {
-        var statScore = document.querySelector("[data-stat-google]");
-        if (statScore) statScore.textContent = number(data.score, 1);
-      }
       empty(host);
       host.removeAttribute("aria-hidden");
       if (hasScore) {

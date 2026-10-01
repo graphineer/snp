@@ -105,43 +105,38 @@ p:last-child { margin-bottom: 0; }
 
 .h-lg { font-size: clamp(2rem, 4vw, 3.2rem); }
 
-/* Brand tittle — the red mark from the logo returns as the dot on every
-   lowercase "i" in the display headings. Only there: in body copy the letter
-   is far too frequent, and three of the six site languages have no dotted i
-   at all, so the device would read as noise instead of as the brand.
+/* Brand tittle — the square from the logo (the same mark as the eyebrow
+   and Notdienst markers) replaces the dot on every lowercase "i" in the
+   display headings. Only there: in body copy the letter is far too
+   frequent, and three of the six site languages have no dotted i at all.
 
-   This does NOT paint a square over the tittle: the letter is drawn a
-   second time, in the accent colour, exactly on top of itself (same font,
-   weight, style and size, inherited), then clipped to keep only what sits
-   above the x-height. The red replaces the original tittle pixel for pixel
-   at any size, and the stem below the clip line stays untouched ink.
-
-   Measured for Inter 600 (canvas scan, 28–120px): the tittle's underside
-   sits 0.633em–0.646em above the baseline, the top of the stem
-   0.536em–0.556em. The clip line goes in that gap at 0.587em. top: 0 lands
-   on the inline content area, whose top is 0.967em above the baseline —
-   the same place line-height: normal puts the copy's own baseline (checked:
-   0px offset) — so the cut is 0.967 − 0.587 = 0.38em below the box top.
+   The real "i" stays in the DOM (copy, search, screen readers) but its ink
+   is made transparent; ::before redraws it as a dotless "ı" (same advance
+   width in Inter) in the heading colour, and ::after sets the square where
+   the tittle was. Geometry, measured for Inter 600: top: 0 is the inline
+   content-area top, 0.967em above the baseline; the original tittle sits
+   0.633em–0.76em above the baseline. The square is as wide as the stem
+   (0.13em) with its underside at 0.63em: top = 0.967 − 0.63 − 0.13 = 0.207em.
    Changing the display font means re-measuring these numbers. */
-.brand-i { position: relative; }
+.brand-i { position: relative; -webkit-text-fill-color: transparent; }
+.brand-i::before {
+  content: "\0131" / "";
+  position: absolute; top: 0; left: 0; line-height: normal;
+  -webkit-text-fill-color: currentColor; pointer-events: none;
+}
 .brand-i::after {
-  content: "i" / "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  line-height: normal;
-  color: var(--accent);
-  clip-path: inset(-0.4em -0.4em calc(100% - 0.38em) -0.4em);
-  pointer-events: none;
+  content: "";
+  position: absolute; top: 0.207em; left: 50%;
+  width: 0.13em; height: 0.13em; margin-left: -0.065em;
+  background: var(--accent); pointer-events: none;
 }
 
 /* The middots between practice areas, roles and languages are the same mark
    at text size — slightly bolder so the small glyph keeps its weight. */
 .brand-sep { color: var(--accent); font-weight: 700; }
-/* On the dark bands the deep red disappears into the background — the same
-   lightened accent the rest of the site uses on dark keeps it legible. */
-.hero-title .brand-i::after,
-.contact .brand-i::after { color: var(--accent-tint); }
+/* On the burgundy bands a red square would vanish — it turns white there.
+   Over the hero photo it keeps the brand red, like the Notdienst marker. */
+.contact .brand-i::after { background: #fff; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -380,51 +375,15 @@ p:last-child { margin-bottom: 0; }
   font-family: var(--serif); font-weight: 400; font-size: clamp(1.15rem, 1.9vw, 1.5rem);
   line-height: 1.55; color: var(--ink-2); max-width: 62ch; margin: 0;
 }
-#fokus .stats { width: 100%; }
 
 /* The first text band is burgundy too (client: "the one on the white
-   background should also be bordeaux"). Type goes light; the stats become
-   separate light boxes sitting on the red, so their figures can stay in the
-   brand colour the client asked to keep. */
+   background should also be bordeaux"). Type goes light. */
 #fokus { background: var(--accent); border-top: 0; }
 #fokus .eyebrow { color: #fff; }
 #fokus .eyebrow::before { background: var(--accent-tint); }
 #fokus .h-lg { color: #fff; }
-#fokus .brand-i::after { color: var(--accent-tint); }
+#fokus .brand-i::after { background: #fff; }
 #fokus .lede-text { color: rgba(255, 255, 255, 0.9); }
-
-/* Stats — a row of separate boxes ("more boxy"), figures in the brand red. */
-.stats {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: clamp(2rem, 4vw, 3rem);
-  gap: clamp(0.6rem, 1.4vw, 1rem);
-}
-.stat {
-  position: relative; display: flex; flex-direction: column; align-items: center;
-  justify-content: flex-start; min-height: 10.5rem;
-  padding: clamp(1.6rem, 3vw, 2.4rem) clamp(1rem, 2vw, 1.5rem);
-  text-align: center; background: var(--bg);
-  box-shadow: 0 18px 40px -30px rgba(20, 18, 22, 0.6);
-  transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
-}
-.stat:hover, .stat:focus-visible { background: #fff; transform: translateY(-3px); }
-.stat:focus-visible { z-index: 1; }
-.stat-n {
-  display: block; font-family: var(--serif); font-weight: 600; letter-spacing: -0.03em;
-  font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: 1; color: var(--accent);
-}
-.stat-star { font-size: 0.5em; margin-left: 0.12em; vertical-align: 0.62em; }
-.stat-l {
-  display: block; margin: 0.7rem auto 0; font-size: 0.8rem; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted); font-weight: 500; max-width: 18ch;
-}
-.stat-arrow {
-  position: absolute; top: 0.8rem; right: 0.9rem;
-  color: var(--accent); font-size: 0.9rem; opacity: 0.55;
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
-}
-.stat:hover .stat-arrow, .stat:focus-visible .stat-arrow { opacity: 1; transform: translate(2px, 2px); }
-.stat-emergency:hover .stat-arrow, .stat-emergency:focus-visible .stat-arrow { transform: translate(2px, -2px); }
 
 /* Cards (practice areas) --------------------------------------------------- */
 /* The dividers are grid gaps showing the parent through, not per-card
