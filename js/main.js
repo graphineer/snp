@@ -646,7 +646,14 @@
         close: close,
         setLabel: function (l) {
           if (!cur) return;
-          cur.textContent = showFullName ? (LANG_NAMES[l] || LANG_NAMES.de) : (l || "de").toUpperCase();
+          l = l || "de";
+          // Flag + label, like the old site's "🇩🇪 DE": the flag is copied from
+          // this language's own menu item (inline SVG, as emoji flags render
+          // as plain letters on Windows).
+          var item = menu && menu.querySelector('[data-lang="' + l + '"] .flag');
+          while (cur.firstChild) cur.removeChild(cur.firstChild);
+          if (item) cur.appendChild(item.cloneNode(true));
+          cur.appendChild(document.createTextNode(showFullName ? (LANG_NAMES[l] || LANG_NAMES.de) : l.toUpperCase()));
         },
       });
       syncMenu(false);

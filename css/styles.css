@@ -100,8 +100,6 @@ p:last-child { margin-bottom: 0; }
   flex: none;
   background: var(--accent);
 }
-.eyebrow-on-dark { color: #fff; }
-.eyebrow-on-dark::before { background: var(--accent); }
 
 .h-lg { font-size: clamp(2rem, 4vw, 3.2rem); }
 
@@ -160,8 +158,6 @@ p:last-child { margin-bottom: 0; }
 }
 .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn-primary:hover, .btn-primary:focus-visible { background: var(--ink); border-color: var(--ink); transform: translateY(-2px); }
-.btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.6); }
-.btn-outline-light:hover, .btn-outline-light:focus-visible { background: #fff; color: var(--ink); border-color: #fff; transform: translateY(-2px); }
 
 .link-arrow {
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -238,6 +234,8 @@ p:last-child { margin-bottom: 0; }
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .lang-trigger:hover { border-color: var(--ink); }
+.lang-trigger .flag, .lang-drawer-trigger .flag { width: 1.25rem; height: 0.85rem; }
+#lang-current, #lang-drawer-current { display: inline-flex; align-items: center; gap: 0.5rem; }
 .lang-caret {
   width: 7px; height: 7px; margin-top: -3px; flex: none;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
@@ -298,45 +296,40 @@ p:last-child { margin-bottom: 0; }
 .burger span:nth-child(2) { top: 1.55rem; }
 
 /* Hero --------------------------------------------------------------------- */
-/* The hero runs up underneath the translucent header (--header-h is the
-   header's live height, set in main.js) and is shorter than before — the
-   client wanted less empty space on the first screen. */
+/* First screen, modelled on the firm's previous site at the client's
+   request: the court photo fills the screen, and only the headline and one
+   line of copy sit bottom-left in plain white — no eyebrow, no buttons, no
+   coloured word. A soft gradient at the bottom keeps the text legible
+   without darkening the photo. The hero runs up underneath the translucent
+   header (--header-h is its live height, set in main.js). */
 .hero {
-  position: relative; min-height: min(78vh, 760px); display: grid; align-items: center;
-  isolation: isolate; background: #141216;
+  position: relative; min-height: min(100svh, 980px); display: grid;
+  align-content: end; isolation: isolate; background: #141216;
   margin-top: calc(-1 * var(--header-h, 0px));
   padding-top: var(--header-h, 0px);
 }
 .hero-media { position: absolute; inset: 0; z-index: -2; background: #141216; }
-/* Full-bleed backdrop behind the veil — it must fill the stage. `contain`
-   left ~280px of empty bars beside it on wide screens. */
-.hero-img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
-  filter: grayscale(0.15) contrast(1.02);
-}
+.hero-img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
 .hero.ready .hero-img { animation: hero-fade 1.2s ease-out both; }
 @keyframes hero-fade { from { opacity: 0.72; } to { opacity: 1; } }
 .hero-veil {
   position: absolute; inset: 0;
-  background:
-    linear-gradient(100deg, rgba(20,18,22,0.86) 0%, rgba(20,18,22,0.5) 46%, rgba(20,18,22,0.25) 100%),
-    linear-gradient(0deg, rgba(20,18,22,0.5), rgba(20,18,22,0.1));
+  background: linear-gradient(0deg, rgba(20,18,22,0.66) 0%, rgba(20,18,22,0.28) 34%, rgba(20,18,22,0) 62%);
 }
-.hero-inner { position: relative; z-index: 1; color: #fff; padding-block: clamp(3rem, 7vw, 5rem); }
-/* Full width of the page, per the client — no line-length cap on the title. */
+.hero-inner {
+  position: relative; z-index: 1; color: #fff;
+  padding-block: 0 clamp(2.6rem, 6vw, 4.2rem);
+  text-shadow: 0 10px 28px rgba(0,0,0,0.4);
+}
 .hero-title {
-  color: #fff; font-size: clamp(2.5rem, 7.4vw, 6.8rem); line-height: 1;
-  max-width: none; margin: 0.2rem 0 1.5rem;
-  text-wrap: wrap; /* balance would pull the lines in to equal, narrow halves */
+  color: #fff; font-weight: 600; font-size: clamp(2.1rem, 3.6vw, 3.6rem);
+  line-height: 1.1; max-width: none; margin: 0 0 0.7rem;
 }
-/* Upright: the strict grotesk has no drawn italic, and a slanted fake would
-   undercut the sharper look. Colour alone carries the emphasis. */
-.hero-title em { font-style: normal; color: var(--accent-on-dark); }
+.hero-title .brand-i::after { background: #fff; }
 .hero-lead {
-  color: rgba(255,255,255,0.9); font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-  line-height: 1.55; max-width: 52ch; margin: 0 0 2.2rem;
+  color: #fff; font-size: clamp(1rem, 1.3vw, 1.25rem); line-height: 1.45;
+  max-width: none; margin: 0;
 }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 0.85rem; }
 .hero-phone {
   position: absolute; right: var(--gut); bottom: 1.8rem; z-index: 1;
   display: inline-flex; align-items: center; gap: 0.65rem;
@@ -1155,7 +1148,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
   /* Header keeps only logo + burger; languages live inside the drawer */
   .brand-logo { width: min(56vw, 230px); }
   .header.stuck .brand-logo { width: min(50vw, 205px); }
-  .header-side .lang { display: none; }
+  /* Languages stay visible in the header (flag + code) next to the burger. */
+  .header-side { gap: 0.6rem; }
   .burger { display: block; }
   .header.menu-open .burger { border-color: var(--ink); }
   .header.menu-open .burger span:nth-child(1) { top: 1.3rem; transform: translateX(-50%) rotate(45deg); }
@@ -1255,9 +1249,9 @@ a.contact-line:hover::after { transform: scaleX(1); }
     box-shadow: 0 0 0 0 rgba(151, 46, 73, 0.7); animation: pulse 2.4s infinite;
   }
 
-  /* Hero emergency line flows under the CTAs instead of floating */
+  /* Hero emergency line sits under the copy instead of floating */
   .hero-phone { position: static; justify-self: start; margin: 0 var(--gut) 1.8rem; }
-  .hero-inner { padding-block: clamp(2rem, 5vw, 3.5rem) 1.6rem; }
+  .hero-inner { padding-block: 0 1.1rem; }
 
   /* Layout collapses */
   .lawyer, .lawyer-rev { grid-template-columns: 1fr; direction: ltr; }
@@ -1274,17 +1268,8 @@ a.contact-line:hover::after { transform: scaleX(1); }
 }
 @media (max-width: 620px) {
   :root { --sy: clamp(2.4rem, 8vw, 3.4rem); }
-  /* Photo stacked on top here — let it run right up under the frosted header. */
-  .hero { display: block; min-height: 0; padding-top: 0; }
-  .hero-media { position: relative; inset: auto; z-index: 0; aspect-ratio: 3 / 2; }
-  .hero-veil {
-    background:
-      linear-gradient(0deg, rgba(20,18,22,0.28), rgba(20,18,22,0.04)),
-      linear-gradient(90deg, rgba(20,18,22,0.12), transparent);
-  }
-  .hero-title { max-width: none; font-size: clamp(2.15rem, 11vw, 3rem); }
-  /* The emergency line flows in the document here, so no reserved gap for it. */
-  .hero-inner { padding-block: 1.8rem 1.4rem; }
+  .hero { min-height: min(82svh, 760px); }
+  .hero-title { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
   .hero-phone { flex-wrap: wrap; max-width: calc(100% - var(--gut) - var(--gut)); overflow-wrap: anywhere; }
   .cards, .posts, .news-grid, .review-grid, .review-platforms { grid-template-columns: 1fr; }
   .anwalt-widget { width: 100%; }
