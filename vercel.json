@@ -4,22 +4,22 @@
   "redirects": [
     {
       "source": "/foreign-desk",
-      "destination": "/#of-counsel",
+      "destination": "/#anwaelte",
       "permanent": true
     },
     {
       "source": "/foreign-desk/(.*)",
-      "destination": "/#of-counsel",
+      "destination": "/#anwaelte",
       "permanent": true
     },
     {
       "source": "/:lang(en|ru|ua|bg|mk)/foreign-desk",
-      "destination": "/:lang/#of-counsel",
+      "destination": "/:lang/#anwaelte",
       "permanent": true
     },
     {
       "source": "/:lang(en|ru|ua|bg|mk)/foreign-desk/(.*)",
-      "destination": "/:lang/#of-counsel",
+      "destination": "/:lang/#anwaelte",
       "permanent": true
     }
   ],

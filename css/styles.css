@@ -447,14 +447,13 @@ p:last-child { margin-bottom: 0; }
    chips on the Foreign Desk card, only large enough to carry who speaks it. */
 .lang-panel { margin-top: clamp(1.8rem, 3.5vw, 2.6rem); }
 .lang-boxes {
-  /* Six languages always span the full row: 2 × 3 on phones, 3 × 2 on
-     tablets, one row of 6 from laptop width up — never a ragged gap on the
-     right like auto-fill left. */
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The boxes always span the full row whatever their number: each row's
+     boxes grow to share it (one row on laptops, 2 + 2 + 1 on phones, the
+     last one widening), so there is never a ragged gap on the right. */
+  display: flex; flex-wrap: wrap;
   gap: clamp(0.5rem, 1.2vw, 0.9rem); margin: 1.1rem 0 1.2rem;
 }
-@media (min-width: 560px) { .lang-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .lang-boxes { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.lang-boxes > .lang-box { flex: 1 1 9rem; }
 .lang-box {
   display: flex; flex-direction: column; gap: 0.35rem;
   background: var(--accent-wash); border-top: 3px solid var(--accent);

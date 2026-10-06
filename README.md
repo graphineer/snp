@@ -164,6 +164,12 @@ Text bekommen.
 
 ## Foreign Desk pflegen
 
+> **Stand Oktober 2026: vorübergehend entfernt.** Auf Wunsch der Kanzlei sind der Abschnitt
+> „Of Counsel“ (Andrii Krasovytskyi), sein Impressum-Block, die Texte `foreign.andrii.*` /
+> `ofcounsel.*` und die Sprache Ukrainisch in den Beratungssprachen vorerst raus. Wiederherstellen:
+> den Commit „Remove the Of Counsel section for now…“ per `git revert` zurücknehmen.
+> `/foreign-desk/…` leitet derzeit auf `#anwaelte` weiter. Der folgende Text beschreibt den alten Stand.
+
 Der Foreign Desk ist bewusst **keine eigene Seite** mehr, sondern eine kompakte,
 aufklappbare Zeile am Ende des Abschnitts „Anwälte" (`index.html`, `#foreign-desk`) —
 er soll nicht stärker hervorgehoben sein als die Anwälte. Alte Adressen `/foreign-desk/…`
