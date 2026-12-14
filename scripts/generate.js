@@ -1,588 +1,417 @@
 #!/usr/bin/env node
 /* =========================================================================
-   generate.js — bakes real, crawlable static pages for SEO.
-   Dependency-free (Node built-ins only). Run: node scripts/generate.js
+   generate.js — bakes the static site. Dependency-free (Node built-ins).
 
-   Produces, from index.html + i18n/*.json + content/posts.json:
-     /<lang>/index.html            for lang in en,ru,ua,bg,mk (de stays index.html)
-     /aktuelles/<slug>/index.html          (German post pages)
-     /<lang>/aktuelles/<slug>/index.html   (post pages per language)
+   Sources (edit these by hand):
+     index.html            German homepage template (data-i18n-* hooks)
+     i18n/<lang>.json      translations (missing keys fall back to German)
+     content/posts.json    articles of "Aktuelles"
+     content/reviews.json  Google / anwalt.de ratings and selected reviews
 
-   Why: the site previously served ONE html file for every language, swapped
-   client-side via ?lang=/localStorage — search engines only ever saw the
-   German version. Real per-language URLs (baked at generate-time, no JS
-   needed to see correct content) let each language rank independently.
-   Same reasoning for posts, which previously only existed inside a JS modal
-   with no URL of their own at all.
+   Usage:
+     node scripts/generate.js
+         In place: rewrites index.html's baked blocks and writes /en/ /ru/ /ua/
+         /bg/ /mk/, /aktuelles/…, sitemap.xml into the repo (as before, so
+         Vercel and a plain static host keep working).
 
-   Re-run this after ANY change to index.html, i18n/*.json, or content/posts.json.
+     node scripts/generate.js --out .build/staging --base /staging --noindex
+         Full standalone copy of the site in --out, with every root-absolute
+         URL prefixed by --base (for a site that lives in a sub-folder, e.g.
+         https://shalumov-partner.de/staging/). --noindex marks every page
+         noindex and leaves out robots.txt and sitemap.xml.
    ========================================================================= */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const LANGS = ["en", "ru", "ua", "bg", "mk"]; // "de" is the root, not regenerated
 const ALL_LANGS = ["de", "en", "ru", "ua", "bg", "mk"];
 const HTML_LANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
-const HREFLANG = { de: "de", en: "en", ru: "ru", ua: "uk", bg: "bg", mk: "mk" };
 const OG_LOCALE = { de: "de_DE", en: "en_GB", ru: "ru_RU", ua: "uk_UA", bg: "bg_BG", mk: "mk_MK" };
+const LANG_NAME = { de: "Deutsch", en: "English", ru: "Русский", ua: "Українська", bg: "Български", mk: "Македонски" };
+const LANG_CODE = { de: "DE", en: "EN", ru: "RU", ua: "UA", bg: "BG", mk: "MK" };
 const SITE_ORIGIN = "https://shalumov-partner.de";
-
 const BACK_LABEL = { de: "Zurück zur Übersicht", en: "Back to overview", ru: "Назад к обзору", ua: "Назад до огляду", bg: "Обратно към прегледа", mk: "Назад кон прегледот" };
-const CTA_LABEL = { de: "Kostenfreie Ersteinschätzung vereinbaren", en: "Schedule a Free Initial Assessment", ru: "Записаться на бесплатную первичную оценку", ua: "Записатися на безкоштовну первинну оцінку", bg: "Свържете се с нас сега", mk: "Стапете во контакт сега" };
+// Anchors that only exist on the homepage; on other pages they point back to it.
+const HOME_ANCHORS = ["top", "kanzlei", "rechtsgebiete", "anwaelte", "bewertungen", "aktuelles", "kontakt"];
 
-let written = 0, skippedEmpty = 0;
+const FLAGS = {
+  de: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#000"/><rect y=".667" width="3" height=".667" fill="#DD0000"/><rect y="1.333" width="3" height=".667" fill="#FFCE00"/></svg>',
+  en: '<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><clipPath id="{id}"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#{id})" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  ru: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#fff"/><rect y=".667" width="3" height=".667" fill="#0039A6"/><rect y="1.333" width="3" height=".667" fill="#D52B1E"/></svg>',
+  ua: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#FFD700"/><rect width="3" height="1" fill="#0057B7"/></svg>',
+  bg: '<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#fff"/><rect y=".667" width="3" height=".667" fill="#00966E"/><rect y="1.333" width="3" height=".667" fill="#D62612"/></svg>',
+  mk: '<svg viewBox="0 0 20 10" preserveAspectRatio="xMidYMid slice"><rect width="20" height="10" fill="#D20000"/><path fill="#FFE600" d="M0,0H2.5L10,5L0,1.8ZM0,10H2.5L10,5L0,8.2ZM20,0H17.5L10,5L20,1.8ZM20,10H17.5L10,5L20,8.2ZM8.8,0H11.2L10,5ZM8.8,10H11.2L10,5ZM0,4V6L10,5ZM20,4V6L10,5Z"/><circle cx="10" cy="5" r="2.1" fill="#FFE600" stroke="#D20000" stroke-width=".45"/></svg>',
+};
+let flagSeq = 0;
+function flag(lang) { flagSeq++; return '<span class="flag" aria-hidden="true">' + FLAGS[lang].replace(/\{id\}/g, "gb" + flagSeq) + "</span>"; }
 
-function log(msg) { console.log(msg); }
+/* ---------- CLI ---------- */
+function parseArgs(argv) {
+  const o = { out: ROOT, base: "", noindex: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--out") o.out = path.resolve(argv[++i]);
+    else if (a === "--base") o.base = argv[++i].replace(/\/+$/, "");
+    else if (a === "--noindex") o.noindex = true;
+    else throw new Error("Unknown argument: " + a);
+  }
+  if (o.base && !o.base.startsWith("/")) o.base = "/" + o.base;
+  o.inPlace = path.resolve(o.out) === path.resolve(ROOT);
+  if (o.inPlace && (o.base || o.noindex)) throw new Error("--base / --noindex need a separate --out directory");
+  return o;
+}
+const OPT = parseArgs(process.argv.slice(2));
 
+let written = 0;
+function log(m) { console.log(m); }
 function readJson(p) { return JSON.parse(fs.readFileSync(p, "utf8")); }
-
-function loadDict(lang) {
-  if (lang === "de") return {};
-  const p = path.join(ROOT, "i18n", lang + ".json");
-  const d = readJson(p);
-  const out = {};
-  Object.keys(d).forEach((k) => { if (k.charAt(0) !== "_") out[k] = d[k]; });
-  return out;
+function writeOut(rel, content) {
+  const abs = path.join(OPT.out, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, content, "utf8");
+  written++;
 }
 
-function loadBase() {
-  const d = readJson(path.join(ROOT, "i18n", "de.json"));
-  const out = {};
-  Object.keys(d).forEach((k) => { if (k.charAt(0) !== "_") out[k] = d[k]; });
-  return out;
+/* ---------- Dictionaries ---------- */
+function stripMeta(d) { const o = {}; Object.keys(d).forEach((k) => { if (k.charAt(0) !== "_") o[k] = d[k]; }); return o; }
+const BASE_DICT = stripMeta(readJson(path.join(ROOT, "i18n", "de.json")));
+const DICTS = {};
+ALL_LANGS.forEach((l) => { DICTS[l] = l === "de" ? {} : stripMeta(readJson(path.join(ROOT, "i18n", l + ".json"))); });
+function t(lang, key) {
+  const d = DICTS[lang];
+  if (d && d[key] != null && d[key] !== "") return d[key];
+  return BASE_DICT[key] != null ? BASE_DICT[key] : key;
 }
 
-function val(dict, base, key) {
-  if (dict && dict[key] != null && dict[key] !== "") return dict[key];
-  return base[key] != null ? base[key] : key;
-}
+function escapeHtml(s) { return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function escapeAttr(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-}
-function escapeAttr(s) {
-  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-}
-
-/* ---------- i18n substitution (mirrors js/i18n.js applyDict, statically) ---------- */
-function applyI18nText(html, attrName, dict, base, escapeFn) {
-  const re = new RegExp('<([a-zA-Z0-9]+)([^>]*?)\\s' + attrName + '="([^"]+)"([^>]*)>([\\s\\S]*?)</\\1>', "g");
+/* ---------- i18n substitution ---------- */
+// German stays as written in index.html; other languages replace the text of
+// every element carrying data-i18n / data-i18n-html / data-i18n-title.
+function applyText(html, attr, lang, escapeFn) {
+  const re = new RegExp("<([a-zA-Z0-9]+)([^>]*?)\\s" + attr + '="([^"]+)"([^>]*)>([\\s\\S]*?)</\\1>', "g");
+  if (lang === "de") return html; // German source text in index.html is authoritative
   return html.replace(re, (whole, tag, before, key, after) => {
-    const text = escapeFn(val(dict, base, key));
-    return "<" + tag + before + " " + attrName + '="' + key + '"' + after + ">" + text + "</" + tag + ">";
+    return "<" + tag + before + " " + attr + '="' + key + '"' + after + ">" + escapeFn(t(lang, key)) + "</" + tag + ">";
   });
 }
-
-function applyI18nMeta(html, dict, base) {
-  const re = /<meta\b([^>]*?)\sdata-i18n-meta="([^"]+)"([^>]*?)\scontent="([^"]*)"([^>]*)>/g;
-  return html.replace(re, (whole, before, key, mid, _old, after) => {
-    return "<meta" + before + ' data-i18n-meta="' + key + '"' + mid + ' content="' + escapeAttr(val(dict, base, key)) + '"' + after + ">";
-  });
+function applyMeta(html, lang) {
+  if (lang === "de") return html;
+  return html.replace(/<meta\b([^>]*?)\sdata-i18n-meta="([^"]+)"([^>]*?)\scontent="([^"]*)"([^>]*)>/g,
+    (w, b, key, mid, old, after) => "<meta" + b + ' data-i18n-meta="' + key + '"' + mid + ' content="' + escapeAttr(t(lang, key)) + '"' + after + ">");
 }
-
-function applyI18nAttr(html, dict, base) {
-  const tagRe = /<([a-zA-Z0-9]+)\b[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g;
-  return html.replace(tagRe, (wholeTag, tag, spec) => {
-    const pairs = spec.split(";").map((s) => s.trim()).filter(Boolean).map((s) => {
-      const i = s.indexOf(":");
-      return { attr: s.slice(0, i).trim(), key: s.slice(i + 1).trim() };
-    });
-    let out = wholeTag;
-    pairs.forEach((p) => {
-      const attrRe = new RegExp("\\b" + p.attr + '="[^"]*"');
-      out = out.replace(attrRe, p.attr + '="' + escapeAttr(val(dict, base, p.key)) + '"');
+function applyAttr(html, lang) {
+  if (lang === "de") return html;
+  return html.replace(/<([a-zA-Z0-9]+)\b[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g, (tagHtml, tag, spec) => {
+    let out = tagHtml;
+    spec.split(";").map((s) => s.trim()).filter(Boolean).forEach((pair) => {
+      const i = pair.indexOf(":");
+      const attr = pair.slice(0, i).trim(), key = pair.slice(i + 1).trim();
+      out = out.replace(new RegExp("\\s" + attr + '="[^"]*"'), " " + attr + '="' + escapeAttr(t(lang, key)) + '"');
     });
     return out;
   });
 }
-
-function applyI18n(html, dict, base) {
-  html = applyI18nText(html, "data-i18n-html", dict, base, (s) => s); // unescaped: trusted own markup (e.g. <em>)
-  html = applyI18nText(html, "data-i18n", dict, base, escapeHtml);
-  html = applyI18nText(html, "data-i18n-title", dict, base, escapeHtml);
-  html = applyI18nMeta(html, dict, base);
-  html = applyI18nAttr(html, dict, base);
+function applyI18n(html, lang) {
+  html = applyText(html, "data-i18n-html", lang, (s) => s);
+  html = applyText(html, "data-i18n", lang, escapeHtml);
+  html = applyText(html, "data-i18n-title", lang, escapeHtml);
+  html = applyMeta(html, lang);
+  html = applyAttr(html, lang);
   return html;
 }
 
-/* ---------- SEO tag rewriting (canonical / hreflang / og:url / og:locale / html lang) ---------- */
-function pathFor(lang, subPath) {
-  const rest = subPath === "/" ? "/" : subPath;
-  return lang === "de" ? rest : "/" + lang + rest;
+/* ---------- URLs ---------- */
+function pathFor(lang, subPath) { return lang === "de" ? subPath : "/" + lang + subPath; }
+
+function setBlock(html, name, content, optional) {
+  const re = new RegExp("(<!-- " + name + ":START -->)[\\s\\S]*?(<!-- " + name + ":END -->)");
+  if (!re.test(html)) { if (optional) return html; throw new Error("Marker " + name + " not found in index.html"); }
+  return html.replace(re, (w, a, b) => a + content + b);
+}
+function getBlock(html, name) {
+  const m = html.match(new RegExp("<!-- " + name + ":START -->([\\s\\S]*?)<!-- " + name + ":END -->"));
+  if (!m) throw new Error("Marker " + name + " not found in index.html");
+  return m[0];
 }
 
-function rewriteSeoTags(html, lang, subPath) {
+function langMenu(lang, subPath) {
+  const btn = flag(lang) + "<span>" + LANG_CODE[lang] + '</span><span class="caret" aria-hidden="true"></span>';
+  const items = ALL_LANGS.map((l) =>
+    '<li><a href="' + pathFor(l, subPath) + '" hreflang="' + HTML_LANG[l] + '" lang="' + HTML_LANG[l] + '"' +
+    (l === lang ? ' aria-current="page"' : "") + ">" + flag(l) + "<span>" + LANG_NAME[l] + "</span></a></li>").join("");
+  return { btn, items };
+}
+
+function localizeChrome(html, lang, subPath, isHome) {
+  const lm = langMenu(lang, subPath);
+  html = setBlock(html, "LANGBTN", lm.btn, true);
+  html = setBlock(html, "LANGMENU", lm.items, true);
+  html = html.replace(/(<a class="brand" href=")[^"]*(" data-home-link)/, "$1" + pathFor(lang, "/") + "$2");
+  if (!isHome) {
+    const re = new RegExp('href="#(' + HOME_ANCHORS.join("|") + ')"', "g");
+    html = html.replace(re, 'href="' + pathFor(lang, "/") + '#$1"');
+  }
+  if (lang !== "de") html = html.replace(/href="\/aktuelles\//g, 'href="/' + lang + "/aktuelles/");
+  return html;
+}
+
+function rewriteSeo(html, lang, subPath) {
   const url = SITE_ORIGIN + pathFor(lang, subPath);
-  html = html.replace(/<html lang="de">/, '<html lang="' + HTML_LANG[lang] + '">');
+  html = html.replace(/<html lang="[a-z]+"/, '<html lang="' + HTML_LANG[lang] + '"');
   html = html.replace(/(<link rel="canonical" id="canonical-link" href=")[^"]*(")/, "$1" + url + "$2");
   html = html.replace(/(<meta property="og:url" id="og-url" content=")[^"]*(")/, "$1" + url + "$2");
   html = html.replace(/(<meta property="og:locale" id="og-locale" content=")[^"]*(")/, "$1" + OG_LOCALE[lang] + "$2");
+  const block = ALL_LANGS.map((l) => '    <link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />').join("\n") +
+    '\n    <link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />';
+  return html.replace(/\s*<link rel="alternate" hreflang="de"[\s\S]*?hreflang="x-default"[^>]*>/, "\n" + block);
+}
 
-  const hreflangBlock = ALL_LANGS.map((l) =>
-    '    <link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />'
-  ).join("\n") + '\n    <link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />';
-  html = html.replace(/(\s*<link rel="alternate" hreflang="de"[\s\S]*?hreflang="x-default"[^>]*>)/, "\n" + hreflangBlock);
+// Last step for every HTML file that leaves this script.
+function finalize(html) {
+  if (OPT.noindex) {
+    html = html.replace("<!-- ROBOTS -->", '<meta name="robots" content="noindex, nofollow" />');
+    html = html.replace(/<meta name="robots" content="index, follow" \/>/, '<meta name="robots" content="noindex, nofollow" />');
+  }
+  if (OPT.base) {
+    const b = OPT.base;
+    html = html.replace(/(\s(?:href|src|action|poster)=")\/(?!\/)/g, "$1" + b + "/");
+    html = html.replace(/(\ssrcset=")([^"]*)(")/g, (w, a, v, c) => a + v.replace(/(^|,\s*)\/(?!\/)/g, "$1" + b + "/") + c);
+  }
   return html;
 }
 
-function rewriteI18nBase(html, base) {
-  const json = JSON.stringify(base);
-  return html.replace(
-    /(<!-- I18N_BASE_START[\s\S]*?<script type="application\/json" id="i18n-base">)[\s\S]*?(<\/script>\s*<!-- I18N_BASE_END -->)/,
-    "$1" + json + "$2"
-  );
-}
-
-function writeFile(relPath, content) {
-  const abs = path.join(ROOT, relPath);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, content, "utf8");
-  written++;
-  log("  wrote " + relPath.replace(/\\/g, "/") + " (" + content.length + " bytes)");
-}
-
-/* ---------- Homepage per language ---------- */
-function generateLangHomepages(sourceHtml, base) {
-  log("\nHomepage language variants:");
-  LANGS.forEach((lang) => {
-    const dict = loadDict(lang);
-    let html = applyI18n(sourceHtml, dict, base);
-    html = localizeNewsLinks(html, lang);
-    html = rewriteSeoTags(html, lang, "/");
-    html = rewriteI18nBase(html, base);
-    writeFile(path.join(lang, "index.html"), html);
-  });
-}
-
-/* ---------- Post pages ---------- */
+/* ---------- Content helpers ---------- */
 function pick(field, lang) {
   if (field == null) return "";
   if (typeof field === "string") return field;
   return field[lang] || field.de || field[Object.keys(field)[0]] || "";
 }
-
-function paragraphsHtml(text) {
-  return String(text || "")
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => "<p>" + escapeHtml(p).replace(/\n/g, "<br>") + "</p>")
-    .join("\n          ");
-}
-
-function fmtDate(iso, htmlLang) {
-  const d = new Date(iso);
+function fmtDate(iso, lang) {
+  const d = new Date(iso + "T12:00:00Z");
   if (isNaN(d)) return iso || "";
-  try {
-    return new Intl.DateTimeFormat(htmlLang, { day: "2-digit", month: "long", year: "numeric" }).format(d);
-  } catch (e) { return iso; }
+  try { return new Intl.DateTimeFormat(HTML_LANG[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d); }
+  catch (e) { return iso; }
+}
+function fmtScore(n, lang) {
+  try { return new Intl.NumberFormat(HTML_LANG[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n); }
+  catch (e) { return String(n); }
+}
+// Article body: blank line = new paragraph; "## " = sub-heading; "- " lines = list.
+function bodyHtml(text) {
+  return String(text || "").split(/\n{2,}/).map((blk) => blk.trim()).filter(Boolean).map((blk) => {
+    if (/^##\s+/.test(blk)) return "<h2>" + escapeHtml(blk.replace(/^##\s+/, "")) + "</h2>";
+    const lines = blk.split("\n");
+    if (lines.every((l) => /^[-•]\s+/.test(l))) return '<ul class="dash-list">' + lines.map((l) => "<li>" + escapeHtml(l.replace(/^[-•]\s+/, "")) + "</li>").join("") + "</ul>";
+    return "<p>" + escapeHtml(blk).replace(/\n/g, "<br>") + "</p>";
+  }).join("\n            ");
 }
 
-function extractShell(sourceHtml) {
-  const headMatch = sourceHtml.match(/<head>([\s\S]*?)<\/head>/);
-  const preMainMatch = sourceHtml.match(/<body>([\s\S]*?)<main id="main">/);
-  const postMainMatch = sourceHtml.match(/<\/main>([\s\S]*?)<\/body>/);
-  if (!headMatch || !preMainMatch || !postMainMatch) {
-    throw new Error("extractShell: could not locate <head>/<body>/<main id=\"main\"> markers in index.html — has the structure changed?");
-  }
-  return { head: headMatch[1], preMain: preMainMatch[1], postMain: postMainMatch[1] };
+const POSTS_DATA = readJson(path.join(ROOT, "content", "posts.json"));
+const CATEGORIES = POSTS_DATA.categories || [];
+const POSTS = (POSTS_DATA.posts || []).filter((p) => p.id).slice()
+  .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+function catLabel(id, lang) { const c = CATEGORIES.find((x) => x.id === id); return c ? pick(c.label, lang) : ""; }
+function postMeta(post, lang) {
+  const bits = [escapeHtml(fmtDate(post.date, lang))];
+  if (post.category && catLabel(post.category, lang)) bits.push(escapeHtml(catLabel(post.category, lang)));
+  if (post.author) bits.push(escapeHtml(post.author));
+  return bits.join(" · ") + (post.placeholder ? '<span class="tag">' + escapeHtml(t(lang, "news.placeholder")) + "</span>" : "");
+}
+function newsItem(post, lang, withExcerpt) {
+  const href = pathFor(lang, "/aktuelles/" + post.id + "/");
+  const excerpt = withExcerpt && pick(post.excerpt, lang) ? '<span class="news-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
+  return '<li class="news-item"' + (withExcerpt ? ' data-category="' + escapeAttr(post.category || "") + '"' : "") + '><a href="' + href + '">' +
+    '<span class="news-meta">' + postMeta(post, lang) + "</span>" +
+    '<span class="news-title">' + escapeHtml(pick(post.title, lang)) + "</span>" + excerpt +
+    '<span class="news-arrow" aria-hidden="true"></span></a></li>';
 }
 
-// Anchors that only exist on the homepage (not on a standalone post page) —
-// header/footer nav must point back at the homepage, not scroll-to-nowhere.
-const HOMEPAGE_ONLY_ANCHORS = ["fokus", "leistungen", "anwaelte", "bewertungen", "aktuelles", "kontakt", "impressum"];
-function fixHomepageAnchors(html, lang) {
-  const home = pathFor(lang, "/");
-  const re = new RegExp('href="#(' + HOMEPAGE_ONLY_ANCHORS.join("|") + ')"', "g");
-  return html.replace(re, 'href="' + home + '#$1"');
+/* ---------- Reviews ---------- */
+const REVIEWS = readJson(path.join(ROOT, "content", "reviews.json"));
+const PLATFORM_DEFAULTS = {
+  google: { name: "Google", url: "https://www.google.com/maps/search/?api=1&query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" },
+  anwalt: { name: "anwalt.de", url: "https://www.anwalt.de/shalumov--partner/bewertungen" },
+};
+function reviewsHtml(lang) {
+  const plats = REVIEWS.platforms || {};
+  return ["google", "anwalt"].map((key) => {
+    const p = Object.assign({}, PLATFORM_DEFAULTS[key], plats[key] || {});
+    const hasScore = typeof p.score === "number" && isFinite(p.score);
+    const countTpl = "{n} " + t(lang, "reviews.countNoun");
+    const quotes = (REVIEWS.reviews || []).filter((r) => r.platform === key && (r.rating == null || r.rating >= 5)).slice(0, 3);
+    let out = '<div class="platform' + (hasScore ? " has-score" : " pf-pending") + '" data-platform="' + key + '">';
+    out += '<div class="pf-head"><p class="pf-name">' + escapeHtml(p.name) + "</p>";
+    out += '<p class="pf-score" data-score>' + (hasScore ? escapeHtml(fmtScore(p.score, lang)) : "") + "</p>";
+    out += '<span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span>';
+    out += '<span class="pf-count" data-count="' + escapeAttr(countTpl) + '">' + (hasScore && p.count ? escapeHtml(countTpl.replace("{n}", p.count)) : "") + "</span></div>";
+    quotes.forEach((r) => {
+      const orig = r.lang || "de";
+      const translated = r.text && r.text[lang] && lang !== orig;
+      const text = (r.text && (r.text[lang] || r.text[orig])) || "";
+      out += '<blockquote class="quote"' + (translated ? "" : ' lang="' + HTML_LANG[orig] + '"') + "><p>" + escapeHtml(text) + "</p><footer>— " + escapeHtml(r.author || t(lang, "reviews.anonymous")) +
+        (translated ? " · " + escapeHtml(t(lang, "reviews.translationLabel")) : "") + "</footer></blockquote>";
+    });
+    // anwalt.de without hand-entered reviews: show the firm's official widget instead.
+    if (key === "anwalt" && !quotes.length && p.widget) {
+      out += '<div class="anwalt-widget" data-anwalt-widget="' + escapeAttr(p.widget) + '"><div data-anw-widget="' + escapeAttr(p.widgetId || "") + '"></div></div>';
+    }
+    out += '<a class="text-link" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + escapeHtml(t(lang, "reviews.openProfile")) + "</a>";
+    return out + "</div>";
+  }).join("\n            ");
 }
 
-// The chrome links to the news listing with the root-absolute German URL
-// ("/aktuelles/..."); on a language page it must carry the language prefix
-// ("/en/aktuelles/..."). Only matches the un-prefixed German form, so it never
-// double-prefixes links this generator already localized via pathFor().
-function localizeNewsLinks(html, lang) {
-  if (lang === "de") return html;
-  return html
-    .replace(/href="\/aktuelles/g, 'href="/' + lang + '/aktuelles');
+/* ---------- Pages ---------- */
+function bakeHome(src, lang) {
+  let html = src;
+  html = setBlock(html, "REVIEWS", "\n            " + reviewsHtml(lang) + "\n            ");
+  const latest = POSTS.slice(0, 3).map((p) => newsItem(p, lang, false)).join("\n            ");
+  html = setBlock(html, "NEWS", "\n            " + (latest || '<li class="news-empty">' + escapeHtml(t(lang, "news.empty")) + "</li>") + "\n            ");
+  html = applyI18n(html, lang);
+  html = localizeChrome(html, lang, "/", true);
+  html = rewriteSeo(html, lang, "/");
+  return html;
 }
 
-function catLabelFor(categories, id, lang) {
-  for (let i = 0; i < categories.length; i++) {
-    if (categories[i].id === id) return pick(categories[i].label, lang);
-  }
-  return "";
+function shellFrom(src) {
+  const head = src.match(/<head>([\s\S]*?)<\/head>/)[1];
+  return { head, header: getBlock(src, "HEADER"), footer: getBlock(src, "FOOTER"), scripts: getBlock(src, "SCRIPTS"), skip: (src.match(/<a class="skip-link"[^>]*>[\s\S]*?<\/a>/) || [""])[0] };
 }
 
-function renderPostPage(shell, post, lang, base) {
-  const dict = loadDict(lang);
-  const htmlLang = HTML_LANG[lang];
-  const title = pick(post.title, lang);
-  const excerpt = pick(post.excerpt, lang);
-  const body = pick(post.body, lang) || excerpt;
-  const dateHuman = fmtDate(post.date, htmlLang);
-  const subPath = "/aktuelles/" + post.id + "/";
-  const url = SITE_ORIGIN + pathFor(lang, subPath);
-  const image = post.image ? SITE_ORIGIN + "/" + post.image.replace(/^\/+/, "") : SITE_ORIGIN + "/assets/court-building.jpg";
-  const backLabel = BACK_LABEL[lang] || BACK_LABEL.de;
-  const ctaLabel = CTA_LABEL[lang] || CTA_LABEL.de;
-
-  // Head: swap title/description/canonical/hreflang/og for this specific post.
+function pageHead(shell, lang, subPath, title, description, ld) {
   let head = shell.head;
   head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(title) + " | Shalumov &amp; Partner</title>");
-  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(excerpt) + "$2");
-  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(title) + "$2");
-  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(excerpt) + "$2");
-  head = head.replace(/(<meta property="og:type" content=")[^"]*(")/, "$1article$2");
-  head = head.replace(/(<meta property="og:image" content=")[^"]*(")/, "$1" + image + "$2");
-  head = head.replace(/data-i18n-title="meta.title"/, "");
-  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
-  head = rewriteSeoTags("<html lang=\"de\">" + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
-  head = rewriteI18nBase(head, base);
-  // Replace LegalService JSON-LD with a BlogPosting schema for this post.
-  head = head.replace(
-    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    "<script type=\"application/ld+json\">" + JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: title,
-      description: excerpt,
-      image: image,
-      datePublished: post.date,
-      inLanguage: htmlLang,
-      mainEntityOfPage: { "@type": "WebPage", "@id": url },
-      author: { "@type": "Organization", name: "Shalumov & Partner" },
-      publisher: {
-        "@type": "Organization",
-        name: "Shalumov & Partner",
-        logo: { "@type": "ImageObject", url: SITE_ORIGIN + "/assets/Dash_Logo.png" },
-      },
-    }) + "</script>"
-  );
+  head = head.replace(/(<meta name="description")[^>]*content="[^"]*"/, '$1 content="' + escapeAttr(description) + '"');
+  head = head.replace(/(<meta property="og:title")[^>]*content="[^"]*"/, '$1 content="' + escapeAttr(title) + '"');
+  head = head.replace(/(<meta property="og:description")[^>]*content="[^"]*"/, '$1 content="' + escapeAttr(description) + '"');
+  head = head.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '<script type="application/ld+json">' + JSON.stringify(ld) + "</script>");
+  head = applyI18n(head, lang);
+  return head;
+}
 
-  let preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
-  let postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
+function page(shell, lang, subPath, head, main) {
+  const chrome = (s) => localizeChrome(applyI18n(s, lang), lang, subPath, false);
+  let html = '<!doctype html>\n<html lang="de">\n  <head>' + head + "</head>\n\n  <body>\n    " + applyI18n(shell.skip, lang) + "\n    " +
+    chrome(shell.header) + "\n\n    " + main + "\n\n    " + chrome(shell.footer) + "\n\n    " + shell.scripts + "\n  </body>\n</html>\n";
+  return rewriteSeo(html, lang, subPath);
+}
 
-  // Staggered load-in for the article — same reveal mechanism as the rest of
-  // the site (main.js), just applied here since the generator never had it.
-  let d = 0;
-  const imageStep = post.image
-    ? '          <img class="post-hero-img reveal" data-reveal-delay="' + (++d) + '" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="">\n'
+function listingPage(shell, lang) {
+  const sub = "/aktuelles/";
+  const title = t(lang, "news.pageTitle"), lead = t(lang, "news.lead");
+  const head = pageHead(shell, lang, sub, title, lead, {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: title, description: lead,
+    url: SITE_ORIGIN + pathFor(lang, sub), inLanguage: HTML_LANG[lang],
+  });
+  const used = CATEGORIES.filter((c) => POSTS.some((p) => p.category === c.id));
+  const filters = used.length > 1
+    ? '<div class="filters" role="group" aria-label="' + escapeAttr(t(lang, "news.filterAria")) + '">' +
+      '<button type="button" data-filter="all" aria-pressed="true">' + escapeHtml(t(lang, "news.all")) + "</button>" +
+      used.map((c) => '<button type="button" data-filter="' + escapeAttr(c.id) + '" aria-pressed="false">' + escapeHtml(pick(c.label, lang)) + "</button>").join("") + "</div>"
     : "";
   const main =
-    '<main id="main">\n' +
-    '      <span id="top"></span>\n' +
-    '      <article class="section post-page">\n' +
-    '        <div class="wrap post-page-wrap">\n' +
-    '          <p class="eyebrow reveal"><a class="post-back" href="' + pathFor(lang, "/aktuelles/") + '">&larr; ' + escapeHtml(backLabel) + "</a></p>\n" +
-    '          <p class="post-date reveal" data-reveal-delay="' + (++d) + '">' + escapeHtml(dateHuman) + "</p>\n" +
-    "          <h1 class=\"h-lg reveal\" data-reveal-delay=\"" + (++d) + "\">" + escapeHtml(title) + "</h1>\n" +
-    imageStep +
-    '          <div class="post-body reveal" data-reveal-delay="' + (++d) + '">\n          ' + paragraphsHtml(body) + "\n          </div>\n" +
-    '          <a class="btn btn-primary reveal" data-reveal-delay="' + (++d) + '" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(ctaLabel) + "</a>\n" +
-    "        </div>\n" +
-    "      </article>\n" +
-    "    </main>";
-
-  return (
-    "<!doctype html>\n<html lang=\"" + htmlLang + "\">\n  <head>" + head + "</head>\n\n  <body>" +
-    preMain + main + postMain + "\n  </body>\n</html>\n"
-  );
+    '<main id="main" class="page">\n      <div class="wrap">\n' +
+    '        <h1 class="label">' + escapeHtml(title) + "</h1>\n" +
+    "        " + filters + "\n" +
+    '        <ol class="news-list">\n          ' + POSTS.map((p) => newsItem(p, lang, true)).join("\n          ") + "\n        </ol>\n" +
+    '        <p class="news-empty"' + (POSTS.length ? " hidden" : "") + ">" + escapeHtml(t(lang, POSTS.length ? "news.empty2" : "news.empty")) + "</p>\n" +
+    "      </div>\n    </main>";
+  return page(shell, lang, sub, head, main);
 }
 
-function generatePostPages(shell, base) {
-  const postsPath = path.join(ROOT, "content", "posts.json");
-  const data = readJson(postsPath);
-  const posts = (data && data.posts) || [];
-  if (!posts.length) { log("\nNo posts in content/posts.json — skipping post-page generation."); return []; }
+function postPage(shell, post, lang) {
+  const sub = "/aktuelles/" + post.id + "/";
+  const title = pick(post.title, lang), excerpt = pick(post.excerpt, lang);
+  const head = pageHead(shell, lang, sub, title, excerpt, {
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description: excerpt,
+    datePublished: post.date, inLanguage: HTML_LANG[lang], mainEntityOfPage: SITE_ORIGIN + pathFor(lang, sub),
+    author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: "Shalumov & Partner" },
+    publisher: { "@type": "Organization", name: "Shalumov & Partner", logo: { "@type": "ImageObject", url: SITE_ORIGIN + "/assets/Dash_Logo.png" } },
+  }).replace(/(<meta property="og:type" content=")[^"]*(")/, "$1article$2");
+  const source = post.source ? '<a class="text-link" href="' + escapeAttr(post.source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t(lang, "news.source")) + " ↗</a>" : "";
+  const main =
+    '<main id="main" class="page">\n      <article class="wrap narrow">\n' +
+    '        <a class="text-link back" href="' + pathFor(lang, "/aktuelles/") + '">' + escapeHtml(BACK_LABEL[lang] || BACK_LABEL.de) + "</a>\n" +
+    '        <p class="post-meta">' + postMeta(post, lang) + "</p>\n" +
+    '        <h1 class="post-title">' + escapeHtml(title) + "</h1>\n" +
+    '        <div class="post-body">\n            ' + bodyHtml(pick(post.body, lang) || excerpt) + "\n        </div>\n" +
+    '        <div class="post-foot"><a class="btn" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(t(lang, "contact.cta")) + "</a>" + source + "</div>\n" +
+    "      </article>\n    </main>";
+  return page(shell, lang, sub, head, main);
+}
 
-  log("\nPost pages (" + posts.length + " post(s) × " + ALL_LANGS.length + " languages):");
-  const urls = [];
-  posts.forEach((post) => {
-    if (!post.id) { log("  ! skipping a post with no id: " + JSON.stringify(post).slice(0, 60)); skippedEmpty++; return; }
-    ALL_LANGS.forEach((lang) => {
-      const html = renderPostPage(shell, post, lang, base);
-      const rel = (lang === "de" ? "" : lang + path.sep) + path.join("aktuelles", post.id, "index.html");
-      writeFile(rel, html);
-      urls.push({ lang, subPath: "/aktuelles/" + post.id + "/" });
+function sitemap() {
+  const entry = (sub, prio, freq) =>
+    "  <url>\n    <loc>" + SITE_ORIGIN + pathFor("de", sub) + "</loc>\n" +
+    ALL_LANGS.map((l) => '    <xhtml:link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, sub) + '" />').join("\n") +
+    '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", sub) + '" />\n' +
+    "    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>";
+  const urls = [entry("/", "1.0", "monthly"), entry("/aktuelles/", "0.8", "weekly")]
+    .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly")))
+    .concat(["  <url>\n    <loc>" + SITE_ORIGIN + "/datenschutz.html</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"]);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
+}
+
+/* ---------- Static files (only for a separate --out) ---------- */
+const STATIC = ["css", "js", "assets", "favicon.ico", ".nojekyll"];
+function copyRecursive(from, to) {
+  const st = fs.statSync(from);
+  if (st.isDirectory()) {
+    fs.mkdirSync(to, { recursive: true });
+    fs.readdirSync(from).forEach((f) => { if (f !== ".DS_Store") copyRecursive(path.join(from, f), path.join(to, f)); });
+  } else fs.copyFileSync(from, to);
+}
+
+// Remove generated article folders whose post no longer exists.
+function pruneOldPosts() {
+  const keep = new Set(POSTS.map((p) => p.id));
+  ALL_LANGS.forEach((l) => {
+    const dir = path.join(OPT.out, l === "de" ? "" : l, "aktuelles");
+    if (!fs.existsSync(dir)) return;
+    fs.readdirSync(dir).forEach((f) => {
+      const p = path.join(dir, f);
+      if (fs.statSync(p).isDirectory() && !keep.has(f) && fs.existsSync(path.join(p, "index.html"))) {
+        fs.rmSync(p, { recursive: true });
+        log("  removed stale " + path.relative(OPT.out, p));
+      }
     });
   });
-  return urls;
-}
-
-/* ---------- News listing page ( /aktuelles/ ) ---------- */
-function renderNewsListingPage(shell, lang, base, posts, categories) {
-  const dict = loadDict(lang);
-  const htmlLang = HTML_LANG[lang];
-  const subPath = "/aktuelles/";
-  const url = SITE_ORIGIN + pathFor(lang, subPath);
-  const pageTitle = val(dict, base, "news.pageTitle");
-  const eyebrow = val(dict, base, "news.eyebrow");
-  const lead = val(dict, base, "news.lead");
-  const allLabel = val(dict, base, "news.all");
-  const filterAria = val(dict, base, "news.filterAria");
-  const emptyMsg = val(dict, base, "news.empty2");
-  const readMore = val(dict, base, "news.readMore");
-
-  // Head: this is a collection page — swap title/description/canonical/hreflang.
-  let head = shell.head;
-  head = head.replace(/<title[^>]*>[\s\S]*?<\/title>/, "<title>" + escapeHtml(pageTitle) + " | Shalumov &amp; Partner</title>");
-  head = head.replace(/(<meta name="description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
-  head = head.replace(/(<meta property="og:title"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(pageTitle) + "$2");
-  head = head.replace(/(<meta property="og:description"[^>]*content=")[^"]*(")/, "$1" + escapeAttr(lead) + "$2");
-  // Drop the i18n hooks on title/description so js/i18n.js won't overwrite the
-  // baked collection metadata with the homepage's meta.title/meta.description.
-  head = head.replace(/data-i18n-title="meta.title"/, "");
-  head = head.replace(/data-i18n-meta="meta\.(description|title)"/g, "");
-  head = rewriteSeoTags('<html lang="de">' + head, lang, subPath).replace(/^<html lang="[a-z]+">/, "");
-  head = rewriteI18nBase(head, base);
-  head = head.replace(
-    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    '<script type="application/ld+json">' + JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: pageTitle,
-      description: lead,
-      url: url,
-      inLanguage: htmlLang,
-      isPartOf: { "@type": "WebSite", name: "Shalumov & Partner", url: SITE_ORIGIN + "/" },
-      hasPart: posts.map((p) => ({
-        "@type": "BlogPosting",
-        headline: pick(p.title, lang),
-        description: pick(p.excerpt, lang),
-        datePublished: p.date,
-        url: SITE_ORIGIN + pathFor(lang, "/aktuelles/" + p.id + "/"),
-      })),
-    }) + "</script>"
-  );
-
-  const searchLabel = val(dict, base, "news.search");
-  const loadMoreLabel = val(dict, base, "news.loadMore");
-  const categoryLabel = val(dict, base, "news.category");
-  const fromLabel = val(dict, base, "news.from");
-  const toLabel = val(dict, base, "news.to");
-  const resetLabel = val(dict, base, "news.reset");
-
-  // Category dropdown: "Alle" + one <option> per defined category. Filter +
-  // date range + search all run client-side; everything is baked, so it's
-  // fully crawlable and works with JS off (unfiltered, all cards shown).
-  let catOptions = '<option value="all">' + escapeHtml(allLabel) + "</option>";
-  categories.forEach((cat) => {
-    catOptions += '<option value="' + escapeAttr(cat.id) + '">' + escapeHtml(pick(cat.label, lang)) + "</option>";
-  });
-
-  const catOf = (post) => (post.category ? catLabelFor(categories, post.category, lang) : "");
-  const hrefOf = (post) => pathFor(lang, "/aktuelles/" + post.id + "/");
-  // Lowercased title+excerpt, baked onto each item so the client search can
-  // match without re-reading the DOM text; data-date drives the calendar range.
-  const searchAttr = (post) =>
-    ' data-search="' + escapeAttr((pick(post.title, lang) + " " + pick(post.excerpt, lang)).toLowerCase()) + '"' +
-    ' data-date="' + escapeAttr(post.date || "") + '"';
-  // Posts without a photo get a branded category tile instead of an empty box.
-  const phMedia = (post, mediaCls) =>
-    '<div class="' + mediaCls + " " + mediaCls + '--ph"><span class="news-ph-word" aria-hidden="true">' +
-    escapeHtml(catOf(post) || "§") + "</span></div>";
-
-  // The newest post becomes the big featured lead (image/tile beside the text).
-  function featuredHtml(post) {
-    const media = post.image
-      ? '<div class="news-featured-media"><img class="news-featured-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="" loading="lazy"></div>'
-      : phMedia(post, "news-featured-media");
-    const cat = catOf(post);
-    return (
-      '<article class="news-featured js-filter-item reveal" data-category="' + escapeAttr(post.category || "") + '"' + searchAttr(post) + ">" +
-      '<a class="news-featured-link" href="' + escapeAttr(hrefOf(post)) + '">' + media +
-      '<div class="news-featured-body">' +
-      '<p class="post-meta">' + (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
-      '<span class="post-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></p>" +
-      '<h2 class="news-featured-title">' + escapeHtml(pick(post.title, lang)) + "</h2>" +
-      (pick(post.excerpt, lang) ? '<p class="news-featured-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</p>" : "") +
-      '<span class="news-card-more">' + escapeHtml(readMore) + " &rarr;</span>" +
-      "</div></a></article>"
-    );
-  }
-
-  // The remaining posts as cards in the magazine grid.
-  function cardHtml(post, i) {
-    const cat = catOf(post);
-    const media = post.image
-      ? '<div class="news-card-media"><img class="news-card-img" src="/' + escapeAttr(post.image.replace(/^\/+/, "")) + '" alt="" loading="lazy"></div>'
-      : phMedia(post, "news-card-media");
-    return (
-      '<article class="news-card js-filter-item reveal" data-category="' + escapeAttr(post.category || "") + '"' + searchAttr(post) + ' data-reveal-index="' + (i % 3) + '">' +
-      '<a class="news-card-link" href="' + escapeAttr(hrefOf(post)) + '">' + media +
-      '<div class="news-card-body">' +
-      '<p class="post-meta">' + (cat ? '<span class="post-cat">' + escapeHtml(cat) + "</span>" : "") +
-      '<span class="post-date">' + escapeHtml(fmtDate(post.date, htmlLang)) + "</span></p>" +
-      '<h3 class="news-card-title">' + escapeHtml(pick(post.title, lang)) + "</h3>" +
-      (pick(post.excerpt, lang) ? '<p class="news-card-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</p>" : "") +
-      '<span class="news-card-more">' + escapeHtml(readMore) + " &rarr;</span>" +
-      "</div></a></article>"
-    );
-  }
-
-  const valid = posts.filter((p) => p.id);
-  const featured = valid.length ? featuredHtml(valid[0]) : "";
-  const gridCards = valid.slice(1).map((p, i) => "\n            " + cardHtml(p, i)).join("");
-
-  // Constrain the calendar to the actual post range (valid is newest-first).
-  const newest = valid.length ? valid[0].date || "" : "";
-  const oldest = valid.length ? valid[valid.length - 1].date || "" : "";
-  const dateBounds = (oldest ? ' min="' + escapeAttr(oldest) + '"' : "") + (newest ? ' max="' + escapeAttr(newest) + '"' : "");
-
-  const filterButtonLabel = val(dict, base, "news.filter");
-
-  // One "Filter" button; category + calendar range live inside its dropdown
-  // panel. A count badge on the trigger shows how many filters are active.
-  const filterControls =
-    '<div class="news-filterbox" id="news-filterbox">' +
-    '<button class="news-filter-trigger" id="news-filter-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="news-filter-menu">' +
-    '<svg class="news-filter-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>' +
-    '<span data-i18n="news.filter">' + escapeHtml(filterButtonLabel) + "</span>" +
-    '<span class="news-filter-count" id="news-filter-count" hidden aria-hidden="true"></span>' +
-    '<span class="news-filter-caret" aria-hidden="true"></span>' +
-    "</button>" +
-    '<div class="news-filter-menu" id="news-filter-menu" role="group" aria-label="' + escapeAttr(filterAria) + '" data-i18n-attr="aria-label:news.filterAria">' +
-    '<div class="news-field"><label class="news-field-label" for="news-cat" data-i18n="news.category">' + escapeHtml(categoryLabel) + "</label>" +
-    '<div class="news-select"><select id="news-cat" class="news-select-input">' + catOptions +
-    '</select><span class="news-select-caret" aria-hidden="true"></span></div></div>' +
-    '<div class="news-dates">' +
-    '<div class="news-field"><label class="news-field-label" for="news-from" data-i18n="news.from">' + escapeHtml(fromLabel) + "</label>" +
-    '<input type="date" id="news-from" class="news-date"' + dateBounds + "></div>" +
-    '<div class="news-field"><label class="news-field-label" for="news-to" data-i18n="news.to">' + escapeHtml(toLabel) + "</label>" +
-    '<input type="date" id="news-to" class="news-date"' + dateBounds + "></div>" +
-    "</div>" +
-    '<button type="button" class="news-reset" id="news-reset" hidden data-i18n="news.reset">' + escapeHtml(resetLabel) + "</button>" +
-    "</div></div>";
-
-  const searchBox =
-    '<div class="news-search">' +
-    '<svg class="news-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>' +
-    '<input type="search" id="news-search" class="news-search-input" placeholder="' + escapeAttr(searchLabel) +
-    '" aria-label="' + escapeAttr(searchLabel) + '" data-i18n-attr="placeholder:news.search;aria-label:news.search">' +
-    "</div>";
-
-  const main =
-    '<main id="main">\n' +
-    '      <span id="top"></span>\n' +
-    '      <section class="section news-page">\n' +
-    '        <div class="wrap">\n' +
-    '          <div class="section-head reveal">\n' +
-    '            <p class="eyebrow" data-i18n="news.eyebrow">' + escapeHtml(eyebrow) + "</p>\n" +
-    '            <h1 class="h-lg" data-i18n="news.pageTitle">' + escapeHtml(pageTitle) + "</h1>\n" +
-    '            <p class="section-sub" data-i18n="news.lead">' + escapeHtml(lead) + "</p>\n" +
-    "          </div>\n" +
-    '          <div class="news-toolbar reveal">\n' +
-    "            " + filterControls + "\n" +
-    "            " + searchBox + "\n" +
-    "          </div>\n" +
-    "          " + featured + "\n" +
-    '          <div class="news-grid" id="news-grid">' + gridCards + "\n          </div>\n" +
-    '          <p class="news-empty" id="news-empty" hidden data-i18n="news.empty2">' + escapeHtml(emptyMsg) + "</p>\n" +
-    '          <div class="news-more-wrap"><button class="news-loadmore" id="news-loadmore" type="button" hidden data-i18n="news.loadMore">' + escapeHtml(loadMoreLabel) + "</button></div>\n" +
-    "        </div>\n" +
-    "      </section>\n" +
-    "    </main>";
-
-  const preMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.preMain, dict, base), lang), lang);
-  const postMain = localizeNewsLinks(fixHomepageAnchors(applyI18n(shell.postMain, dict, base), lang), lang);
-
-  return (
-    '<!doctype html>\n<html lang="' + htmlLang + '">\n  <head>' + head + "</head>\n\n  <body>" +
-    preMain + main + postMain + "\n  </body>\n</html>\n"
-  );
-}
-
-function generateNewsListingPages(shell, base) {
-  const data = readJson(path.join(ROOT, "content", "posts.json"));
-  const posts = ((data && data.posts) || [])
-    .slice()
-    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  const categories = (data && data.categories) || [];
-
-  log("\nNews listing page (" + ALL_LANGS.length + " languages):");
-  ALL_LANGS.forEach((lang) => {
-    const html = renderNewsListingPage(shell, lang, base, posts, categories);
-    const rel = (lang === "de" ? "" : lang + path.sep) + path.join("aktuelles", "index.html");
-    writeFile(rel, html);
-  });
-}
-
-/* ---------- sitemap.xml ---------- */
-function generateSitemap(postUrlEntries) {
-  const entries = [];
-  const seen = new Set();
-
-  // A page that exists in all 6 languages (homepage, post pages).
-  function addLocalizedEntry(subPath, priority, changefreq) {
-    if (seen.has(subPath)) return;
-    seen.add(subPath);
-    const alt = ALL_LANGS.map((l) =>
-      '    <xhtml:link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />'
-    ).join("\n");
-    entries.push(
-      "  <url>\n" +
-      "    <loc>" + SITE_ORIGIN + pathFor("de", subPath) + "</loc>\n" +
-      alt + "\n" +
-      '    <xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />\n' +
-      "    <changefreq>" + changefreq + "</changefreq>\n" +
-      "    <priority>" + priority + "</priority>\n" +
-      "  </url>"
-    );
-  }
-
-  // A page that exists only once, with no per-language variant.
-  function addSingleEntry(absoluteUrl, priority, changefreq) {
-    if (seen.has(absoluteUrl)) return;
-    seen.add(absoluteUrl);
-    entries.push(
-      "  <url>\n" +
-      "    <loc>" + absoluteUrl + "</loc>\n" +
-      "    <changefreq>" + changefreq + "</changefreq>\n" +
-      "    <priority>" + priority + "</priority>\n" +
-      "  </url>"
-    );
-  }
-
-  addLocalizedEntry("/", "1.0", "monthly");
-  addLocalizedEntry("/aktuelles/", "0.8", "weekly");
-  postUrlEntries.forEach((e) => addLocalizedEntry(e.subPath, "0.7", "yearly"));
-  addSingleEntry(SITE_ORIGIN + "/datenschutz.html", "0.3", "yearly");
-
-  const xml =
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n' +
-    '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-    entries.join("\n") + "\n" +
-    "</urlset>\n";
-  writeFile("sitemap.xml", xml);
 }
 
 /* ---------- Main ---------- */
 function main() {
-  const sourcePath = path.join(ROOT, "index.html");
-  const sourceHtml = fs.readFileSync(sourcePath, "utf8");
-  const base = loadBase();
+  const srcPath = path.join(ROOT, "index.html");
+  const src = fs.readFileSync(srcPath, "utf8");
+  const shell = shellFrom(src);
 
-  // Keep index.html's own hreflang cluster + embedded German base in sync —
-  // it's the "de" member of the same cluster as the generated language pages.
-  let patchedSource = rewriteSeoTags(sourceHtml, "de", "/");
-  patchedSource = rewriteI18nBase(patchedSource, base);
-  if (patchedSource !== sourceHtml) {
-    fs.writeFileSync(sourcePath, patchedSource, "utf8");
-    log("Updated index.html (hreflang cluster + embedded #i18n-base)");
+  if (!OPT.inPlace) {
+    fs.rmSync(OPT.out, { recursive: true, force: true });
+    STATIC.forEach((f) => { const from = path.join(ROOT, f); if (fs.existsSync(from)) copyRecursive(from, path.join(OPT.out, f)); });
+    const manifest = fs.readFileSync(path.join(ROOT, "site.webmanifest"), "utf8").replace(/"\/(?!\/)/g, '"' + OPT.base + "/");
+    writeOut("site.webmanifest", manifest);
+    writeOut("datenschutz.html", finalize(fs.readFileSync(path.join(ROOT, "datenschutz.html"), "utf8")));
+    if (!OPT.noindex) writeOut("robots.txt", fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8"));
   }
 
-  generateLangHomepages(patchedSource, base);
+  // Homepages. In place, the German one is index.html itself (markers keep it idempotent).
+  ALL_LANGS.forEach((lang) => {
+    const html = bakeHome(src, lang);
+    if (lang === "de" && OPT.inPlace) { if (html !== src) fs.writeFileSync(srcPath, html, "utf8"); written++; }
+    else writeOut(path.join(lang === "de" ? "" : lang, "index.html"), finalize(html));
+  });
 
-  const shell = extractShell(patchedSource);
-  generateNewsListingPages(shell, base);
-  const postUrlEntries = generatePostPages(shell, base);
-  generateSitemap(postUrlEntries);
+  pruneOldPosts();
+  ALL_LANGS.forEach((lang) => {
+    const pre = lang === "de" ? "" : lang;
+    writeOut(path.join(pre, "aktuelles", "index.html"), finalize(listingPage(shell, lang)));
+    POSTS.forEach((post) => writeOut(path.join(pre, "aktuelles", post.id, "index.html"), finalize(postPage(shell, post, lang))));
+  });
 
-  log("\nDone: " + written + " file(s) written" + (skippedEmpty ? ", " + skippedEmpty + " post(s) skipped (missing id)" : "") + ".");
+  if (!OPT.noindex) writeOut("sitemap.xml", sitemap());
+  log("Built " + written + " file(s) into " + (OPT.inPlace ? "the repository (in place)" : path.relative(ROOT, OPT.out) || OPT.out) +
+    (OPT.base ? " · base " + OPT.base : "") + (OPT.noindex ? " · noindex" : "") + " · " + POSTS.length + " post(s)");
 }
 
 main();

@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Beiträge für 'Aktuelles'. Neue Beiträge: einen Block in 'posts' ergänzen (am einfachsten über admin.html). Felder title/excerpt/body sind je Sprache (de/en/ru/ua/bg/mk); fehlt eine Sprache, wird Deutsch angezeigt. 'category' verweist auf eine id aus 'categories'. Ohne 'image' bekommt der Beitrag eine dezente Kategorie-Kachel. Nach jeder Änderung: npm run build ausführen und committen/pushen.",
+  "_hinweis": "Beiträge der Sektion „Aktuelles“. Die acht vorhandenen Einträge sind PLATZHALTER (\"placeholder\": true) und werden durch die echten, auf anwalt.de veröffentlichten Artikel der Kanzlei ersetzt. Felder je Beitrag: id (URL-Slug), date (JJJJ-MM-TT), category (id aus categories), title/excerpt/body je Sprache (fehlende Sprache → Deutsch), optional author, optional source (URL des Originals auf anwalt.de), optional placeholder. Danach: npm run build.",
   "categories": [
     {
       "id": "kanzlei",
@@ -40,7 +40,6 @@
       "id": "kanzlei-online",
       "date": "2026-06-20",
       "category": "kanzlei",
-      "image": "assets/court-building.jpg",
       "title": {
         "de": "Shalumov & Partner — neue Kanzleipräsenz online",
         "en": "Shalumov & Partner — new online presence",
@@ -55,13 +54,13 @@
         "de": "Wir freuen uns, unsere neue Kanzleipräsenz vorzustellen. Im Mittelpunkt stehen klare Information, schnelle Erreichbarkeit und mehrsprachige Beratung in Deutsch, Englisch, Russisch, Ukrainisch, Bulgarisch und Mazedonisch.\n\nMandantinnen und Mandanten finden hier einen Überblick über unsere Rechtsgebiete sowie die direkte Möglichkeit, eine kostenfreie Ersteinschätzung zu vereinbaren. In dringenden strafrechtlichen Fällen erreichen Sie uns rund um die Uhr.",
         "en": "We are pleased to present our new online presence. The focus is on clear information, fast access and multilingual advice in German, English, Russian, Ukrainian, Bulgarian and Macedonian.\n\nClients will find an overview of our practice areas here, along with a direct option to arrange a free initial assessment. In urgent criminal matters we are available around the clock.",
         "ru": "Мы рады представить новый сайт нашего адвокатского бюро. В центре внимания — ясная информация, быстрая связь и консультации на немецком, английском, русском, украинском, болгарском и македонском языках.\n\nЗдесь доверители найдут обзор наших областей права и смогут напрямую договориться о бесплатной первичной оценке. По срочным уголовным делам мы доступны круглосуточно."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "selbstanzeige-steuerhinterziehung",
       "date": "2026-06-05",
       "category": "strafrecht",
-      "image": "",
       "title": {
         "de": "Selbstanzeige bei Steuerhinterziehung: Chancen und Fallstricke",
         "en": "Voluntary disclosure in tax evasion: opportunities and pitfalls",
@@ -76,13 +75,13 @@
         "de": "Die strafbefreiende Selbstanzeige ist ein wirksames, aber anspruchsvolles Instrument. Sie wirkt nur, wenn sie rechtzeitig — also vor Entdeckung der Tat — und inhaltlich vollständig erfolgt. Bereits kleine Lücken können die Straffreiheit gefährden.\n\nEntscheidend ist eine sorgfältige Aufarbeitung aller relevanten Zeiträume und Sachverhalte, bevor die Anzeige eingereicht wird. Lassen Sie sich frühzeitig beraten — der Zeitpunkt ist oft wichtiger als jedes Detail. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "The voluntary disclosure that leads to immunity is an effective but demanding instrument. It only works if it is made in time — before the offence is discovered — and is complete in substance. Even small gaps can jeopardise immunity.\n\nWhat matters is a careful review of all relevant periods and facts before the disclosure is filed. Seek advice early — timing is often more important than any single detail. This article does not replace individual legal advice.",
         "ru": "Добровольное заявление, освобождающее от наказания, — действенный, но сложный инструмент. Оно работает лишь тогда, когда подано вовремя — до раскрытия деяния — и является полным по содержанию. Даже небольшие пробелы могут поставить освобождение под угрозу.\n\nРешающее значение имеет тщательная проработка всех значимых периодов и обстоятельств до подачи заявления. Обратитесь за консультацией заранее — момент часто важнее любой детали. Этот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "hausdurchsuchung-rechte",
       "date": "2026-05-12",
       "category": "strafrecht",
-      "image": "",
       "title": {
         "de": "Hausdurchsuchung: Ihre wichtigsten Rechte",
         "en": "House search: your most important rights",
@@ -97,13 +96,13 @@
         "de": "Eine Durchsuchung trifft die meisten Menschen unvorbereitet. Wichtig ist: Bewahren Sie Ruhe, leisten Sie keinen Widerstand und machen Sie von Ihrem Schweigerecht Gebrauch. Sie sind nicht verpflichtet, zur Sache auszusagen.\n\nLassen Sie sich den Durchsuchungsbeschluss zeigen und notieren Sie, welche Gegenstände sichergestellt werden. Unterschreiben Sie keine Erklärungen, deren Tragweite Sie nicht überblicken. Kontaktieren Sie so früh wie möglich einen Strafverteidiger — je früher die Verteidigung beginnt, desto größer ist der Handlungsspielraum.\n\nDieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "A search catches most people unprepared. The key points: stay calm, do not resist, and make use of your right to remain silent. You are not obliged to make a statement on the matter.\n\nAsk to see the search warrant and note which items are seized. Do not sign declarations whose consequences you cannot assess. Contact a criminal defence lawyer as early as possible — the earlier the defence begins, the greater the room to act.\n\nThis article does not replace individual legal advice.",
         "ru": "Обыск застаёт большинство людей врасплох. Главное: сохраняйте спокойствие, не оказывайте сопротивления и воспользуйтесь правом хранить молчание. Вы не обязаны давать показания по существу.\n\nПопросите предъявить постановление об обыске и фиксируйте, какие предметы изымаются. Не подписывайте заявления, последствия которых вам неясны. Как можно раньше свяжитесь с адвокатом по уголовным делам — чем раньше начинается защита, тем больше возможностей для действий.\n\nЭтот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "untersuchungshaft-rechte",
       "date": "2026-04-28",
       "category": "strafrecht",
-      "image": "",
       "title": {
         "de": "Untersuchungshaft: Was jetzt zählt",
         "en": "Pre-trial detention: what matters now",
@@ -118,13 +117,13 @@
         "de": "Ordnet ein Gericht Untersuchungshaft an, geht es meist um Fluchtgefahr, Verdunkelungsgefahr oder Wiederholungsgefahr. Gegen den Haftbefehl bestehen Rechtsmittel — etwa die Haftprüfung und die Haftbeschwerde —, die schnell und gut vorbereitet ergriffen werden sollten.\n\nEine frühzeitig ansetzende Verteidigung prüft die Haftgründe, arbeitet auf Haftverschonung hin und begleitet Beschuldigte in einer psychisch belastenden Situation. Je früher ein Verteidiger eingebunden ist, desto größer der Handlungsspielraum. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "When a court orders pre-trial detention, it is usually about the risk of flight, of tampering with evidence, or of reoffending. There are remedies against the arrest warrant — such as a review of detention and an appeal — which should be pursued quickly and well prepared.\n\nA defence that starts early examines the grounds for detention, works towards suspension of the warrant and supports the accused in a psychologically demanding situation. The earlier a defence lawyer is involved, the greater the room to act. This article does not replace individual legal advice.",
         "ru": "Когда суд назначает заключение под стражу, речь обычно идёт о риске побега, сокрытия доказательств или повторного преступления. Против постановления об аресте существуют средства защиты — проверка ареста и жалоба, — которые следует использовать быстро и подготовленно.\n\nЗащита, начатая рано, проверяет основания ареста, добивается его смягчения и поддерживает обвиняемого в психологически тяжёлой ситуации. Чем раньше подключён защитник, тем больше возможностей для действий. Этот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "wirtschaftsstrafrecht-praevention",
       "date": "2026-04-03",
       "category": "wirtschaftsrecht",
-      "image": "",
       "title": {
         "de": "Wirtschaftsstrafrecht: Risiken früh erkennen",
         "en": "Business criminal law: spotting risks early",
@@ -139,13 +138,13 @@
         "de": "Ermittlungsverfahren im Wirtschaftsstrafrecht entstehen selten aus dem Nichts. Häufig liegen die Ursachen in unklaren Zuständigkeiten, unzureichender Dokumentation oder fehlenden internen Kontrollen.\n\nEine vorausschauende Beratung setzt dort an, wo Risiken entstehen: bei Verträgen, Zahlungsflüssen und der Rolle von Geschäftsführung und Führungskräften. Eine frühzeitige, wirtschaftlich durchdachte Strategie schützt nicht nur vor strafrechtlichen Folgen, sondern auch vor wirtschaftlichem Schaden.\n\nSprechen Sie uns an, bevor aus einer Unklarheit ein Verfahren wird.",
         "en": "Investigations in business criminal law rarely arise from nowhere. The causes often lie in unclear responsibilities, insufficient documentation or missing internal controls.\n\nForward-looking advice starts where risks arise: in contracts, payment flows and the role of management and executives. An early, commercially sound strategy protects not only against criminal consequences but also against economic damage.\n\nTalk to us before an ambiguity turns into proceedings.",
         "ru": "Расследования в сфере экономическо-уголовного права редко возникают на пустом месте. Причины часто кроются в нечётком распределении обязанностей, недостаточной документации или отсутствии внутреннего контроля.\n\nДальновидное консультирование начинается там, где возникают риски: в договорах, денежных потоках и роли руководства и менеджмента. Ранняя, экономически продуманная стратегия защищает не только от уголовных последствий, но и от экономического ущерба.\n\nОбратитесь к нам, прежде чем неясность превратится в разбирательство."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "gmbh-gruendung-fehler",
       "date": "2026-03-15",
       "category": "wirtschaftsrecht",
-      "image": "",
       "title": {
         "de": "GmbH-Gründung: die häufigsten Fehler",
         "en": "Founding a GmbH: the most common mistakes",
@@ -160,13 +159,13 @@
         "de": "Viele Streitigkeiten unter Gesellschaftern lassen sich schon bei der Gründung vermeiden. Ein durchdachter Gesellschaftsvertrag regelt Stimmrechte, Gewinnverteilung, Nachfolge und den Ausstieg von Gesellschaftern — bevor daraus Konflikte werden.\n\nEbenso wichtig sind die saubere Erbringung der Stammeinlage, klare Geschäftsführerpflichten und der Blick auf mögliche Haftungsrisiken. Eine vorausschauende Gestaltung schafft von Anfang an eine belastbare Grundlage. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "Many disputes between shareholders can be avoided at the founding stage. A well-considered set of articles governs voting rights, profit distribution, succession and the exit of shareholders — before they turn into conflicts.\n\nEqually important are the proper contribution of share capital, clear directors' duties and an eye on possible liability risks. Forward-looking drafting creates a solid basis from the outset. This article does not replace individual legal advice.",
         "ru": "Многих споров между участниками можно избежать уже на этапе создания. Продуманный устав регулирует право голоса, распределение прибыли, преемственность и выход участников — прежде чем это станет конфликтом.\n\nСтоль же важны надлежащее внесение уставного капитала, чёткие обязанности директора и внимание к возможным рискам ответственности. Дальновидное оформление создаёт прочную основу с самого начала. Этот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "compliance-mittelstand",
       "date": "2026-02-20",
       "category": "wirtschaftsrecht",
-      "image": "",
       "title": {
         "de": "Compliance im Mittelstand: schlank und wirksam",
         "en": "Compliance for SMEs: lean and effective",
@@ -181,13 +180,13 @@
         "de": "Gerade im Mittelstand wird Compliance oft als Bürokratie missverstanden. Dabei genügen häufig wenige, klar dokumentierte Prozesse, um Haftungsrisiken für Geschäftsführung und Unternehmen deutlich zu senken.\n\nSinnvoll sind klare Zuständigkeiten, nachvollziehbare Freigaben und eine kurze, praxistaugliche Richtlinie statt dicker Handbücher. So wird Compliance zum Wettbewerbsvorteil, nicht zur Last. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "In SMEs in particular, compliance is often misunderstood as bureaucracy. Yet a few clearly documented processes are often enough to significantly reduce liability risks for management and the company.\n\nClear responsibilities, traceable approvals and a short, practical policy instead of thick manuals make sense. This turns compliance into a competitive advantage rather than a burden. This article does not replace individual legal advice.",
         "ru": "Особенно в среднем бизнесе комплаенс часто ошибочно воспринимают как бюрократию. Между тем нередко достаточно нескольких чётко задокументированных процессов, чтобы существенно снизить риски ответственности для руководства и компании.\n\nРазумны понятные зоны ответственности, прослеживаемые согласования и короткий практичный регламент вместо толстых руководств. Так комплаенс становится конкурентным преимуществом, а не бременем. Этот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     },
     {
       "id": "dsgvo-bussgelder",
       "date": "2026-01-30",
       "category": "wirtschaftsrecht",
-      "image": "",
       "title": {
         "de": "DSGVO-Bußgelder vermeiden: die Basics",
         "en": "Avoiding GDPR fines: the basics",
@@ -202,7 +201,8 @@
         "de": "Bußgelder nach der DSGVO treffen längst nicht mehr nur Großkonzerne. Auch kleine und mittlere Unternehmen geraten in den Fokus, wenn Grundlagen fehlen — etwa ein Verzeichnis der Verarbeitungstätigkeiten, Auftragsverarbeitungsverträge oder eine saubere Datenschutzerklärung.\n\nWer Verantwortlichkeiten festlegt, Prozesse dokumentiert und auf Betroffenenrechte vorbereitet ist, reduziert das Risiko erheblich. Datenschutz ist dabei kein Projekt, sondern eine Daueraufgabe. Dieser Beitrag ersetzt keine Rechtsberatung im Einzelfall.",
         "en": "Fines under the GDPR no longer affect only large corporations. Small and medium-sized companies also come into focus when the basics are missing — such as a record of processing activities, data-processing agreements or a proper privacy notice.\n\nThose who define responsibilities, document processes and are prepared for data-subject rights considerably reduce the risk. Data protection is not a project but an ongoing task. This article does not replace individual legal advice.",
         "ru": "Штрафы по GDPR давно касаются не только крупных корпораций. В поле зрения попадают и малые и средние компании, если отсутствуют основы — например, реестр операций обработки, договоры об обработке по поручению или корректная политика конфиденциальности.\n\nТот, кто определяет ответственность, документирует процессы и готов к правам субъектов данных, существенно снижает риск. Защита данных — это не проект, а постоянная задача. Этот материал не заменяет индивидуальную юридическую консультацию."
-      }
+      },
+      "placeholder": true
     }
   ]
 }

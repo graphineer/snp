@@ -2,7 +2,8 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F3EEE6" />
     <title>Datenschutzerklärung | Shalumov &amp; Partner</title>
     <meta name="description" content="Datenschutzerklärung der Rechtsanwaltskanzlei Shalumov & Partner, München." />
     <meta name="robots" content="index, follow" />
@@ -13,37 +14,21 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=3" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/site.webmanifest?v=3" />
-    <link rel="preload" href="assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css" />
-    <style>
-      .legal-page { padding-block: clamp(2rem, 5vw, 3.5rem) var(--section-y); }
-      .legal-page .container { max-width: 860px; }
-      .legal-page h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 1rem 0 0.6rem; }
-      .legal-page h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 2.6rem 0 0.8rem; }
-      .legal-page p, .legal-page li { color: var(--ink-soft); }
-      .legal-page p { margin: 0 0 0.9rem; }
-      .legal-page ul { padding-left: 1.2rem; margin: 0 0 1rem; }
-      .legal-page li { margin-bottom: 0.4rem; }
-      .legal-page a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
-      .legal-top {
-        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-        padding: 1.1rem var(--gutter); background: var(--ink);
-      }
-      .legal-top img { height: 1.8rem; filter: brightness(0) invert(1); }
-      .legal-top a { color: #fff; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
-      .legal-note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 1rem 1.2rem; font-size: 0.92rem; margin: 1.5rem 0; }
-    </style>
+    <link rel="preload" href="/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/fonts.css?v=4" />
+    <link rel="stylesheet" href="/css/styles.css?v=4" />
   </head>
   <body>
-    <div class="legal-top">
-      <a href="index.html" aria-label="Startseite"><img src="assets/Dash_Logo.png" alt="Shalumov und Partner" /></a>
-      <a href="index.html">&larr; Zur Website</a>
-    </div>
+    <header class="hdr is-scrolled">
+      <div class="hdr-in">
+        <a class="brand" href="/" aria-label="Shalumov &amp; Partner"><img src="/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" /></a>
+        <a class="text-link back" href="/">Zur Website</a>
+      </div>
+    </header>
 
-    <article class="legal-page">
-      <div class="container">
-        <p class="eyebrow">Datenschutz</p>
+    <main class="page legal-page" id="main">
+      <article class="wrap narrow">
+        <p class="label">Datenschutz</p>
         <h1>Datenschutzerklärung</h1>
 
 
@@ -128,20 +113,19 @@
         </p>
 
         <p style="margin-top:2.5rem;">
-          <a href="index.html#impressum">→ Zum Impressum</a>
+          <a href="/#impressum">→ Zum Impressum</a>
         </p>
-      </div>
-    </article>
+      </article>
+    </main>
 
-    <footer class="site-footer">
-      <div class="container footer-bottom" style="border-top:0;">
-        <p class="footer-copy">© <span id="year">2026</span> Shalumov &amp; Partner Rechtsanwälte PartG</p>
-        <div class="footer-legal-links">
-          <a href="index.html#impressum">Impressum</a>
-          <a href="datenschutz.html">Datenschutz</a>
+    <footer class="ftr">
+      <div class="wrap">
+        <div class="ftr-bottom">
+          <p>© <span data-year>2026</span> Shalumov &amp; Partner Rechtsanwälte PartG</p>
+          <p class="ftr-links"><a href="/#impressum">Impressum</a><a href="/datenschutz.html">Datenschutz</a></p>
         </div>
       </div>
     </footer>
-    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    <script>document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
   </body>
 </html>

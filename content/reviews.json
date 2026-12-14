@@ -1,5 +1,5 @@
 {
-  "_hinweis": "ACHTUNG, seit 2026-09-21 NICHT MEHR die aktive Quelle für Google: solange /api/reviews erreichbar ist (siehe api/reviews.js + README.md 'Bewertungen pflegen'), lädt der Google-Teil live von der Places API und ignoriert diese Datei. Hier drin steht nur noch der zuletzt von Hand geprüfte Stand als Fallback/Dokumentation — WICHTIG bleibt trotzdem: nur echte, selbst von den Profilen übernommene Bewertungen eintragen, nichts erfinden.",
+  "_hinweis": "Quelle für den Abschnitt „Bewertungen“ (wird beim Build in die Seiten geschrieben). Google links, anwalt.de rechts, beide im gleichen Aufbau: Gesamtnote (score), Anzahl (count), bis zu drei 5-Sterne-Bewertungen. Nur echte Bewertungen übernehmen, nichts erfinden. Solange für anwalt.de keine Bewertungen eingetragen sind, zeigt die Seite dort das offizielle anwalt.de-Widget (Feld widget) und übernimmt dessen Note und Anzahl in die Kopfzeile. Danach: npm run build.",
   "_anleitung": {
     "platforms": "score = Gesamtnote (z. B. 5), count = Anzahl der Bewertungen im Profil. Beides leer lassen (null), solange es nicht gesichert ist — dann wird auf der Seite nichts angezeigt.",
     "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, maximal drei. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet.",
@@ -20,8 +20,19 @@
   },
   "_quelle": "Google-Werte am 2026-09-21 live von Google Maps abgelesen (Profil 'Shalumov & Partner Rechtsanwälte', Görresstraße 24 — Adresse und Telefonnummer stimmen mit der Kanzlei überein). anwalt.de blockiert automatisierten Zugriff (Cloudflare-Bot-Schutz) — dort konnte nichts verifiziert werden, Werte bleiben deshalb null, bis jemand von der Kanzlei sie von Hand aus dem eigenen anwalt.de-Profil einträgt.",
   "platforms": {
-    "google": { "score": 5, "count": 12 },
-    "anwalt": { "score": null, "count": null }
+    "google": {
+      "score": 5,
+      "count": 12,
+      "name": "Google"
+    },
+    "anwalt": {
+      "score": null,
+      "count": null,
+      "name": "anwalt.de",
+      "url": "https://www.anwalt.de/shalumov--partner/bewertungen",
+      "widget": "https://widget.anwalt.de/gesamtbewertung-ihrer-kanzlei/11/id/240548/maxItems/3/baseColor/972e49/headerColor/ffffff/width/600/rounded/0/linksNewWindow/1/disableBorder/1/get.js?uid=ea3ccdd05f12&v=2",
+      "widgetId": "11ea3ccdd05f12"
+    }
   },
   "reviews": [
     {
