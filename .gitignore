@@ -9,3 +9,6 @@ desktop.ini
 # Node (falls jemand später Tools nutzt)
 node_modules/
 npm-debug.log*
+
+# Build output and the deploy copy of the Pages repository
+.build/
