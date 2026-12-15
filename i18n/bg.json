@@ -132,5 +132,8 @@
   "ofcounsel.title": "Of Counsel по украинско право",
   "a11y.close": "Затвори",
   "news.placeholder": "Временен текст",
-  "news.source": "Публикувано също в anwalt.de"
+  "news.source": "Публикувано също в anwalt.de",
+  "a11y.prev": "Назад",
+  "a11y.next": "Напред",
+  "reviews.allReviews": "Всички отзиви"
 }

@@ -132,5 +132,8 @@
   "ofcounsel.title": "Of Counsel for Ukrainian Law",
   "a11y.close": "Close",
   "news.placeholder": "Placeholder",
-  "news.source": "Also published on anwalt.de"
+  "news.source": "Also published on anwalt.de",
+  "a11y.prev": "Previous",
+  "a11y.next": "Next",
+  "reviews.allReviews": "All reviews"
 }

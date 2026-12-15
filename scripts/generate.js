@@ -137,16 +137,17 @@ function getBlock(html, name) {
   return m[0];
 }
 
-function langMenu(lang, subPath) {
+// langs: languages the page exists in; the others link to their article overview.
+function langMenu(lang, subPath, langs) {
   const btn = flag(lang) + "<span>" + LANG_CODE[lang] + '</span><span class="caret" aria-hidden="true"></span>';
   const items = ALL_LANGS.map((l) =>
-    '<li><a href="' + pathFor(l, subPath) + '" hreflang="' + HTML_LANG[l] + '" lang="' + HTML_LANG[l] + '"' +
+    '<li><a href="' + pathFor(l, !langs || langs.includes(l) ? subPath : "/aktuelles/") + '" hreflang="' + HTML_LANG[l] + '" lang="' + HTML_LANG[l] + '"' +
     (l === lang ? ' aria-current="page"' : "") + ">" + flag(l) + "<span>" + LANG_NAME[l] + "</span></a></li>").join("");
   return { btn, items };
 }
 
-function localizeChrome(html, lang, subPath, isHome) {
-  const lm = langMenu(lang, subPath);
+function localizeChrome(html, lang, subPath, isHome, langs) {
+  const lm = langMenu(lang, subPath, langs);
   html = setBlock(html, "LANGBTN", lm.btn, true);
   html = setBlock(html, "LANGMENU", lm.items, true);
   html = html.replace(/(<a class="brand" href=")[^"]*(" data-home-link)/, "$1" + pathFor(lang, "/") + "$2");
@@ -154,17 +155,18 @@ function localizeChrome(html, lang, subPath, isHome) {
     const re = new RegExp('href="#(' + HOME_ANCHORS.join("|") + ')"', "g");
     html = html.replace(re, 'href="' + pathFor(lang, "/") + '#$1"');
   }
-  if (lang !== "de") html = html.replace(/href="\/aktuelles\//g, 'href="/' + lang + "/aktuelles/");
+  if (lang !== "de") html = html.replace(/href="\/aktuelles\/"/g, 'href="/' + lang + '/aktuelles/"');
   return html;
 }
 
-function rewriteSeo(html, lang, subPath) {
+function rewriteSeo(html, lang, subPath, langs) {
+  langs = langs || ALL_LANGS;
   const url = SITE_ORIGIN + pathFor(lang, subPath);
   html = html.replace(/<html lang="[a-z]+"/, '<html lang="' + HTML_LANG[lang] + '"');
   html = html.replace(/(<link rel="canonical" id="canonical-link" href=")[^"]*(")/, "$1" + url + "$2");
   html = html.replace(/(<meta property="og:url" id="og-url" content=")[^"]*(")/, "$1" + url + "$2");
   html = html.replace(/(<meta property="og:locale" id="og-locale" content=")[^"]*(")/, "$1" + OG_LOCALE[lang] + "$2");
-  const block = ALL_LANGS.map((l) => '    <link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />').join("\n") +
+  const block = langs.map((l) => '    <link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, subPath) + '" />').join("\n") +
     '\n    <link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", subPath) + '" />';
   return html.replace(/\s*<link rel="alternate" hreflang="de"[\s\S]*?hreflang="x-default"[^>]*>/, "\n" + block);
 }
@@ -202,6 +204,7 @@ function fmtScore(n, lang) {
 // Article body: blank line = new paragraph; "## " = sub-heading; "- " lines = list.
 function bodyHtml(text) {
   return String(text || "").split(/\n{2,}/).map((blk) => blk.trim()).filter(Boolean).map((blk) => {
+    if (/^###\s+/.test(blk)) return "<h3>" + escapeHtml(blk.replace(/^###\s+/, "")) + "</h3>";
     if (/^##\s+/.test(blk)) return "<h2>" + escapeHtml(blk.replace(/^##\s+/, "")) + "</h2>";
     const lines = blk.split("\n");
     if (lines.every((l) => /^[-•]\s+/.test(l))) return '<ul class="dash-list">' + lines.map((l) => "<li>" + escapeHtml(l.replace(/^[-•]\s+/, "")) + "</li>").join("") + "</ul>";
@@ -213,19 +216,29 @@ const POSTS_DATA = readJson(path.join(ROOT, "content", "posts.json"));
 const CATEGORIES = POSTS_DATA.categories || [];
 const POSTS = (POSTS_DATA.posts || []).filter((p) => p.id).slice()
   .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+// A post gets a page in a language only if it has its own title there; the
+// listings of other languages link to the German page instead.
+function postLangs(post) { return ALL_LANGS.filter((l) => l === "de" || (post.title && typeof post.title === "object" && post.title[l])); }
+function postLang(post, lang) { return postLangs(post).includes(lang) ? lang : "de"; }
+function langAttr(post, lang) { return postLang(post, lang) === lang ? "" : ' lang="' + HTML_LANG.de + '"'; }
 function catLabel(id, lang) { const c = CATEGORIES.find((x) => x.id === id); return c ? pick(c.label, lang) : ""; }
-function postMeta(post, lang) {
+function postMeta(post, lang, noAuthor) {
   const bits = [escapeHtml(fmtDate(post.date, lang))];
   if (post.category && catLabel(post.category, lang)) bits.push(escapeHtml(catLabel(post.category, lang)));
-  if (post.author) bits.push(escapeHtml(post.author));
+  if (post.author && !noAuthor) bits.push(escapeHtml(post.author));
   return bits.join(" · ") + (post.placeholder ? '<span class="tag">' + escapeHtml(t(lang, "news.placeholder")) + "</span>" : "");
 }
-function newsItem(post, lang, withExcerpt) {
-  const href = pathFor(lang, "/aktuelles/" + post.id + "/");
-  const excerpt = withExcerpt && pick(post.excerpt, lang) ? '<span class="news-excerpt">' + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
-  return '<li class="news-item"' + (withExcerpt ? ' data-category="' + escapeAttr(post.category || "") + '"' : "") + '><a href="' + href + '">' +
-    '<span class="news-meta">' + postMeta(post, lang) + "</span>" +
-    '<span class="news-title">' + escapeHtml(pick(post.title, lang)) + "</span>" + excerpt +
+// mode "list": overview page (excerpt, filter category); "home": homepage
+// list without the author, which is the same on every post; "lead": the
+// newest post on the homepage, which also shows its excerpt.
+function newsItem(post, lang, mode) {
+  const href = pathFor(postLang(post, lang), "/aktuelles/" + post.id + "/");
+  const la = langAttr(post, lang);
+  const withExcerpt = mode === "list" || mode === "lead";
+  const excerpt = withExcerpt && pick(post.excerpt, lang) ? '<span class="news-excerpt"' + la + ">" + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
+  return '<li class="news-item' + (mode === "lead" ? " news-lead" : "") + '"' + (mode === "list" ? ' data-category="' + escapeAttr(post.category || "") + '"' : "") + '><a href="' + href + '">' +
+    '<span class="news-meta">' + postMeta(post, lang, mode !== "list") + "</span>" +
+    '<span class="news-title"' + la + ">" + escapeHtml(pick(post.title, lang)) + "</span>" + excerpt +
     '<span class="news-arrow" aria-hidden="true"></span></a></li>';
 }
 
@@ -235,39 +248,46 @@ const PLATFORM_DEFAULTS = {
   google: { name: "Google", url: "https://www.google.com/maps/search/?api=1&query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" },
   anwalt: { name: "anwalt.de", url: "https://www.anwalt.de/shalumov--partner/bewertungen" },
 };
-function reviewsHtml(lang) {
+// The reviews section has three parts, all in one layout for every platform:
+// a summary row (only platforms with a confirmed score), one rail of quotes
+// with their source, and links to all profiles. Google comes first.
+const PLATFORM_ORDER = ["google", "anwalt"];
+function platformsData() {
   const plats = REVIEWS.platforms || {};
-  return ["google", "anwalt"].map((key) => {
-    const p = Object.assign({}, PLATFORM_DEFAULTS[key], plats[key] || {});
-    const hasScore = typeof p.score === "number" && isFinite(p.score);
-    const countTpl = "{n} " + t(lang, "reviews.countNoun");
-    const quotes = (REVIEWS.reviews || []).filter((r) => r.platform === key && (r.rating == null || r.rating >= 5)).slice(0, 3);
-    let out = '<div class="platform' + (hasScore ? " has-score" : " pf-pending") + '" data-platform="' + key + '">';
-    out += '<div class="pf-head"><p class="pf-name">' + escapeHtml(p.name) + "</p>";
-    out += '<p class="pf-score" data-score>' + (hasScore ? escapeHtml(fmtScore(p.score, lang)) : "") + "</p>";
-    out += '<span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span>';
-    out += '<span class="pf-count" data-count="' + escapeAttr(countTpl) + '">' + (hasScore && p.count ? escapeHtml(countTpl.replace("{n}", p.count)) : "") + "</span></div>";
-    quotes.forEach((r) => {
-      const orig = r.lang || "de";
-      const translated = r.text && r.text[lang] && lang !== orig;
-      const text = (r.text && (r.text[lang] || r.text[orig])) || "";
-      out += '<blockquote class="quote"' + (translated ? "" : ' lang="' + HTML_LANG[orig] + '"') + "><p>" + escapeHtml(text) + "</p><footer>— " + escapeHtml(r.author || t(lang, "reviews.anonymous")) +
-        (translated ? " · " + escapeHtml(t(lang, "reviews.translationLabel")) : "") + "</footer></blockquote>";
-    });
-    // anwalt.de without hand-entered reviews: show the firm's official widget instead.
-    if (key === "anwalt" && !quotes.length && p.widget) {
-      out += '<div class="anwalt-widget" data-anwalt-widget="' + escapeAttr(p.widget) + '"><div data-anw-widget="' + escapeAttr(p.widgetId || "") + '"></div></div>';
-    }
-    out += '<a class="text-link" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + escapeHtml(t(lang, "reviews.openProfile")) + "</a>";
-    return out + "</div>";
+  return PLATFORM_ORDER.map((key) => Object.assign({ key }, PLATFORM_DEFAULTS[key], plats[key] || {}));
+}
+function reviewsSummaryHtml(lang) {
+  const items = platformsData().filter((p) => typeof p.score === "number" && isFinite(p.score)).map((p) => {
+    const count = p.count ? escapeHtml(p.count + " " + t(lang, "reviews.countNoun")) : "";
+    return '<div class="rv-platform"><p class="pf-name">' + escapeHtml(p.name) + '</p><p class="pf-line"><span class="pf-score">' + escapeHtml(fmtScore(p.score, lang)) +
+      '</span><span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span></p>' + (count ? '<p class="pf-count">' + count + "</p>" : "") + "</div>";
+  });
+  return items.length ? '<div class="rv-summary">' + items.join("") + "</div>" : "";
+}
+function reviewsHtml(lang) {
+  const names = Object.fromEntries(platformsData().map((p) => [p.key, p.name]));
+  const quotes = PLATFORM_ORDER.flatMap((key) => (REVIEWS.reviews || []).filter((r) => r.platform === key && (r.rating == null || r.rating >= 5)).slice(0, 3));
+  return quotes.map((r) => {
+    const orig = r.lang || "de";
+    const translated = r.text && r.text[lang] && lang !== orig;
+    const text = (r.text && (r.text[lang] || r.text[orig])) || "";
+    return '<blockquote class="quote"' + (translated ? "" : ' lang="' + HTML_LANG[orig] + '"') + "><p>" + escapeHtml(text) + '</p><footer><span class="quote-author">' +
+      escapeHtml(r.author || t(lang, "reviews.anonymous")) + '</span><span class="quote-src">' + escapeHtml(names[r.platform] || r.platform) +
+      (translated ? " · " + escapeHtml(t(lang, "reviews.translationLabel")) : "") + "</span></footer></blockquote>";
   }).join("\n            ");
+}
+function reviewsLinksHtml(lang) {
+  return '<p class="rv-links"><span>' + escapeHtml(t(lang, "reviews.allReviews")) + "</span>" + platformsData().map((p) =>
+    '<a class="text-link" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + escapeHtml(p.name) + " ↗</a>").join("") + "</p>";
 }
 
 /* ---------- Pages ---------- */
 function bakeHome(src, lang) {
   let html = src;
+  html = setBlock(html, "REVIEWS_SUM", reviewsSummaryHtml(lang));
   html = setBlock(html, "REVIEWS", "\n            " + reviewsHtml(lang) + "\n            ");
-  const latest = POSTS.slice(0, 3).map((p) => newsItem(p, lang, false)).join("\n            ");
+  html = setBlock(html, "REVIEWS_LINKS", reviewsLinksHtml(lang));
+  const latest = POSTS.slice(0, 3).map((p, i) => newsItem(p, lang, i === 0 ? "lead" : "home")).join("\n            ");
   html = setBlock(html, "NEWS", "\n            " + (latest || '<li class="news-empty">' + escapeHtml(t(lang, "news.empty")) + "</li>") + "\n            ");
   html = applyI18n(html, lang);
   html = localizeChrome(html, lang, "/", true);
@@ -291,11 +311,11 @@ function pageHead(shell, lang, subPath, title, description, ld) {
   return head;
 }
 
-function page(shell, lang, subPath, head, main) {
-  const chrome = (s) => localizeChrome(applyI18n(s, lang), lang, subPath, false);
+function page(shell, lang, subPath, head, main, langs) {
+  const chrome = (s) => localizeChrome(applyI18n(s, lang), lang, subPath, false, langs);
   let html = '<!doctype html>\n<html lang="de">\n  <head>' + head + "</head>\n\n  <body>\n    " + applyI18n(shell.skip, lang) + "\n    " +
     chrome(shell.header) + "\n\n    " + main + "\n\n    " + chrome(shell.footer) + "\n\n    " + shell.scripts + "\n  </body>\n</html>\n";
-  return rewriteSeo(html, lang, subPath);
+  return rewriteSeo(html, lang, subPath, langs);
 }
 
 function listingPage(shell, lang) {
@@ -315,7 +335,7 @@ function listingPage(shell, lang) {
     '<main id="main" class="page">\n      <div class="wrap">\n' +
     '        <h1 class="label">' + escapeHtml(title) + "</h1>\n" +
     "        " + filters + "\n" +
-    '        <ol class="news-list">\n          ' + POSTS.map((p) => newsItem(p, lang, true)).join("\n          ") + "\n        </ol>\n" +
+    '        <ol class="news-list">\n          ' + POSTS.map((p) => newsItem(p, lang, "list")).join("\n          ") + "\n        </ol>\n" +
     '        <p class="news-empty"' + (POSTS.length ? " hidden" : "") + ">" + escapeHtml(t(lang, POSTS.length ? "news.empty2" : "news.empty")) + "</p>\n" +
     "      </div>\n    </main>";
   return page(shell, lang, sub, head, main);
@@ -339,17 +359,17 @@ function postPage(shell, post, lang) {
     '        <div class="post-body">\n            ' + bodyHtml(pick(post.body, lang) || excerpt) + "\n        </div>\n" +
     '        <div class="post-foot"><a class="btn" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(t(lang, "contact.cta")) + "</a>" + source + "</div>\n" +
     "      </article>\n    </main>";
-  return page(shell, lang, sub, head, main);
+  return page(shell, lang, sub, head, main, postLangs(post));
 }
 
 function sitemap() {
-  const entry = (sub, prio, freq) =>
+  const entry = (sub, prio, freq, langs) =>
     "  <url>\n    <loc>" + SITE_ORIGIN + pathFor("de", sub) + "</loc>\n" +
-    ALL_LANGS.map((l) => '    <xhtml:link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, sub) + '" />').join("\n") +
+    (langs || ALL_LANGS).map((l) => '    <xhtml:link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, sub) + '" />').join("\n") +
     '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", sub) + '" />\n' +
     "    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>";
   const urls = [entry("/", "1.0", "monthly"), entry("/aktuelles/", "0.8", "weekly")]
-    .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly")))
+    .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly", postLangs(p))))
     .concat(["  <url>\n    <loc>" + SITE_ORIGIN + "/datenschutz.html</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"]);
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
 }
@@ -366,8 +386,8 @@ function copyRecursive(from, to) {
 
 // Remove generated article folders whose post no longer exists.
 function pruneOldPosts() {
-  const keep = new Set(POSTS.map((p) => p.id));
   ALL_LANGS.forEach((l) => {
+    const keep = new Set(POSTS.filter((p) => postLangs(p).includes(l)).map((p) => p.id));
     const dir = path.join(OPT.out, l === "de" ? "" : l, "aktuelles");
     if (!fs.existsSync(dir)) return;
     fs.readdirSync(dir).forEach((f) => {
@@ -406,7 +426,7 @@ function main() {
   ALL_LANGS.forEach((lang) => {
     const pre = lang === "de" ? "" : lang;
     writeOut(path.join(pre, "aktuelles", "index.html"), finalize(listingPage(shell, lang)));
-    POSTS.forEach((post) => writeOut(path.join(pre, "aktuelles", post.id, "index.html"), finalize(postPage(shell, post, lang))));
+    POSTS.filter((post) => postLangs(post).includes(lang)).forEach((post) => writeOut(path.join(pre, "aktuelles", post.id, "index.html"), finalize(postPage(shell, post, lang))));
   });
 
   if (!OPT.noindex) writeOut("sitemap.xml", sitemap());

@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Quelle für den Abschnitt „Bewertungen“ (wird beim Build in die Seiten geschrieben). Google links, anwalt.de rechts, beide im gleichen Aufbau: Gesamtnote (score), Anzahl (count), bis zu drei 5-Sterne-Bewertungen. Nur echte Bewertungen übernehmen, nichts erfinden. Solange für anwalt.de keine Bewertungen eingetragen sind, zeigt die Seite dort das offizielle anwalt.de-Widget (Feld widget) und übernimmt dessen Note und Anzahl in die Kopfzeile. Danach: npm run build.",
+  "_hinweis": "Quelle für den Abschnitt „Bewertungen“ (wird beim Build in die Seiten geschrieben). Oben stehen Gesamtnote (score) und Anzahl (count) jeder Plattform, deren Werte eingetragen sind, Google zuerst; darunter alle Bewertungen im gleichen Aufbau mit Angabe der Plattform (je Plattform höchstens drei 5-Sterne-Bewertungen); unten die Links zu allen Profilen. Nur echte Bewertungen übernehmen, nichts erfinden. Danach: npm run build.",
   "_anleitung": {
     "platforms": "score = Gesamtnote (z. B. 5), count = Anzahl der Bewertungen im Profil. Beides leer lassen (null), solange es nicht gesichert ist — dann wird auf der Seite nichts angezeigt.",
     "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, maximal drei. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet.",
@@ -29,9 +29,7 @@
       "score": null,
       "count": null,
       "name": "anwalt.de",
-      "url": "https://www.anwalt.de/shalumov--partner/bewertungen",
-      "widget": "https://widget.anwalt.de/gesamtbewertung-ihrer-kanzlei/11/id/240548/maxItems/3/baseColor/972e49/headerColor/ffffff/width/600/rounded/0/linksNewWindow/1/disableBorder/1/get.js?uid=ea3ccdd05f12&v=2",
-      "widgetId": "11ea3ccdd05f12"
+      "url": "https://www.anwalt.de/shalumov--partner/bewertungen"
     }
   },
   "reviews": [

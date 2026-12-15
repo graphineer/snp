@@ -132,5 +132,8 @@
   "ofcounsel.title": "Of Counsel по украинскому праву",
   "a11y.close": "Закрыть",
   "news.placeholder": "Временный текст",
-  "news.source": "Также опубликовано на anwalt.de"
+  "news.source": "Также опубликовано на anwalt.de",
+  "a11y.prev": "Назад",
+  "a11y.next": "Далее",
+  "reviews.allReviews": "Все отзывы"
 }

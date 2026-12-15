@@ -132,5 +132,8 @@
   "ofcounsel.title": "Of Counsel з українського права",
   "a11y.close": "Закрити",
   "news.placeholder": "Тимчасовий текст",
-  "news.source": "Також опубліковано на anwalt.de"
+  "news.source": "Також опубліковано на anwalt.de",
+  "a11y.prev": "Назад",
+  "a11y.next": "Далі",
+  "reviews.allReviews": "Усі відгуки"
 }

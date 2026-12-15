@@ -132,5 +132,8 @@
   "ofcounsel.title": "Of Counsel für ukrainisches Recht",
   "a11y.close": "Schließen",
   "news.placeholder": "Platzhalter",
-  "news.source": "Auch veröffentlicht auf anwalt.de"
+  "news.source": "Auch veröffentlicht auf anwalt.de",
+  "a11y.prev": "Zurück",
+  "a11y.next": "Weiter",
+  "reviews.allReviews": "Alle Bewertungen"
 }
