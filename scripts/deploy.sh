@@ -9,8 +9,13 @@
 #       https://shalumov-partner.de/staging/
 #       The live site itself is not touched.
 #
+#   scripts/deploy.sh development
+#       The same for trying out designs that are not ready for staging:
+#       https://shalumov-partner.de/development/
+#
 #   scripts/deploy.sh production --confirm
-#       Replace the live site with this build. CNAME and staging/ are kept.
+#       Replace the live site with this build. CNAME, staging/ and
+#       development/ are kept.
 #
 # Options
 #   --dry-run       build and commit in the local deploy copy, but do not push;
@@ -27,7 +32,7 @@
 #               reset to the remote branch on every run, so keep no own work in it.
 set -euo pipefail
 
-usage() { echo "Usage: scripts/deploy.sh staging|production [--dry-run] [--branch NAME] [--confirm] [--allow-dirty]" >&2; exit 2; }
+usage() { echo "Usage: scripts/deploy.sh staging|development|production [--dry-run] [--branch NAME] [--confirm] [--allow-dirty]" >&2; exit 2; }
 
 target="${1:-}"; [ $# -gt 0 ] && shift
 dry=0; branch=main; confirm=0; allow_dirty=0
@@ -41,7 +46,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-case "$target" in staging|production) ;; *) usage ;; esac
+case "$target" in staging|development|production) ;; *) usage ;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LIVE_REPO="${LIVE_REPO:-https://github.com/graphineer/shalumov-partners.git}"
@@ -70,8 +75,8 @@ src_subject="$(git log -1 --format=%s)"
 
 # 1. Build into .build/<target>
 out="$ROOT/.build/$target"
-if [ "$target" = staging ]; then
-  node scripts/generate.js --out "$out" --base /staging --noindex
+if [ "$target" != production ]; then
+  node scripts/generate.js --out "$out" --base "/$target" --noindex
 else
   node scripts/generate.js --out "$out"
 fi
@@ -95,12 +100,12 @@ before="$(git -C "$LIVE_DIR" rev-parse --short HEAD)"
 
 # 3. Put the build in place
 cd "$LIVE_DIR"
-if [ "$target" = staging ]; then
-  rm -rf staging
-  mkdir staging
-  cp -a "$out/." staging/
+if [ "$target" != production ]; then
+  rm -rf "$target"
+  mkdir "$target"
+  cp -a "$out/." "$target/"
 else
-  find . -mindepth 1 -maxdepth 1 ! -name .git ! -name CNAME ! -name staging -exec rm -rf {} +
+  find . -mindepth 1 -maxdepth 1 ! -name .git ! -name CNAME ! -name staging ! -name development -exec rm -rf {} +
   cp -a "$out/." .
 fi
 if [ "$(tr -d '[:space:]' < CNAME 2>/dev/null)" != "$DOMAIN" ]; then
@@ -114,8 +119,11 @@ if git diff --cached --quiet; then
   echo "Nothing to publish: $target already matches this build."
   exit 0
 fi
-label="Staging"; url="https://$DOMAIN/staging/"
-[ "$target" = production ] && { label="Production"; url="https://$DOMAIN/"; }
+case "$target" in
+  staging) label="Staging"; url="https://$DOMAIN/staging/" ;;
+  development) label="Development"; url="https://$DOMAIN/development/" ;;
+  *) label="Production"; url="https://$DOMAIN/" ;;
+esac
 git commit --quiet -m "$label: shalumov-partner $src ($src_subject)"
 git --no-pager show --stat --format="%h %s" HEAD | tail -n 1
 
