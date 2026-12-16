@@ -256,9 +256,18 @@ function platformsData() {
   const plats = REVIEWS.platforms || {};
   return PLATFORM_ORDER.map((key) => Object.assign({ key }, PLATFORM_DEFAULTS[key], plats[key] || {}));
 }
+// "23 отзыва" but "25 отзывов": the noun takes the plural form that fits
+// the number (reviews.countNoun.one / .few / .many, by Intl.PluralRules);
+// without such a form, reviews.countNoun is used.
+function countLabel(n, lang) {
+  let form = "other";
+  try { form = new Intl.PluralRules(HTML_LANG[lang] || lang).select(n); } catch (e) { /* keep "other" */ }
+  const d = DICTS[lang] || {};
+  return n + " " + (d["reviews.countNoun." + form] || t(lang, "reviews.countNoun"));
+}
 function reviewsSummaryHtml(lang) {
   const items = platformsData().filter((p) => typeof p.score === "number" && isFinite(p.score)).map((p) => {
-    const count = p.count ? escapeHtml(p.count + " " + t(lang, "reviews.countNoun")) : "";
+    const count = p.count ? escapeHtml(countLabel(p.count, lang)) : "";
     return '<div class="rv-platform"><p class="pf-name">' + escapeHtml(p.name) + '</p><p class="pf-line"><span class="pf-score">' + escapeHtml(fmtScore(p.score, lang)) +
       '</span><span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span></p>' + (count ? '<p class="pf-count">' + count + "</p>" : "") + "</div>";
   });

@@ -101,6 +101,7 @@
   "reviews.ready": "Verifizierte 5-Sterne-Bewertungen aus den angebundenen Profilen.",
   "reviews.error": "Die Bewertungsprofile sind direkt über die Plattformkarten erreichbar.",
   "reviews.countNoun": "Bewertungen",
+  "reviews.countNoun.one": "Bewertung",
   "reviews.translationLabel": "Übersetzung",
   "reviews.originalLabel": "Original",
   "reviews.anonymous": "Anonym",
