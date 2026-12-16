@@ -2,7 +2,7 @@
   "_hinweis": "Quelle für den Abschnitt „Bewertungen“ (wird beim Build in die Seiten geschrieben). Oben stehen Gesamtnote (score) und Anzahl (count) jeder Plattform, deren Werte eingetragen sind, Google zuerst; darunter alle Bewertungen im gleichen Aufbau mit Angabe der Plattform (je Plattform höchstens drei 5-Sterne-Bewertungen); unten die Links zu allen Profilen. Nur echte Bewertungen übernehmen, nichts erfinden. Danach: npm run build.",
   "_anleitung": {
     "platforms": "score = Gesamtnote (z. B. 5), count = Anzahl der Bewertungen im Profil. Beides leer lassen (null), solange es nicht gesichert ist — dann wird auf der Seite nichts angezeigt.",
-    "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, maximal drei. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet.",
+    "reviews": "Nur 5-Sterne-Bewertungen werden angezeigt, je Plattform höchstens drei, Google zuerst. 'lang' ist die ORIGINALSPRACHE der Bewertung. 'text' enthält den Originaltext unter dieser Sprache; zusätzliche Sprachen sind Übersetzungen und werden auf der Website automatisch als 'Übersetzung' gekennzeichnet. Sprachen ohne eigenen Eintrag zeigen das Original.",
     "datenschutz": "Nur den auf der Plattform öffentlich sichtbaren Namen verwenden (z. B. 'M. K.'). Keine Mandatsdetails.",
     "vorlage": {
       "id": "google-1",
@@ -18,7 +18,7 @@
       }
     }
   },
-  "_quelle": "Google-Werte am 2026-09-21 live von Google Maps abgelesen (Profil 'Shalumov & Partner Rechtsanwälte', Görresstraße 24 — Adresse und Telefonnummer stimmen mit der Kanzlei überein). anwalt.de blockiert automatisierten Zugriff (Cloudflare-Bot-Schutz) — dort konnte nichts verifiziert werden, Werte bleiben deshalb null, bis jemand von der Kanzlei sie von Hand aus dem eigenen anwalt.de-Profil einträgt.",
+  "_quelle": "Google-Werte am 2026-09-21 live von Google Maps abgelesen (Profil 'Shalumov & Partner Rechtsanwälte', Görresstraße 24 — Adresse und Telefonnummer stimmen mit der Kanzlei überein); seither sind laut Kanzlei weitere hinzugekommen, aktuelle Werte noch eintragen. anwalt.de-Werte und -Texte am 2026-12-16 von der Kanzlei übermittelt (Bewertungsseite von RA Daniil Shalumov auf anwalt.de: 5,0 bei 23 Bewertungen). Achtung: Die Angabe 'Google Bewertungen 4.6 / 349' am Fuß der anwalt.de-Seiten ist die Google-Bewertung von anwalt.de selbst, nicht die der Kanzlei.",
   "platforms": {
     "google": {
       "score": 5,
@@ -26,8 +26,8 @@
       "name": "Google"
     },
     "anwalt": {
-      "score": null,
-      "count": null,
+      "score": 5,
+      "count": 23,
       "name": "anwalt.de",
       "url": "https://www.anwalt.de/shalumov--partner/bewertungen"
     }
@@ -70,6 +70,48 @@
         "de": "Herr Shalumov hat mich in meinem Anliegen hervorragend beraten und sich mit großem Engagement für meinen Fall eingesetzt. Ich bin sehr dankbar, mich an ihn gewandt zu haben, und kann ihn uneingeschränkt weiterempfehlen.",
         "en": "Mr. Shalumov provided me with excellent advice regarding my matter and championed my case with great dedication. I am very grateful that I contacted him and can recommend him without reservation.",
         "ru": "Господин Шалумов превосходно проконсультировал меня по моему вопросу и с большой отдачей занимался моим делом. Я очень благодарен, что обратился к нему, и могу без всяких оговорок рекомендовать его."
+      }
+    },
+    {
+      "id": "anwalt-1",
+      "platform": "anwalt",
+      "source": "anwalt.de",
+      "rating": 5,
+      "author": "V. R.",
+      "date": "2026-08-12",
+      "lang": "de",
+      "text": {
+        "de": "Herr Shalumov hat mich sehr gut beraten und sofort gehandelt, so daß es nicht zu einem Prozess kam. Vielen Dank für Ihre Hilfe!",
+        "en": "Mr. Shalumov advised me very well and acted at once, so that it never came to a lawsuit. Thank you very much for your help!",
+        "ru": "Господин Шалумов очень хорошо меня проконсультировал и сразу начал действовать, так что до суда дело не дошло. Большое спасибо за помощь!"
+      }
+    },
+    {
+      "id": "anwalt-2",
+      "platform": "anwalt",
+      "source": "anwalt.de",
+      "rating": 5,
+      "author": "A. L.",
+      "date": "2026-02-10",
+      "lang": "de",
+      "text": {
+        "de": "Hat meinen Fall mit viel Fingerspitzengefühl und Mühe verteidigt, was zu einem erfolgreichen, positiven Ergebnis geführt hat.",
+        "en": "Defended my case with great tact and effort, which led to a successful, positive outcome.",
+        "ru": "Защищал моё дело с большим тактом и старанием, что привело к успешному, положительному результату."
+      }
+    },
+    {
+      "id": "anwalt-3",
+      "platform": "anwalt",
+      "source": "anwalt.de",
+      "rating": 5,
+      "author": "R. G.",
+      "date": "2025-04-09",
+      "lang": "de",
+      "text": {
+        "de": "Herr Shalumov hat sich viel Zeit genommen, um mir den Ablauf zu erklären und alle Optionen ausführlich darzustellen. Ich habe mich sehr gut aufgehoben gefühlt.",
+        "en": "Mr. Shalumov took a lot of time to explain the process to me and to set out all the options in detail. I felt I was in very good hands.",
+        "ru": "Господин Шалумов уделил много времени, чтобы объяснить мне порядок действий и подробно изложить все варианты. У меня было ощущение, что я в надёжных руках."
       }
     }
   ]

@@ -101,6 +101,7 @@
   "reviews.ready": "Verified five-star reviews from the connected profiles.",
   "reviews.error": "The review profiles remain available directly through the platform cards.",
   "reviews.countNoun": "reviews",
+  "reviews.countNoun.one": "review",
   "reviews.translationLabel": "Translation",
   "reviews.originalLabel": "Original",
   "reviews.anonymous": "Anonymous",

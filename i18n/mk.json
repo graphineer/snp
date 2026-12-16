@@ -65,6 +65,7 @@
   "reviews.ready": "Проверени рецензии со пет ѕвезди од поврзаните профили.",
   "reviews.error": "Профилите со рецензии остануваат достапни директно преку картичките на платформите.",
   "reviews.countNoun": "рецензии",
+  "reviews.countNoun.one": "рецензија",
   "reviews.translationLabel": "Превод",
   "reviews.originalLabel": "Оригинал",
   "reviews.anonymous": "Анонимно",

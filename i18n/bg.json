@@ -65,6 +65,7 @@
   "reviews.ready": "Проверени петзвездни отзиви от свързаните профили.",
   "reviews.error": "Профилите с отзиви остават достъпни директно чрез картите на платформите.",
   "reviews.countNoun": "отзива",
+  "reviews.countNoun.one": "отзив",
   "reviews.translationLabel": "Превод",
   "reviews.originalLabel": "Оригинал",
   "reviews.anonymous": "Анонимно",
