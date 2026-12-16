@@ -9,7 +9,8 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
 > **Кратко (RU):** немецкий текст — прямо в `index.html`, остальные языки — в `i18n/*.json`,
 > статьи — в `content/posts.json`, отзывы — в `content/reviews.json`. После любой правки:
 > `npm run build`. Показать новую версию по ссылке: `npm run deploy:staging`
-> (→ https://shalumov-partner.de/staging/, закрыто от поисковиков). Выпустить на основной сайт:
+> (→ https://shalumov-partner.de/staging/, закрыто от поисковиков); черновики дизайна —
+> `npm run deploy:development` (→ https://shalumov-partner.de/development/). Выпустить на основной сайт:
 > `npm run deploy:production -- --confirm`. Подробности ниже.
 
 ---
@@ -36,7 +37,7 @@ datenschutz.html           Datenschutzerklärung (nur Deutsch)
 admin.html                 Redaktionshilfe für Übersetzungen und Beiträge (lokal im Browser, wird nicht veröffentlicht)
 scripts/
   generate.js              Build-Skript
-  deploy.sh                Veröffentlichen: staging oder production
+  deploy.sh                Veröffentlichen: staging, development oder production
 css/  styles.css fonts.css
 js/   main.js              Menü, Sprachwahl, Wisch-Reihen, Profil-Fenster, Impressum, Filter
 i18n/ de.json              Nur Vorlage zum Übersetzen
@@ -82,6 +83,14 @@ Ergebnis: **https://shalumov-partner.de/staging/** (alle Sprachen und Beiträge,
 bleiben innerhalb von `/staging/`). Jede Seite trägt `noindex`, es gibt dort weder
 `sitemap.xml` noch `robots.txt`; die Hauptseite bleibt unberührt.
 
+**Entwürfe (Development)** — für Gestaltungsversuche, die noch nicht nach Staging sollen:
+
+```bash
+npm run deploy:development
+```
+
+Ergebnis: **https://shalumov-partner.de/development/**, sonst genau wie Staging.
+
 **Hauptseite (Production):**
 
 ```bash
@@ -89,7 +98,7 @@ npm run deploy:production -- --dry-run     # nur ansehen: git -C .build/live sho
 npm run deploy:production -- --confirm     # ersetzt die Seite unter https://shalumov-partner.de/
 ```
 
-Ersetzt alle Dateien des Pages-Repositorys außer `CNAME` und `staging/`. Das Skript bricht ab,
+Ersetzt alle Dateien des Pages-Repositorys außer `CNAME`, `staging/` und `development/`. Das Skript bricht ab,
 wenn `CNAME` nicht `shalumov-partner.de` lautet. Zurück zum vorherigen Stand: der Befehl, den
 das Skript am Ende ausgibt (`git revert` des Veröffentlichungs-Commits und Push).
 

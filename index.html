@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title data-i18n-title="meta.title">Shalumov &amp; Partner — Rechtsanwälte München | Strafrecht &amp; Wirtschaftsrecht</title>
     <meta name="description" data-i18n-meta="meta.description" content="Rechtsanwaltskanzlei Shalumov & Partner in München. Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossene Verteidigung und wirtschaftlich durchdachte Beratung, bundesweit." />
-    <meta name="theme-color" content="#F3EEE6" />
+    <meta name="theme-color" content="#6E1F37" id="theme-color" />
     <!-- ROBOTS -->
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/" />
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/" />
@@ -31,7 +31,7 @@
     <link rel="manifest" href="/site.webmanifest?v=3" />
     <link rel="preload" href="/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/css/styles.css?v=6" />
+    <link rel="stylesheet" href="/css/styles.css?v=7" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -72,7 +72,7 @@
     <header class="hdr" id="hdr">
       <div class="hdr-in">
         <a class="brand" href="/" data-home-link aria-label="Shalumov &amp; Partner">
-          <img src="/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" />
+          <img class="brand-dark" src="/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" /><img class="brand-light" src="/assets/logo-light.png" alt="" width="2431" height="169" aria-hidden="true" />
         </a>
 
         <nav class="nav" id="nav" aria-label="Navigation">
@@ -107,7 +107,7 @@
 
     <main id="main">
       <!-- 1 — First screen: the image, the claim, nothing else. -->
-      <section class="hero snap" id="top">
+      <section class="hero snap" id="top" data-theme="clear">
         <div class="hero-media" aria-hidden="true">
           <img class="hero-img" src="/assets/court-building-1920.webp" srcset="/assets/court-building-960.webp 960w, /assets/court-building-1920.webp 1920w" sizes="100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
@@ -119,10 +119,10 @@
       </section>
 
       <!-- 2 — Fokus + languages -->
-      <section class="sec snap" id="kanzlei">
+      <section class="sec snap dark" id="kanzlei" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="fokus.eyebrow">Fokus</h2>
-          <p class="lede rv" data-i18n="fokus.lead">Wir sind eine wirtschaftsnahe Rechtsanwaltskanzlei im Herzen Münchens mit Schwerpunkt im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht. Mit einem Netzwerk erfahrener Rechtsanwälte beraten und vertreten wir Mandanten bundesweit mit hohem fachlichem Anspruch und kämpferischem Einsatz.</p>
+          <p class="lede rv" data-words data-i18n="fokus.lead">Wir sind eine wirtschaftsnahe Rechtsanwaltskanzlei im Herzen Münchens mit Schwerpunkt im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht. Mit einem Netzwerk erfahrener Rechtsanwälte beraten und vertreten wir Mandanten bundesweit mit hohem fachlichem Anspruch und kämpferischem Einsatz.</p>
           <div class="langs rv">
             <p class="label label-sm" data-i18n="foreign.languagesLabel">Beratungssprachen</p>
             <ul class="lang-names">
@@ -138,86 +138,97 @@
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: swipe on phones, grid on larger screens -->
-      <section class="sec snap" id="rechtsgebiete">
+      <!-- 3 — Rechtsgebiete: an index of the six titles. Phones and tablets open the text
+           in a sheet; from 1024px it shows in the panel beside the index. -->
+      <section class="sec snap" id="rechtsgebiete" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Rechtsgebiete</h2>
-          <div class="rail rail-areas rv" data-rail tabindex="0" aria-label="Rechtsgebiete" data-i18n-attr="aria-label:services.eyebrow">
-            <article class="area">
+          <div class="areas rv" data-areas>
+          <ol class="area-index">
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Allgemeines Strafrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Wirtschaftsstrafrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Handels- und Gesellschaftsrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Vollstreckungsrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Insolvenz- und Sanierungsrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Zivil- und Vertragsrecht</span><span class="area-plus" aria-hidden="true"></span></button></li>
+          </ol>
+          <div class="area-panels">
+            <article class="area" id="area-1" aria-labelledby="area-tab-1">
               <span class="num" aria-hidden="true">01</span>
               <h3 class="area-title" data-i18n="services.a1.title">Allgemeines Strafrecht</h3>
               <p data-i18n="services.a1.body">Im Strafrecht verteidigen wir konsequent und durchsetzungsstark vom Ermittlungsverfahren bis zur Hauptverhandlung. Wir vertreten Mandanten unter anderem in Verfahren wegen Körperverletzung, Betrugs, Diebstahls, Raubes, Bedrohung, Nötigung, Sexual- und Drogendelikten nach dem BtMG, in Verkehrsstrafsachen sowie bei Hausdurchsuchungen und Haftfragen. In jeder Phase des Verfahrens stehen Ihre Rechte im Mittelpunkt mit einer klaren, strategisch fundierten und belastbaren Verteidigung.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-2" aria-labelledby="area-tab-2">
               <span class="num" aria-hidden="true">02</span>
               <h3 class="area-title" data-i18n="services.a2.title">Wirtschaftsstrafrecht</h3>
               <p data-i18n="services.a2.body">Im Wirtschaftsstrafrecht sind eine präzise Aktenanalyse und ein tiefes Verständnis wirtschaftlicher Zusammenhänge entscheidend. Wir vertreten Mandanten in Verfahren wegen Betrugs, Untreue, Steuerhinterziehung, Geldwäsche, im Insolvenzstrafrecht sowie in komplexen Ermittlungsverfahren gegen Geschäftsführer und Führungskräfte. Unsere Anwälte arbeiten mit ausgeprägter Wirtschaftskompetenz und Erfahrung aus führenden Wirtschaftskanzleien, um strafrechtlichen Risiken frühzeitig vorzubeugen und eine klar strukturierte, wirtschaftlich durchdachte Verteidigungsstrategie zu entwickeln.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-3" aria-labelledby="area-tab-3">
               <span class="num" aria-hidden="true">03</span>
               <h3 class="area-title" data-i18n="services.a3.title">Handels- und Gesellschaftsrecht</h3>
               <p data-i18n="services.a3.body">Im Wirtschaftsrecht beraten und vertreten wir Unternehmen, Gesellschafter und Gründer mit einem klaren Verständnis unternehmerischer Abläufe. Unsere Schwerpunkte liegen im Gesellschaftsrecht, bei Unternehmensgründungen sowie in der laufenden rechtlichen Begleitung von Unternehmen. Wir verbinden juristische Präzision mit wirtschaftlichem Denken und entwickeln praxisnahe und maßgeschneiderte Lösungen für Ihren Betrieb.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-4" aria-labelledby="area-tab-4">
               <span class="num" aria-hidden="true">04</span>
               <h3 class="area-title" data-i18n="services.a4.title">Vollstreckungsrecht</h3>
               <p data-i18n="services.a4.body">Im Vollstreckungsrecht unterstützen wir Gläubiger und Schuldner bei der effektiven Durchsetzung und Abwehr von Geldforderungen im Zwangsvollstreckungsverfahren. Wir prüfen und betreiben Zwangsvollstreckungsmaßnahmen, setzen titulierte Forderungen konsequent durch und verteidigen gegen unzulässige Vollstreckungsschritte.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-5" aria-labelledby="area-tab-5">
               <span class="num" aria-hidden="true">05</span>
               <h3 class="area-title" data-i18n="services.a5.title">Insolvenz- und Sanierungsrecht</h3>
               <p data-i18n="services.a5.body">Im Insolvenz- und Sanierungsrecht begleiten wir Unternehmer und Privatpersonen in wirtschaftlichen Ausnahmesituationen bei der rechtlichen und strukturellen Neuaufstellung. Wir vertreten in Insolvenzverfahren, entwickeln außergerichtliche Schuldenbereinigungs- und Sanierungslösungen und schaffen rechtssichere Grundlagen für einen wirtschaftlichen Neustart.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-6" aria-labelledby="area-tab-6">
               <span class="num" aria-hidden="true">06</span>
               <h3 class="area-title" data-i18n="services.a6.title">Zivil- und Vertragsrecht</h3>
               <p data-i18n="services.a6.body">Im allgemeinen Zivilrecht und Vertragsrecht beraten und vertreten wir Mandanten in sämtlichen schuldrechtlichen Fragestellungen. Wir prüfen, gestalten und optimieren Verträge im Hinblick auf rechtliche Belastbarkeit, wirtschaftliche Risiken und eine klare Durchsetzbarkeit Ihrer Ansprüche.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
           </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Zurück" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Weiter" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
+        <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
+          <div class="sheet-in">
+            <button class="sheet-close" type="button" data-close aria-label="Schließen" data-i18n-attr="aria-label:a11y.close"></button>
+            <div class="area-sheet-body"></div>
+          </div>
+        </dialog>
       </section>
-
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
            text (Website_Texte_Andrii_Krasovytskyi_Endfassung.docx). Never "RA",
            "Rechtsanwalt" or "Partner" for him; "Of Counsel" only together with
            "für ukrainisches Recht"; the registration notice stays visible right
            under his name; his profile links to his Impressum block. -->
-      <section class="sec snap" id="anwaelte">
+      <section class="sec snap dark" id="anwaelte" data-theme="dark" data-theme-snap="clear">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Anwälte</h2>
           <div class="rail rail-team rv" data-rail tabindex="0" aria-label="Anwälte" data-i18n-attr="aria-label:nav.lawyers">
             <article class="person" id="daniil-shalumov">
               <figure class="person-photo"><img src="/assets/shalumov2.webp" alt="Daniil Shalumov" width="822" height="1071" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
-              <p class="person-role" data-i18n="lawyers.shalumov.position">Partner</p>
-              <p class="person-meta" data-i18n="lawyers.shalumov.meta">Strafrecht · Wirtschaftsstrafrecht · Gesellschaftsrecht · Deutsch / Englisch / Russisch</p>
-              <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Mehr erfahren</span></button>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
+                <p class="person-role" data-i18n="lawyers.shalumov.position">Partner</p>
+                <p class="person-meta" data-i18n="lawyers.shalumov.meta">Strafrecht · Wirtschaftsstrafrecht · Gesellschaftsrecht · Deutsch / Englisch / Russisch</p>
+                <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Mehr erfahren</span></button>
+              </div>
             </article>
             <article class="person" id="davor-berov">
               <figure class="person-photo"><img src="/assets/berov2.webp" alt="Davor Berov" width="756" height="1020" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
-              <p class="person-role" data-i18n="lawyers.berov.position">Partner</p>
-              <p class="person-meta" data-i18n="lawyers.berov.meta">Ausländerrecht · Arbeitsrecht · Familienrecht · Bulgarisch / Mazedonisch / Deutsch / Englisch</p>
-              <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Mehr erfahren</span></button>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
+                <p class="person-role" data-i18n="lawyers.berov.position">Partner</p>
+                <p class="person-meta" data-i18n="lawyers.berov.meta">Ausländerrecht · Arbeitsrecht · Familienrecht · Bulgarisch / Mazedonisch / Deutsch / Englisch</p>
+                <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Mehr erfahren</span></button>
+              </div>
             </article>
             <article class="person" id="andrii-krasovytskyi">
               <figure class="person-photo"><img src="/assets/krasovytskyi.webp" alt="Andrii Krasovytskyi" width="1024" height="1536" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name">Andrii Krasovytskyi</h3>
-              <p class="person-role" data-i18n="ofcounsel.title">Of Counsel für ukrainisches Recht</p>
-              <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi ist ukrainischer Advokat und beim Bundesamt für Justiz gemäß § 10 Abs. 1 Satz 1 Nr. 3 RDG für Rechtsdienstleistungen im ukrainischen Recht registriert. Er ist nicht als deutscher Rechtsanwalt zugelassen.</p>
-              <p class="person-meta" data-i18n="foreign.andrii.meta">Ukrainisches Familien-, Zivil- und Strafrecht · Ukrainisch / Russisch / Deutsch</p>
-              <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Mehr erfahren</span></button>
+              <div class="person-body">
+                <h3 class="person-name">Andrii Krasovytskyi</h3>
+                <p class="person-role" data-i18n="ofcounsel.title">Of Counsel für ukrainisches Recht</p>
+                <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi ist ukrainischer Advokat und beim Bundesamt für Justiz gemäß § 10 Abs. 1 Satz 1 Nr. 3 RDG für Rechtsdienstleistungen im ukrainischen Recht registriert. Er ist nicht als deutscher Rechtsanwalt zugelassen.</p>
+                <p class="person-meta" data-i18n="foreign.andrii.meta">Ukrainisches Familien-, Zivil- und Strafrecht · Ukrainisch / Russisch / Deutsch</p>
+                <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Mehr erfahren</span></button>
+              </div>
             </article>
           </div>
           <div class="rail-nav" data-rail-nav>
@@ -293,11 +304,12 @@
 
       <!-- 5 — Bewertungen: Google left, anwalt.de right, same structure for both.
            Rendered at build time from content/reviews.json (see README). -->
-      <section class="sec snap dark" id="bewertungen">
+      <section class="sec snap dark" id="bewertungen" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="reviews.eyebrow">Bewertungen</h2>
-          <div class="rv">
+          <div class="rv-grid rv">
           <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span></p><p class="pf-count">12 Bewertungen</p></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rv-main">
           <div class="rail rail-reviews" data-rail tabindex="0" aria-label="Bewertungen" data-i18n-attr="aria-label:reviews.eyebrow">
             <!-- REVIEWS:START -->
             <blockquote class="quote" lang="de"><p>Sehr gute und extrem schnelle Bearbeitung. Herr Shalumov hat mir eine präzise und wirklich hilfreiche schriftliche Stellungnahme erstellt. Die gesamte Abwicklung war unkompliziert und sehr kundenorientiert. Klare Weiterempfehlung!</p><footer><span class="quote-author">Tobias Weber</span><span class="quote-src">Google</span></footer></blockquote>
@@ -310,13 +322,14 @@
             <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Zurück" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Weiter" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
+          </div>
           <!-- REVIEWS_LINKS:START --><p class="rv-links"><span>Alle Bewertungen</span><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">Google ↗</a><a class="text-link" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">anwalt.de ↗</a></p><!-- REVIEWS_LINKS:END -->
           </div>
         </div>
       </section>
 
       <!-- 6 — Aktuelles: the three latest articles, rendered at build time. -->
-      <section class="sec snap" id="aktuelles">
+      <section class="sec snap" id="aktuelles" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="news.eyebrow">Aktuelles</h2>
           <ol class="news-list rv">
@@ -331,7 +344,7 @@
       </section>
 
       <!-- 7 — Kontakt + footer share the last screen. -->
-      <section class="sec snap dark" id="kontakt">
+      <section class="sec snap dark" id="kontakt" data-theme="dark">
         <div class="wrap contact">
           <h2 class="label rv" data-i18n="contact.eyebrow">Kontakt</h2>
           <div class="contact-grid rv">
@@ -408,7 +421,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/js/main.js?v=6" defer></script>
+    <script src="/js/main.js?v=7" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

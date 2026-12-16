@@ -8,6 +8,7 @@
     "build:staging": "node scripts/generate.js --out .build/staging --base /staging --noindex",
     "build:production": "node scripts/generate.js --out .build/production",
     "deploy:staging": "bash scripts/deploy.sh staging",
+    "deploy:development": "bash scripts/deploy.sh development",
     "deploy:production": "bash scripts/deploy.sh production"
   }
 }
