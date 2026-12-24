@@ -266,6 +266,43 @@ function countLabel(n, lang) {
   const d = DICTS[lang] || {};
   return n + " " + (d["reviews.countNoun." + form] || t(lang, "reviews.countNoun"));
 }
+// A laurel wreath in gold line around the score, five stars in an arc above
+// the number: the two branches rise from the foot and stay open at the top.
+// Drawn once; the same drawing serves every platform and language.
+const MEDAL_SVG = (function () {
+  const f = (x) => (Math.round(x * 10) / 10).toString();
+  const cx = 100, cy = 104, R = 84, a0 = (98 * Math.PI) / 180, a1 = (238 * Math.PI) / 180, n = 9;
+  const leaf = (px, py, ang, L, W) => {
+    const tx = px + L * Math.cos(ang), ty = py + L * Math.sin(ang), nx = -Math.sin(ang), ny = Math.cos(ang);
+    const mx = px + L * 0.5 * Math.cos(ang), my = py + L * 0.5 * Math.sin(ang);
+    return "M" + f(px) + " " + f(py) + "Q" + f(mx + nx * W) + " " + f(my + ny * W) + " " + f(tx) + " " + f(ty) +
+      "Q" + f(mx - nx * W) + " " + f(my - ny * W) + " " + f(px) + " " + f(py);
+  };
+  let stem = "", leaves = "";
+  [-1, 1].forEach((side) => {
+    const ang = (a) => (side === -1 ? a : Math.PI - a);
+    const pt = (a) => [cx + R * Math.cos(ang(a)), cy + R * Math.sin(ang(a))];
+    const tangent = (a) => ang(a) + (side === -1 ? Math.PI / 2 : -Math.PI / 2);
+    const s0 = pt(a0), s1 = pt(a1);
+    stem += "M" + f(s0[0]) + " " + f(s0[1]) + "A" + R + " " + R + " 0 0 " + (side === -1 ? 1 : 0) + " " + f(s1[0]) + " " + f(s1[1]);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.6) / n, a = a0 + (a1 - a0) * t, p = pt(a), L = 21 - 8 * t, W = 6.2 - 2.2 * t;
+      [1, -1].forEach((out) => { leaves += leaf(p[0], p[1], tangent(a) - ((34 * Math.PI) / 180) * out * -side, L, W); });
+    }
+    leaves += leaf(s1[0], s1[1], tangent(a1), 13, 4);
+  });
+  const stars = [-34, -17, 0, 17, 34].map((d) => {
+    const a = ((-90 + d) * Math.PI) / 180, sx = cx + 56 * Math.cos(a), sy = cy + 4 + 56 * Math.sin(a);
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const b = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 2.9 : 7.2;
+      pts.push(f(sx + r * Math.cos(b)) + " " + f(sy + r * Math.sin(b)));
+    }
+    return '<path class="m-star" d="M' + pts.join("L") + 'Z"/>';
+  }).join("");
+  return '<svg class="medal-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path class="m-stem" d="' + stem +
+    '"/><path class="m-leaves" d="' + leaves + '"/>' + stars + "</svg>";
+})();
 function reviewsSummaryHtml(lang) {
   const items = platformsData().filter((p) => typeof p.score === "number" && isFinite(p.score)).map((p) => {
     // The count links to all reviews on the platform.
@@ -273,8 +310,8 @@ function reviewsSummaryHtml(lang) {
     const countHtml = p.url
       ? '<a class="pf-count" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + count + ' <span aria-hidden="true">↗</span></a>'
       : (p.count ? '<p class="pf-count">' + count + "</p>" : "");
-    return '<div class="rv-platform"><p class="pf-name">' + escapeHtml(p.name) + '</p><p class="pf-line"><span class="pf-score">' + escapeHtml(fmtScore(p.score, lang)) +
-      '</span><span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span></p>' + countHtml + "</div>";
+    return '<div class="rv-platform"><div class="medal">' + MEDAL_SVG + '<p class="pf-score"><span class="pf-num">' + escapeHtml(fmtScore(p.score, lang)) +
+      '</span><span class="sr-only"> · ' + escapeHtml(t(lang, "reviews.starsAria")) + '</span></p></div><p class="pf-name">' + escapeHtml(p.name) + "</p>" + countHtml + "</div>";
   });
   return items.length ? '<div class="rv-summary">' + items.join("") + "</div>" : "";
 }

@@ -39,6 +39,14 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   Ukrainisch nennen ihre eigenen drei Schwerpunkte (Straf-, Zivil- und Gesellschaftsrecht).
   Passt der Abschnitt auf einem Telefon nur mit deutlich kleinerer Schrift auf den
   Bildschirm, entfällt dort der Hinweis unter den Sprachen.
+- **Bewertungen:** jede Plattform als Medaille: die Note in einem Lorbeerkranz aus
+  Goldlinie, fünf Sterne im Bogen darüber, der Name darunter wie eine Inschrift. Der Kranz
+  wird in `scripts/generate.js` (`MEDAL_SVG`) einmal berechnet und für alle Sprachen
+  eingesetzt. Fünf goldene Sterne stehen bei jedem Zitat (am Telefon vor dem Namen, am
+  Desktop über dem Zitat); gezeigt werden nur Bewertungen mit fünf Sternen. Wo am Telefon
+  der Platz knapp ist, werden nur Medaillen und Zitat kleiner (`--fit-rv`), nicht die ganze
+  Seite. Säulen und Medaillen blenden nur ein: Ein SVG zu verschieben oder zu vergrößern,
+  während es einblendet, hielt schnelles Wischen auf Telefonen auf.
 - **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo (ein
   Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei Links auf einen Abschnitt wie
   `/#kontakt`). Der Leitsatz steigt Wort für Wort auf, danach wachsen die Säulen
