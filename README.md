@@ -28,16 +28,24 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   seitlich wischen. Lange Texte der Rechtsgebiete werden gekürzt und öffnen sich über
   „Mehr erfahren".
 - **Desktop und Tablet quer:** normales Scrollen, die seitlichen Reihen werden zu Rastern.
-- **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo, der
-  sich vom Bild hebt (ein Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei
-  Links auf einen Abschnitt wie `/#kontakt`). Der Leitsatz steigt Wort für Wort auf.
-  Desktop: ein Licht folgt der Maus über das Foto; die Abschnitte bleiben stehen, sobald
-  ihr Ende sichtbar ist, und der nächste schiebt sich darüber (der verdeckte wird dunkler);
-  die Beratungssprachen laufen als großes Band mit dem Scrollen. Telefon: Porträts werden
-  von unten aufgedeckt, der verlassene Abschnitt dunkelt ab. Zwischen den Seiten zieht die
-  neue Seite von unten auf. Alles das steht im Teil „Stage" von `css/styles.css` und
-  `js/main.js` und entfällt bei „Bewegung reduzieren" im Betriebssystem; der Inhalt ist
-  derselbe.
+- **Gestaltung „Kolonnade" (Entwicklung):** helle Startfläche mit großem Leitsatz; darunter
+  steht das Foto des Justizgebäudes in Säulen (Telefon 4, Tablet 5, Desktop 6) auf einer
+  goldenen Linie. Die Abschnitte wechseln zwischen Beige, Dunkelrot und Espresso; jedes
+  Kapitel trägt eine Marke „§ 1" bis „§ 6" mit einer feinen Linie bis zum Rand. Die
+  Kopfzeile übernimmt die Farbe des Abschnitts darunter (auch die Farbe der Browserleiste).
+- **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo (ein
+  Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei Links auf einen Abschnitt wie
+  `/#kontakt`). Der Leitsatz steigt Wort für Wort auf, danach wachsen die Säulen
+  nacheinander von unten. Desktop: beim Scrollen bleibt der erste Bildschirm kurz stehen,
+  die Säulen werden breiter, bis das ganze Foto zu sehen ist, und der Leitsatz weicht nach
+  oben. Beim Erscheinen der Abschnitte zeichnen sich die Kapitellinien, Listen und
+  Sprachen treten nacheinander ein, Porträts werden von unten aufgedeckt, der Schriftzug
+  im Fuß steigt auf. Zwischen den Seiten zieht die neue Seite von unten auf. Alles das
+  steht im Teil „Stage" von `css/styles.css` und `js/main.js` und entfällt bei „Bewegung
+  reduzieren" im Betriebssystem; der Inhalt ist derselbe.
+- **Kopfzeile über dem ersten Bildschirm:** bleibt durchsichtig, auch beim Wischen. Eine
+  Kopfzeile, die zu Beginn eines Wischs Farbe und Unschärfe ändert, hält auf Telefonen
+  einen kurzen Wisch auf.
 
 ## Struktur
 
