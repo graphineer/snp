@@ -33,6 +33,12 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   goldenen Linie. Die Abschnitte wechseln zwischen Beige, Dunkelrot und Espresso; jedes
   Kapitel trägt eine Marke „§ 1" bis „§ 6" mit einer feinen Linie bis zum Rand. Die
   Kopfzeile übernimmt die Farbe des Abschnitts darunter (auch die Farbe der Browserleiste).
+- **Fokus:** eine Zeile zur Kanzlei, dann die drei Schwerpunkte, je mit den römischen
+  Ziffern I, II und III als Säulen in Goldlinie gezeichnet (eine, zwei, drei Säulen unter
+  einem Kapitell), dazu vier kurze Stichworte und die Beratungssprachen. Russisch und
+  Ukrainisch nennen ihre eigenen drei Schwerpunkte (Straf-, Zivil- und Gesellschaftsrecht).
+  Passt der Abschnitt auf einem Telefon nur mit deutlich kleinerer Schrift auf den
+  Bildschirm, entfällt dort der Hinweis unter den Sprachen.
 - **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo (ein
   Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei Links auf einen Abschnitt wie
   `/#kontakt`). Der Leitsatz steigt Wort für Wort auf, danach wachsen die Säulen
