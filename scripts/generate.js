@@ -234,8 +234,9 @@ function postMeta(post, lang, noAuthor) {
 function newsItem(post, lang, mode) {
   const href = pathFor(postLang(post, lang), "/aktuelles/" + post.id + "/");
   const la = langAttr(post, lang);
-  const withExcerpt = mode === "list" || mode === "lead";
-  const excerpt = withExcerpt && pick(post.excerpt, lang) ? '<span class="news-excerpt"' + la + ">" + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
+  // Every article carries its excerpt; where a screen has no room for them
+  // (phones) CSS hides all of them, so the list always looks the same.
+  const excerpt = pick(post.excerpt, lang) ? '<span class="news-excerpt"' + la + ">" + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
   return '<li class="news-item' + (mode === "lead" ? " news-lead" : "") + '"' + (mode === "list" ? ' data-category="' + escapeAttr(post.category || "") + '"' : "") + '><a href="' + href + '">' +
     '<span class="news-meta">' + postMeta(post, lang, mode !== "list") + "</span>" +
     '<span class="news-title"' + la + ">" + escapeHtml(pick(post.title, lang)) + "</span>" + excerpt +
@@ -267,9 +268,13 @@ function countLabel(n, lang) {
 }
 function reviewsSummaryHtml(lang) {
   const items = platformsData().filter((p) => typeof p.score === "number" && isFinite(p.score)).map((p) => {
-    const count = p.count ? escapeHtml(countLabel(p.count, lang)) : "";
+    // The count links to all reviews on the platform.
+    const count = p.count ? escapeHtml(countLabel(p.count, lang)) : escapeHtml(t(lang, "reviews.allReviews"));
+    const countHtml = p.url
+      ? '<a class="pf-count" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + count + ' <span aria-hidden="true">↗</span></a>'
+      : (p.count ? '<p class="pf-count">' + count + "</p>" : "");
     return '<div class="rv-platform"><p class="pf-name">' + escapeHtml(p.name) + '</p><p class="pf-line"><span class="pf-score">' + escapeHtml(fmtScore(p.score, lang)) +
-      '</span><span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span></p>' + (count ? '<p class="pf-count">' + count + "</p>" : "") + "</div>";
+      '</span><span class="stars" role="img" aria-label="' + escapeAttr(t(lang, "reviews.starsAria")) + '">★★★★★</span></p>' + countHtml + "</div>";
   });
   return items.length ? '<div class="rv-summary">' + items.join("") + "</div>" : "";
 }
@@ -285,17 +290,12 @@ function reviewsHtml(lang) {
       (translated ? " · " + escapeHtml(t(lang, "reviews.translationLabel")) : "") + "</span></footer></blockquote>";
   }).join("\n            ");
 }
-function reviewsLinksHtml(lang) {
-  return '<p class="rv-links"><span>' + escapeHtml(t(lang, "reviews.allReviews")) + "</span>" + platformsData().map((p) =>
-    '<a class="text-link" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + escapeHtml(p.name) + " ↗</a>").join("") + "</p>";
-}
 
 /* ---------- Pages ---------- */
 function bakeHome(src, lang) {
   let html = src;
   html = setBlock(html, "REVIEWS_SUM", reviewsSummaryHtml(lang));
   html = setBlock(html, "REVIEWS", "\n            " + reviewsHtml(lang) + "\n            ");
-  html = setBlock(html, "REVIEWS_LINKS", reviewsLinksHtml(lang));
   const latest = POSTS.slice(0, 3).map((p, i) => newsItem(p, lang, i === 0 ? "lead" : "home")).join("\n            ");
   html = setBlock(html, "NEWS", "\n            " + (latest || '<li class="news-empty">' + escapeHtml(t(lang, "news.empty")) + "</li>") + "\n            ");
   html = applyI18n(html, lang);
