@@ -234,8 +234,9 @@ function postMeta(post, lang, noAuthor) {
 function newsItem(post, lang, mode) {
   const href = pathFor(postLang(post, lang), "/aktuelles/" + post.id + "/");
   const la = langAttr(post, lang);
-  const withExcerpt = mode === "list" || mode === "lead";
-  const excerpt = withExcerpt && pick(post.excerpt, lang) ? '<span class="news-excerpt"' + la + ">" + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
+  // Every article carries its excerpt; where a screen has no room for them
+  // (phones) CSS hides all of them, so the list always looks the same.
+  const excerpt = pick(post.excerpt, lang) ? '<span class="news-excerpt"' + la + ">" + escapeHtml(pick(post.excerpt, lang)) + "</span>" : "";
   return '<li class="news-item' + (mode === "lead" ? " news-lead" : "") + '"' + (mode === "list" ? ' data-category="' + escapeAttr(post.category || "") + '"' : "") + '><a href="' + href + '">' +
     '<span class="news-meta">' + postMeta(post, lang, mode !== "list") + "</span>" +
     '<span class="news-title"' + la + ">" + escapeHtml(pick(post.title, lang)) + "</span>" + excerpt +
