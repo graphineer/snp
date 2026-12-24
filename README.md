@@ -28,6 +28,16 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   seitlich wischen. Lange Texte der Rechtsgebiete werden gekürzt und öffnen sich über
   „Mehr erfahren".
 - **Desktop und Tablet quer:** normales Scrollen, die seitlichen Reihen werden zu Rastern.
+- **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo, der
+  sich vom Bild hebt (ein Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei
+  Links auf einen Abschnitt wie `/#kontakt`). Der Leitsatz steigt Wort für Wort auf.
+  Desktop: ein Licht folgt der Maus über das Foto; die Abschnitte bleiben stehen, sobald
+  ihr Ende sichtbar ist, und der nächste schiebt sich darüber (der verdeckte wird dunkler);
+  die Beratungssprachen laufen als großes Band mit dem Scrollen. Telefon: Porträts werden
+  von unten aufgedeckt, der verlassene Abschnitt dunkelt ab. Zwischen den Seiten zieht die
+  neue Seite von unten auf. Alles das steht im Teil „Stage" von `css/styles.css` und
+  `js/main.js` und entfällt bei „Bewegung reduzieren" im Betriebssystem; der Inhalt ist
+  derselbe.
 
 ## Struktur
 
