@@ -33,9 +33,11 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   goldenen Linie. Die Abschnitte wechseln zwischen Beige, Dunkelrot und Espresso; jedes
   Kapitel trägt eine Marke „§ 1" bis „§ 6" mit einer feinen Linie bis zum Rand. Die
   Kopfzeile übernimmt die Farbe des Abschnitts darunter (auch die Farbe der Browserleiste).
-- **Fokus:** eine Zeile zur Kanzlei, dann die drei Schwerpunkte, je mit den römischen
-  Ziffern I, II und III als Säulen in Goldlinie gezeichnet (eine, zwei, drei Säulen unter
-  einem Kapitell), dazu vier kurze Stichworte und die Beratungssprachen. Russisch und
+- **Fokus:** eine ruhige Zeile zur Kanzlei, dann die drei Schwerpunkte als große Schrift,
+  jeder auf einer Goldlinie mit seiner römischen Ziffer (I, II, III), darunter vier kurze
+  Stichworte in einem Raster und die Beratungssprachen. Am Telefon wird die Schrift so groß,
+  wie Breite und Höhe es zulassen („Wirtschaftsstrafrecht“ bleibt ab 360 px in einer Zeile);
+  am Desktop stehen Leitzeile und Stichworte links, die Schwerpunkte rechts. Russisch und
   Ukrainisch nennen ihre eigenen drei Schwerpunkte (Straf-, Zivil- und Gesellschaftsrecht).
   Passt der Abschnitt auf einem Telefon nur mit deutlich kleinerer Schrift auf den
   Bildschirm, entfällt dort der Hinweis unter den Sprachen.
@@ -45,7 +47,7 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   eingesetzt. Fünf goldene Sterne stehen bei jedem Zitat (am Telefon vor dem Namen, am
   Desktop über dem Zitat); gezeigt werden nur Bewertungen mit fünf Sternen. Wo am Telefon
   der Platz knapp ist, werden nur Medaillen und Zitat kleiner (`--fit-rv`), nicht die ganze
-  Seite. Säulen und Medaillen blenden nur ein: Ein SVG zu verschieben oder zu vergrößern,
+  Seite. Die Medaillen blenden nur ein: Ein SVG zu verschieben oder zu vergrößern,
   während es einblendet, hielt schnelles Wischen auf Telefonen auf.
 - **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo (ein
   Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei Links auf einen Abschnitt wie
@@ -176,7 +178,8 @@ aufgerufen: GitHub Pages kann keine Serverfunktionen ausführen. Siehe `INTEGRAT
 
 ## Texte direkt ändern
 
-- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`.
+- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`. Telefon, Mobil
+  und E-Mail stehen als drei gleich große Zeilen mit kleinem Etikett (ab 720 px links daneben).
 - **Impressum:** `id="impressum"` im Fußbereich, bleibt in allen Sprachen Deutsch.
 - **Anwälte:** Karten im Abschnitt `id="anwaelte"`, ausführliche Texte in den
   `<dialog class="sheet">`-Elementen darunter.
