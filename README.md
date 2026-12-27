@@ -39,7 +39,7 @@ scripts/
   generate.js              Build-Skript
   deploy.sh                Veröffentlichen: staging, development oder production
 css/  styles.css fonts.css
-js/   main.js              Menü, Sprachwahl, Wisch-Reihen, Profil-Fenster, Impressum, Filter
+js/   main.js              Menü, Sprachwahl, Wisch-Reihen, Profil-Fenster, E-Mail, Filter
 i18n/ de.json              Nur Vorlage zum Übersetzen
       en/ru/ua/bg/mk.json  Übersetzungen
 content/
@@ -144,8 +144,18 @@ aufgerufen: GitHub Pages kann keine Serverfunktionen ausführen. Siehe `INTEGRAT
 
 ## Texte direkt ändern
 
-- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`.
-- **Impressum:** `id="impressum"` im Fußbereich, bleibt in allen Sprachen Deutsch.
+- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`. Auf
+  Telefonen und Tablets ist Kontakt der letzte Bildschirm und trägt die kurze Fußzeile, die
+  Seite endet dort (kein weiterer Halt, an dem ein Wisch zurückfedern könnte).
+- **Impressum:** eigene Seite `impressum.html` (wie `datenschutz.html`, in allen Sprachen
+  Deutsch), verlinkt in der Fußzeile; Andriis Pflichtangaben unter `impressum.html#krasovytskyi`.
+  Alte Verweise auf `/#impressum` leitet `main.js` dorthin weiter. Das Impressum ist
+  gesetzlich vorgeschrieben (§ 5 DDG) und darf nicht entfallen.
+- **E-Mail-Adresse:** steht im HTML nur als „kanzlei (at) shalumov-partner.de“; `main.js` (auf
+  den Rechtsseiten ein kleines Skript am Ende) setzt Adresse und `mailto:` erst im Browser
+  zusammen. Das hält einfache Adress-Sammler ab, nicht jeden; ein Spamfilter bleibt nötig.
+- **Silbentrennung:** keine automatische Trennung; Wörter wie „Wirtschaftsstrafrecht“ werden
+  nie getrennt. Nur ein weiches Trennzeichen (`&shy;`) im Text kann ein Wort umbrechen.
 - **Anwälte:** Karten im Abschnitt `id="anwaelte"`, ausführliche Texte in den
   `<dialog class="sheet">`-Elementen darunter.
 
@@ -156,7 +166,7 @@ Im Oktober 2026 vorübergehend entfernt, im Dezember 2026 wieder aufgenommen. Te
 freigegeben in `Website_Texte_Andrii_Krasovytskyi_Endfassung.docx`. Bindend: nie
 „Rechtsanwalt", „RA", „Fachanwalt" oder „Partner" für ihn; „Of Counsel" nur mit
 „für ukrainisches Recht"; der Registrierungshinweis bleibt direkt unter dem Namen sichtbar;
-Verweis auf seine Pflichtangaben im Impressum (`#impressum-krasovytskyi`). Nicht
+Verweis auf seine Pflichtangaben im Impressum (`impressum.html#krasovytskyi`). Nicht
 veröffentlichen: persönliche Steuernummer und Versicherungsscheinnummer.
 
 ## Gut zu wissen

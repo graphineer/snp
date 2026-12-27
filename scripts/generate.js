@@ -379,7 +379,7 @@ function sitemap() {
     "    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>";
   const urls = [entry("/", "1.0", "monthly"), entry("/aktuelles/", "0.8", "weekly")]
     .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly", postLangs(p))))
-    .concat(["  <url>\n    <loc>" + SITE_ORIGIN + "/datenschutz.html</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"]);
+    .concat(["/impressum.html", "/datenschutz.html"].map((f) => "  <url>\n    <loc>" + SITE_ORIGIN + f + "</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
 }
 
@@ -420,7 +420,7 @@ function main() {
     STATIC.forEach((f) => { const from = path.join(ROOT, f); if (fs.existsSync(from)) copyRecursive(from, path.join(OPT.out, f)); });
     const manifest = fs.readFileSync(path.join(ROOT, "site.webmanifest"), "utf8").replace(/"\/(?!\/)/g, '"' + OPT.base + "/");
     writeOut("site.webmanifest", manifest);
-    writeOut("datenschutz.html", finalize(fs.readFileSync(path.join(ROOT, "datenschutz.html"), "utf8")));
+    ["impressum.html", "datenschutz.html"].forEach((f) => writeOut(f, finalize(fs.readFileSync(path.join(ROOT, f), "utf8"))));
     if (!OPT.noindex) writeOut("robots.txt", fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8"));
   }
 
