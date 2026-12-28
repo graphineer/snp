@@ -4,7 +4,8 @@
 
    Sources (edit these by hand):
      index.html            German homepage template (data-i18n-* hooks)
-     i18n/<lang>.json      translations (missing keys fall back to German)
+     i18n/<lang>.json      translations (missing keys fall back to German;
+                           false = the element is left out in that language)
      content/posts.json    articles of "Aktuelles"
      content/reviews.json  Google / anwalt.de ratings and selected reviews
 
@@ -94,7 +95,10 @@ function applyText(html, attr, lang, escapeFn) {
   const re = new RegExp("<([a-zA-Z0-9]+)([^>]*?)\\s" + attr + '="([^"]+)"([^>]*)>([\\s\\S]*?)</\\1>', "g");
   if (lang === "de") return html; // German source text in index.html is authoritative
   return html.replace(re, (whole, tag, before, key, after) => {
-    return "<" + tag + before + " " + attr + '="' + key + '"' + after + ">" + escapeFn(t(lang, key)) + "</" + tag + ">";
+    const v = t(lang, key);
+    // false in a language file: this element is left out in that language.
+    if (v === false) return "";
+    return "<" + tag + before + " " + attr + '="' + key + '"' + after + ">" + escapeFn(v) + "</" + tag + ">";
   });
 }
 function applyMeta(html, lang) {
