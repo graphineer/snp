@@ -163,8 +163,8 @@ aufgerufen: GitHub Pages kann keine Serverfunktionen ausführen. Siehe `INTEGRAT
   den Rechtsseiten ein kleines Skript am Ende) setzt Adresse und `mailto:` erst im Browser
   zusammen. Das hält einfache Adress-Sammler ab, nicht jeden; ein Spamfilter bleibt nötig.
 - **Ein Element in einer Sprache weglassen:** in `i18n/<sprache>.json` den Wert `false` eintragen
-  (zum Beispiel `"hero.lead": false` auf Russisch und Ukrainisch: dort steht auf der ersten
-  Seite nur „Адвокатское бюро в Мюнхене“).
+  (zum Beispiel `"hero.lead": false`: dann steht auf der ersten Seite dieser Sprache nur der
+  Leitsatz).
 - **Russisch und Ukrainisch** haben im Fokus einen eigenen Text (russischsprachiger Anwalt,
   vom Mandanten freigegeben); alle anderen Texte entsprechen in allen Sprachen dem Deutschen.
 - **Silbentrennung:** keine automatische Trennung; Wörter wie „Wirtschaftsstrafrecht“ werden
