@@ -4,7 +4,8 @@
 
    Sources (edit these by hand):
      index.html            German homepage template (data-i18n-* hooks)
-     i18n/<lang>.json      translations (missing keys fall back to German)
+     i18n/<lang>.json      translations (missing keys fall back to German;
+                           false = the element is left out in that language)
      content/posts.json    articles of "Aktuelles"
      content/reviews.json  Google / anwalt.de ratings and selected reviews
 
@@ -94,7 +95,10 @@ function applyText(html, attr, lang, escapeFn) {
   const re = new RegExp("<([a-zA-Z0-9]+)([^>]*?)\\s" + attr + '="([^"]+)"([^>]*)>([\\s\\S]*?)</\\1>', "g");
   if (lang === "de") return html; // German source text in index.html is authoritative
   return html.replace(re, (whole, tag, before, key, after) => {
-    return "<" + tag + before + " " + attr + '="' + key + '"' + after + ">" + escapeFn(t(lang, key)) + "</" + tag + ">";
+    const v = t(lang, key);
+    // false in a language file: this element is left out in that language.
+    if (v === false) return "";
+    return "<" + tag + before + " " + attr + '="' + key + '"' + after + ">" + escapeFn(v) + "</" + tag + ">";
   });
 }
 function applyMeta(html, lang) {
@@ -416,7 +420,7 @@ function sitemap() {
     "    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>";
   const urls = [entry("/", "1.0", "monthly"), entry("/aktuelles/", "0.8", "weekly")]
     .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly", postLangs(p))))
-    .concat(["  <url>\n    <loc>" + SITE_ORIGIN + "/datenschutz.html</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"]);
+    .concat(["/impressum.html", "/datenschutz.html"].map((f) => "  <url>\n    <loc>" + SITE_ORIGIN + f + "</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
 }
 
@@ -457,7 +461,7 @@ function main() {
     STATIC.forEach((f) => { const from = path.join(ROOT, f); if (fs.existsSync(from)) copyRecursive(from, path.join(OPT.out, f)); });
     const manifest = fs.readFileSync(path.join(ROOT, "site.webmanifest"), "utf8").replace(/"\/(?!\/)/g, '"' + OPT.base + "/");
     writeOut("site.webmanifest", manifest);
-    writeOut("datenschutz.html", finalize(fs.readFileSync(path.join(ROOT, "datenschutz.html"), "utf8")));
+    ["impressum.html", "datenschutz.html"].forEach((f) => writeOut(f, finalize(fs.readFileSync(path.join(ROOT, f), "utf8"))));
     if (!OPT.noindex) writeOut("robots.txt", fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8"));
   }
 

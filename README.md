@@ -28,40 +28,14 @@ Vorschau unter **https://shalumov-partner.de/staging/**.
   seitlich wischen. Lange Texte der Rechtsgebiete werden gekürzt und öffnen sich über
   „Mehr erfahren".
 - **Desktop und Tablet quer:** normales Scrollen, die seitlichen Reihen werden zu Rastern.
-- **Gestaltung „Kolonnade" (Entwicklung):** helle Startfläche mit großem Leitsatz; darunter
-  steht das Foto des Justizgebäudes in Säulen (Telefon 4, Tablet 5, Desktop 6) auf einer
-  goldenen Linie. Die Abschnitte wechseln zwischen Beige, Dunkelrot und Espresso; jedes
-  Kapitel trägt eine Marke „§ 1" bis „§ 6" mit einer feinen Linie bis zum Rand. Die
-  Kopfzeile übernimmt die Farbe des Abschnitts darunter (auch die Farbe der Browserleiste).
-- **Fokus:** eine ruhige Zeile zur Kanzlei, dann die drei Schwerpunkte als große Schrift,
-  jeder auf einer Goldlinie mit seiner römischen Ziffer (I, II, III), darunter vier kurze
-  Stichworte in einem Raster und die Beratungssprachen. Am Telefon wird die Schrift so groß,
-  wie Breite und Höhe es zulassen („Wirtschaftsstrafrecht“ bleibt ab 360 px in einer Zeile);
-  am Desktop stehen Leitzeile und Stichworte links, die Schwerpunkte rechts. Russisch und
-  Ukrainisch nennen ihre eigenen drei Schwerpunkte (Straf-, Zivil- und Gesellschaftsrecht).
-  Passt der Abschnitt auf einem Telefon nur mit deutlich kleinerer Schrift auf den
-  Bildschirm, entfällt dort der Hinweis unter den Sprachen.
-- **Bewertungen:** jede Plattform als Medaille: die Note in einem Lorbeerkranz aus
-  Goldlinie, fünf Sterne im Bogen darüber, der Name darunter wie eine Inschrift. Der Kranz
-  wird in `scripts/generate.js` (`MEDAL_SVG`) einmal berechnet und für alle Sprachen
-  eingesetzt. Fünf goldene Sterne stehen bei jedem Zitat (am Telefon vor dem Namen, am
-  Desktop über dem Zitat); gezeigt werden nur Bewertungen mit fünf Sternen. Wo am Telefon
-  der Platz knapp ist, werden nur Medaillen und Zitat kleiner (`--fit-rv`), nicht die ganze
-  Seite. Die Medaillen blenden nur ein: Ein SVG zu verschieben oder zu vergrößern,
-  während es einblendet, hielt schnelles Wischen auf Telefonen auf.
-- **Bewegung (Startseite):** beim ersten Besuch einer Sitzung ein Vorhang mit dem Logo (ein
-  Klick, Tippen oder Scrollen beendet ihn sofort; nicht bei Links auf einen Abschnitt wie
-  `/#kontakt`). Der Leitsatz steigt Wort für Wort auf, danach wachsen die Säulen
-  nacheinander von unten. Desktop: beim Scrollen bleibt der erste Bildschirm kurz stehen,
-  die Säulen werden breiter, bis das ganze Foto zu sehen ist, und der Leitsatz weicht nach
-  oben. Beim Erscheinen der Abschnitte zeichnen sich die Kapitellinien, Listen und
-  Sprachen treten nacheinander ein, Porträts werden von unten aufgedeckt, der Schriftzug
-  im Fuß steigt auf. Zwischen den Seiten zieht die neue Seite von unten auf. Alles das
-  steht im Teil „Stage" von `css/styles.css` und `js/main.js` und entfällt bei „Bewegung
-  reduzieren" im Betriebssystem; der Inhalt ist derselbe.
-- **Kopfzeile über dem ersten Bildschirm:** bleibt durchsichtig, auch beim Wischen. Eine
-  Kopfzeile, die zu Beginn eines Wischs Farbe und Unschärfe ändert, hält auf Telefonen
-  einen kurzen Wisch auf.
+- **Künstlerische Ebene (nur Development):** `css/art.css` und `js/art.js`, nach
+  `styles.css` und `main.js` geladen. Sie fügen Motive hinzu, ohne Texte, Reihenfolge oder
+  das Einpassen der Schrift zu ändern: das §-Zeichen als goldene Linie (Hero und Kontakt),
+  römische Ziffern I–V je Abschnitt, Bögen über den Porträts, Lorbeer-Medaillen auf Espresso,
+  ein großes Anführungszeichen, Papierstruktur, ein wanderndes Licht im Hero und ein goldener
+  Ring am Mauszeiger. Jedes Motiv steht als eigener Block in `css/art.css` und lässt sich
+  einzeln nach Staging übernehmen. Ein dunkler Abschnitt kann mit `data-ground="espresso"`
+  auf Espresso liegen; Kopfzeile und Browserleiste folgen.
 
 ## Struktur
 
@@ -73,7 +47,7 @@ scripts/
   generate.js              Build-Skript
   deploy.sh                Veröffentlichen: staging, development oder production
 css/  styles.css fonts.css
-js/   main.js              Menü, Sprachwahl, Wisch-Reihen, Profil-Fenster, Impressum, Filter
+js/   main.js              Menü, Sprachwahl, Wisch-Reihen, Profil-Fenster, E-Mail, Filter
 i18n/ de.json              Nur Vorlage zum Übersetzen
       en/ru/ua/bg/mk.json  Übersetzungen
 content/
@@ -178,9 +152,23 @@ aufgerufen: GitHub Pages kann keine Serverfunktionen ausführen. Siehe `INTEGRAT
 
 ## Texte direkt ändern
 
-- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`. Telefon, Mobil
-  und E-Mail stehen als drei gleich große Zeilen mit kleinem Etikett (ab 720 px links daneben).
-- **Impressum:** `id="impressum"` im Fußbereich, bleibt in allen Sprachen Deutsch.
+- **Kontakt** (Telefon, E-Mail, Adresse): Abschnitt `id="kontakt"` in `index.html`. Auf
+  Telefonen und Tablets ist Kontakt der letzte Bildschirm und trägt die kurze Fußzeile, die
+  Seite endet dort (kein weiterer Halt, an dem ein Wisch zurückfedern könnte).
+- **Impressum:** eigene Seite `impressum.html` (wie `datenschutz.html`, in allen Sprachen
+  Deutsch), verlinkt in der Fußzeile; Andriis Pflichtangaben unter `impressum.html#krasovytskyi`.
+  Alte Verweise auf `/#impressum` leitet `main.js` dorthin weiter. Das Impressum ist
+  gesetzlich vorgeschrieben (§ 5 DDG) und darf nicht entfallen.
+- **E-Mail-Adresse:** steht im HTML nur als „kanzlei (at) shalumov-partner.de“; `main.js` (auf
+  den Rechtsseiten ein kleines Skript am Ende) setzt Adresse und `mailto:` erst im Browser
+  zusammen. Das hält einfache Adress-Sammler ab, nicht jeden; ein Spamfilter bleibt nötig.
+- **Ein Element in einer Sprache weglassen:** in `i18n/<sprache>.json` den Wert `false` eintragen
+  (zum Beispiel `"hero.lead": false` auf Russisch und Ukrainisch: dort steht auf der ersten
+  Seite nur „Адвокатское бюро в Мюнхене“).
+- **Russisch und Ukrainisch** haben im Fokus einen eigenen Text (russischsprachiger Anwalt,
+  vom Mandanten freigegeben); alle anderen Texte entsprechen in allen Sprachen dem Deutschen.
+- **Silbentrennung:** keine automatische Trennung; Wörter wie „Wirtschaftsstrafrecht“ werden
+  nie getrennt. Nur ein weiches Trennzeichen (`&shy;`) im Text kann ein Wort umbrechen.
 - **Anwälte:** Karten im Abschnitt `id="anwaelte"`, ausführliche Texte in den
   `<dialog class="sheet">`-Elementen darunter.
 
@@ -191,7 +179,7 @@ Im Oktober 2026 vorübergehend entfernt, im Dezember 2026 wieder aufgenommen. Te
 freigegeben in `Website_Texte_Andrii_Krasovytskyi_Endfassung.docx`. Bindend: nie
 „Rechtsanwalt", „RA", „Fachanwalt" oder „Partner" für ihn; „Of Counsel" nur mit
 „für ukrainisches Recht"; der Registrierungshinweis bleibt direkt unter dem Namen sichtbar;
-Verweis auf seine Pflichtangaben im Impressum (`#impressum-krasovytskyi`). Nicht
+Verweis auf seine Pflichtangaben im Impressum (`impressum.html#krasovytskyi`). Nicht
 veröffentlichen: persönliche Steuernummer und Versicherungsscheinnummer.
 
 ## Gut zu wissen
