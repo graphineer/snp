@@ -20,10 +20,16 @@
          URL prefixed by --base (for a site that lives in a sub-folder, e.g.
          https://shalumov-partner.de/staging/). --noindex marks every page
          noindex and leaves out robots.txt and sitemap.xml.
+
+   sitemap.xml lists every page the run wrote that search engines may index,
+   in every language (see sitemap() below), so a new article in
+   content/posts.json or a new page such as kosten.html at the top level
+   appears there without changing this script.
    ========================================================================= */
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const ALL_LANGS = ["de", "en", "ru", "ua", "bg", "mk"];
@@ -409,18 +415,95 @@ function postPage(shell, post, lang) {
     '        <div class="post-body">\n            ' + bodyHtml(pick(post.body, lang) || excerpt) + "\n        </div>\n" +
     '        <div class="post-foot"><a class="btn" href="' + pathFor(lang, "/") + '#kontakt">' + escapeHtml(t(lang, "contact.cta")) + "</a>" + source + "</div>\n" +
     "      </article>\n    </main>";
-  return page(shell, lang, sub, head, main, postLangs(post));
+  const html = page(shell, lang, sub, head, main, postLangs(post));
+  // A placeholder is not a real article: kept out of search engines and sitemap.xml.
+  return post.placeholder ? html.replace("<!-- ROBOTS -->", '<meta name="robots" content="noindex, follow" />') : html;
 }
 
+/* ---------- sitemap.xml ----------
+   Built from the HTML files this run wrote, so it lists exactly the pages
+   that exist. A page is listed unless it is not meant for search engines:
+     - <meta name="robots" content="noindex…"> (admin.html, placeholders),
+     - a redirect (<meta http-equiv="refresh">),
+     - a canonical link to another address (a duplicate).
+   Its hreflang links become the alternates of the entry; links to pages
+   that do not exist are dropped. lastmod: an article's "updated" or "date"
+   from content/posts.json, any other page the date of the last commit that
+   changed its sources (left out when git is not available). */
+const SITEMAP_SKIP_DIRS = new Set(["node_modules", "staging", "development"]);
+const LEGAL_PAGES = new Set(["impressum.html", "datenschutz.html"]);
+function htmlFiles(dir, rel) {
+  let found = [];
+  fs.readdirSync(dir, { withFileTypes: true }).forEach((d) => {
+    if (d.name.charAt(0) === ".") return;
+    const r = rel ? rel + "/" + d.name : d.name;
+    if (d.isDirectory()) { if (!SITEMAP_SKIP_DIRS.has(d.name)) found = found.concat(htmlFiles(path.join(dir, d.name), r)); }
+    else if (/\.html$/.test(d.name)) found.push(r);
+  });
+  return found;
+}
+function xmlEscape(v) { return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c])); }
+function tagAttr(tag, name) { const m = tag.match(new RegExp("\\s" + name + '="([^"]*)"', "i")); return m ? m[1] : null; }
+// Date of the last commit that really changed one of the files: commits
+// that only raise a ?v= version number (new CSS or JS) do not count.
+const gitDates = {};
+function git(args) { return execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 }); }
+function gitDate(files) {
+  const key = files.join(" ");
+  if (key in gitDates) return gitDates[key];
+  let date = "";
+  try {
+    const log = git(["log", "--format=%H %cs", "--"].concat(files)).trim().split("\n").filter(Boolean).slice(0, 300);
+    for (const line of log) {
+      const [hash, d] = line.split(" ");
+      const norm = (l) => l.slice(1).replace(/\?v=\d+/g, "?v=");
+      const lines = git(["show", "--format=", "--unified=0", hash, "--"].concat(files)).split("\n").filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
+      const out = lines.filter((l) => l[0] === "-").map(norm).sort().join("\n"), inn = lines.filter((l) => l[0] === "+").map(norm).sort().join("\n");
+      if (out !== inn) { date = d; break; }
+    }
+  } catch (e) { date = ""; }
+  return (gitDates[key] = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "");
+}
+// Which page a file is: its language, kind and (for an article) its post.
+function pageKind(rel) {
+  const m = rel.match(/^(?:(en|ru|ua|bg|mk)\/)?(.*)$/);
+  const lang = m[1] || "de", rest = m[2];
+  const art = rest.match(/^aktuelles\/([^/]+)\/index\.html$/);
+  if (rest === "index.html") return { lang, kind: 0, prio: "1.0", freq: "monthly", src: ["index.html", "i18n/" + lang + ".json", "content/reviews.json", "content/posts.json"] };
+  if (rest === "aktuelles/index.html") return { lang, kind: 1, prio: "0.8", freq: "weekly", src: ["content/posts.json", "i18n/" + lang + ".json"] };
+  if (art) return { lang, kind: 2, prio: "0.7", freq: "yearly", post: POSTS.find((p) => p.id === art[1]) };
+  return { lang, kind: 3, prio: LEGAL_PAGES.has(rest) ? "0.3" : "0.5", freq: "yearly", src: [rest] };
+}
 function sitemap() {
-  const entry = (sub, prio, freq, langs) =>
-    "  <url>\n    <loc>" + SITE_ORIGIN + pathFor("de", sub) + "</loc>\n" +
-    (langs || ALL_LANGS).map((l) => '    <xhtml:link rel="alternate" hreflang="' + HTML_LANG[l] + '" href="' + SITE_ORIGIN + pathFor(l, sub) + '" />').join("\n") +
-    '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + SITE_ORIGIN + pathFor("de", sub) + '" />\n' +
-    "    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>";
-  const urls = [entry("/", "1.0", "monthly"), entry("/aktuelles/", "0.8", "weekly")]
-    .concat(POSTS.filter((p) => !p.placeholder).map((p) => entry("/aktuelles/" + p.id + "/", "0.7", "yearly", postLangs(p))))
-    .concat(["/impressum.html", "/datenschutz.html"].map((f) => "  <url>\n    <loc>" + SITE_ORIGIN + f + "</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>"));
+  const pages = [];
+  htmlFiles(OPT.out, "").forEach((rel) => {
+    const html = fs.readFileSync(path.join(OPT.out, rel), "utf8");
+    const head = (html.match(/<head[\s\S]*?<\/head>/i) || [""])[0];
+    const url = SITE_ORIGIN + "/" + rel.replace(/(^|\/)index\.html$/, "$1");
+    const robots = (head.match(/<meta\s[^>]*name="robots"[^>]*>/i) || [""])[0];
+    if (/noindex/i.test(tagAttr(robots, "content") || "")) return;
+    if (/<meta\s[^>]*http-equiv="refresh"/i.test(head)) { log("  sitemap: left out " + rel + " (redirect)"); return; }
+    const canonTag = (head.match(/<link\s[^>]*rel="canonical"[^>]*>/i) || [""])[0];
+    const canon = tagAttr(canonTag, "href");
+    if (canon && canon !== url) { log("  sitemap: left out " + rel + " (canonical is " + canon + ")"); return; }
+    const alts = (head.match(/<link\s[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*>/gi) || [])
+      .map((tag) => [tagAttr(tag, "hreflang"), tagAttr(tag, "href")]).filter((a) => a[0] && a[1]);
+    const info = pageKind(rel);
+    const lastmod = info.kind === 2 ? (info.post ? info.post.updated || info.post.date || "" : "") : gitDate(info.src.filter((f) => fs.existsSync(path.join(ROOT, f))));
+    pages.push({ rel, url, alts, info, lastmod });
+  });
+  const known = new Set(pages.map((p) => p.url));
+  const order = (p) => [ALL_LANGS.indexOf(p.info.lang), p.info.kind, p.info.kind === 2 ? -Date.parse(p.lastmod || 0) || 0 : 0, p.rel];
+  pages.sort((a, b) => { const x = order(a), y = order(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; });
+  const urls = pages.map((p) => {
+    const alts = p.alts.filter((a) => { if (known.has(a[1])) return true; log("  sitemap: " + p.rel + ": alternate " + a[1] + " does not exist, left out"); return false; });
+    return "  <url>\n    <loc>" + xmlEscape(p.url) + "</loc>\n" +
+      (p.lastmod ? "    <lastmod>" + p.lastmod + "</lastmod>\n" : "") +
+      "    <changefreq>" + p.info.freq + "</changefreq>\n    <priority>" + p.info.prio + "</priority>\n" +
+      (alts.length > 1 ? alts.map((a) => '    <xhtml:link rel="alternate" hreflang="' + xmlEscape(a[0]) + '" href="' + xmlEscape(a[1]) + '" />\n').join("") : "") +
+      "  </url>";
+  });
+  log("  sitemap.xml: " + urls.length + " page(s)");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
 }
 
@@ -461,7 +544,10 @@ function main() {
     STATIC.forEach((f) => { const from = path.join(ROOT, f); if (fs.existsSync(from)) copyRecursive(from, path.join(OPT.out, f)); });
     const manifest = fs.readFileSync(path.join(ROOT, "site.webmanifest"), "utf8").replace(/"\/(?!\/)/g, '"' + OPT.base + "/");
     writeOut("site.webmanifest", manifest);
-    ["impressum.html", "datenschutz.html"].forEach((f) => writeOut(f, finalize(fs.readFileSync(path.join(ROOT, f), "utf8"))));
+    // Every top-level page except the homepage template and the editor, so a
+    // new page (e.g. kosten.html) is published and listed in sitemap.xml.
+    fs.readdirSync(ROOT).filter((f) => /\.html$/.test(f) && f !== "index.html" && f !== "admin.html").sort()
+      .forEach((f) => writeOut(f, finalize(fs.readFileSync(path.join(ROOT, f), "utf8"))));
     if (!OPT.noindex) writeOut("robots.txt", fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8"));
   }
 

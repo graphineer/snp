@@ -125,10 +125,11 @@ weil Vercel-Vorschauen in der Regel eine Anmeldung bei Vercel verlangen.
 {
   "id": "selbstanzeige",             // wird zur Adresse /aktuelles/selbstanzeige/
   "date": "2026-06-05",
+  "updated": "2026-07-01",            // optional: Datum der letzten inhaltlichen Änderung (lastmod in sitemap.xml)
   "category": "strafrecht",           // eine id aus "categories"
   "author": "RA Daniil Shalumov",     // optional
   "source": "https://www.anwalt.de/…",// optional: Original auf anwalt.de, wird unter dem Beitrag verlinkt
-  "placeholder": true,                // nur für Platzhalter: Markierung „Platzhalter", nicht in sitemap.xml
+  "placeholder": true,                // nur für Platzhalter: Markierung „Platzhalter", noindex, nicht in sitemap.xml
   "title":   { "de": "…", "ru": "…" },
   "excerpt": { "de": "…" },
   "body":    { "de": "Absatz\n\n## Zwischenüberschrift\n\n- Aufzählung" }
@@ -138,6 +139,31 @@ weil Vercel-Vorschauen in der Regel eine Anmeldung bei Vercel verlangen.
 Fehlt eine Sprache, erscheint der deutsche Text. Im Text: Leerzeile = neuer Absatz,
 `## ` = Zwischenüberschrift, `- ` = Aufzählung. **Stand jetzt sind alle acht Beiträge
 Platzhalter** und werden durch die echten Artikel von anwalt.de ersetzt.
+
+## Sitemap und robots.txt
+
+`sitemap.xml` entsteht bei jedem Build (`npm run build` und jede Veröffentlichung auf die
+Hauptseite) aus den Seiten, die der Build gerade geschrieben hat. Darin steht jede Seite,
+die Suchmaschinen finden sollen, in jeder Sprache: Startseiten, „Aktuelles", jeder Beitrag,
+Impressum und Datenschutz, mit absoluten Adressen auf https://shalumov-partner.de und den
+Sprachversionen als `hreflang`. Nicht hinein kommen Seiten mit `noindex` (`admin.html`,
+Platzhalter-Beiträge), Weiterleitungen (`<meta http-equiv="refresh">`) und Seiten, deren
+`canonical` auf eine andere Adresse zeigt (Dubletten). Verweise auf Sprachversionen, die es
+nicht gibt, lässt der Build weg und meldet sie.
+
+- **Neuer Beitrag:** Eintrag in `content/posts.json`, dann erscheint er nach dem nächsten
+  Build in jeder Sprache, in der er einen Titel hat.
+- **Neue Seite:** eine HTML-Datei auf oberster Ebene (z. B. `kosten.html`) wird automatisch
+  mit veröffentlicht und in die Sitemap aufgenommen; sie braucht ein eigenes
+  `<link rel="canonical">` und, wenn sie nicht gefunden werden soll, `noindex`.
+- **lastmod:** bei Beiträgen `updated` bzw. `date`, sonst das Datum des letzten Commits, der
+  die Quellen der Seite inhaltlich geändert hat (nur `?v=`-Nummern zählen nicht).
+
+`robots.txt` erlaubt alles außer `admin.html` und nennt die Sitemap. Staging und
+Development bekommen weder `sitemap.xml` noch `robots.txt`, ihre Seiten tragen `noindex`.
+Nach einer Veröffentlichung prüfen: https://shalumov-partner.de/sitemap.xml und
+https://shalumov-partner.de/robots.txt; in der Google Search Console einmalig die
+Sitemap-Adresse einreichen.
 
 ## Bewertungen
 
@@ -189,6 +215,6 @@ veröffentlichen: persönliche Steuernummer und Versicherungsscheinnummer.
   erwähnt noch `localStorage`, das die Seite nicht mehr verwendet — bitte rechtlich prüfen
   und anpassen.
 - **SEO:** eigene URL je Sprache und Beitrag, `hreflang`, `LegalService`- und
-  `BlogPosting`-Daten, `sitemap.xml` ohne Platzhalter-Beiträge.
+  `BlogPosting`-Daten, `sitemap.xml` mit allen Sprachversionen (siehe oben).
 - **Alte Adressen** `/foreign-desk/…` leiten nur auf Vercel weiter (`vercel.json`);
   GitHub Pages kennt keine Weiterleitungen.
